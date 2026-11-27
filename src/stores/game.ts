@@ -1,0 +1,287 @@
+/** Oyun durumu — docs/04-frontend-spec.md §4.
+ *
+ *  Kritik kurallar:
+ *  - Doğru cevap hiçbir zaman istemcide hesaplanmaz; sunucunun `answer` yanıtı esastır.
+ *  - Bir soru yalnızca `phase === 'question'` iken cevaplanabilir; ikinci tıklama yok sayılır.
+ *  - Kalan süre `Date.now() + remaining_ms` ile kurulur. Sözleşme `deadline_at`'i de
+ *    döndürür ama o sunucu saatindedir; `remaining_ms` sunucunun kendi hesabı olduğu
+ *    için istemci saati kaymış olsa bile doğru çalışır (saat farkı düzeltmesi gerekmez).
+ */
+
+import { computed, ref } from 'vue'
+import { defineStore } from 'pinia'
+
+import { ApiError } from '@/api/client'
+import {
+  createSession,
+  fetchSession,
+  finishSession,
+  submitAnswer,
+  submitScore,
+} from '@/api/endpoints'
+import type {
+  AnswerResult,
+  CategoryBrief,
+  ServedQuestion,
+  SessionResult,
+} from '@/api/types'
+
+export type GamePhase = 'idle' | 'loading' | 'question' | 'feedback' | 'finished' | 'error'
+
+const STORAGE_KEY = 'rq_session'
+export const FEEDBACK_MS = 600
+
+interface StoredSession {
+  sessionId: string
+  token: string
+}
+
+function readStored(): StoredSession | null {
+  try {
+    const raw = sessionStorage.getItem(STORAGE_KEY)
+    return raw ? (JSON.parse(raw) as StoredSession) : null
+  } catch {
+    return null
+  }
+}
+
+function writeStored(value: StoredSession | null): void {
+  try {
+    if (value) sessionStorage.setItem(STORAGE_KEY, JSON.stringify(value))
+    else sessionStorage.removeItem(STORAGE_KEY)
+  } catch {
+    // Gizli sekmede depolama kapalı olabilir; oyun yine de oynanır.
+  }
+}
+
+export const useGameStore = defineStore('game', () => {
+  const sessionId = ref<string | null>(null)
+  const token = ref<string | null>(null)
+  const category = ref<CategoryBrief | null>(null)
+  const totalQuestions = ref(20)
+  const timeLimitMs = ref(5000)
+  const maxScore = ref(4000)
+
+  const question = ref<ServedQuestion | null>(null)
+  const deadlineAt = ref<number | null>(null)
+
+  const score = ref(0)
+  const correctCount = ref(0)
+  const wrongCount = ref(0)
+  const timeoutCount = ref(0)
+  const answeredCount = ref(0)
+
+  const phase = ref<GamePhase>('idle')
+  const lastAnswer = ref<AnswerResult | null>(null)
+  const result = ref<SessionResult | null>(null)
+  const error = ref<ApiError | null>(null)
+  const selectedChoiceId = ref<string | null>(null)
+  const lastEntryRank = ref<number | null>(null)
+
+  const index = computed(() => question.value?.index ?? 0)
+  const isAnswerable = computed(() => phase.value === 'question' && question.value !== null)
+  const hasSession = computed(() => sessionId.value !== null && token.value !== null)
+
+  function reset(): void {
+    sessionId.value = null
+    token.value = null
+    category.value = null
+    question.value = null
+    deadlineAt.value = null
+    score.value = 0
+    correctCount.value = 0
+    wrongCount.value = 0
+    timeoutCount.value = 0
+    answeredCount.value = 0
+    phase.value = 'idle'
+    lastAnswer.value = null
+    result.value = null
+    error.value = null
+    selectedChoiceId.value = null
+    writeStored(null)
+  }
+
+  function applyQuestion(next: ServedQuestion | null): void {
+    question.value = next
+    selectedChoiceId.value = null
+    deadlineAt.value = next ? Date.now() + next.remaining_ms : null
+  }
+
+  function fail(caught: unknown): never {
+    const apiError =
+      caught instanceof ApiError
+        ? caught
+        : new ApiError({ code: 'ERROR', message: 'Beklenmeyen bir hata oluştu.', status: 0 })
+    error.value = apiError
+    phase.value = 'error'
+    throw apiError
+  }
+
+  async function start(categorySlug: string): Promise<void> {
+    reset()
+    phase.value = 'loading'
+    try {
+      const body = await createSession(categorySlug)
+      sessionId.value = body.session.id
+      token.value = body.session.token
+      category.value = body.session.category
+      totalQuestions.value = body.session.total_questions
+      timeLimitMs.value = body.session.time_limit_ms
+      maxScore.value = body.session.max_score
+      writeStored({ sessionId: body.session.id, token: body.session.token })
+      applyQuestion(body.current_question)
+      phase.value = 'question'
+    } catch (caught) {
+      fail(caught)
+    }
+  }
+
+  /** Sayfa yenilendiğinde ya da uygulama yeniden açıldığında oyunu sürdürür. */
+  async function resume(id?: string): Promise<boolean> {
+    const stored = readStored()
+    const targetId = id ?? stored?.sessionId ?? null
+    const targetToken = stored?.sessionId === targetId ? (stored?.token ?? null) : null
+    if (!targetId || !targetToken) return false
+
+    phase.value = 'loading'
+    try {
+      const body = await fetchSession(targetId, targetToken)
+      sessionId.value = body.session.id
+      token.value = targetToken
+      category.value = body.session.category
+      totalQuestions.value = body.session.total_questions
+      score.value = body.session.score
+      answeredCount.value = body.session.answered_count
+
+      if (body.session.status === 'finished') {
+        result.value = body.result ?? null
+        applyQuestion(null)
+        phase.value = 'finished'
+        return true
+      }
+
+      applyQuestion(body.current_question)
+      phase.value = 'question'
+      return true
+    } catch (caught) {
+      if (caught instanceof ApiError && caught.isSessionLost) {
+        reset()
+        return false
+      }
+      fail(caught)
+    }
+  }
+
+  async function send(choiceId: string | null, elapsedMs: number): Promise<void> {
+    if (!sessionId.value || !token.value || !question.value) return
+    const currentQuestion = question.value
+    selectedChoiceId.value = choiceId
+    // Önceki sorunun sonucu ekranda kalmasın: yanıt gelene kadar null.
+    lastAnswer.value = null
+    phase.value = 'feedback'
+
+    try {
+      const body = await submitAnswer(sessionId.value, token.value, {
+        question_id: currentQuestion.id,
+        selected_choice_id: choiceId,
+        // Sunucu bu değeri kendi ölçümüyle sınırlar; sözleşme üst sınırı 10.000 ms.
+        client_elapsed_ms: Math.min(Math.max(Math.round(elapsedMs), 0), 10_000),
+      })
+
+      lastAnswer.value = body.answer
+      score.value = body.session.score
+      correctCount.value = body.session.correct_count
+      wrongCount.value = body.session.wrong_count
+      timeoutCount.value = body.session.timeout_count
+      answeredCount.value = body.session.answered_count
+
+      if (body.result) result.value = body.result
+
+      // Geri bildirim 600 ms gösterilir; sıradaki sorunun süresi sunucuda bu kadar
+      // ileriye kaydırıldığı için bu bekleme oyuncunun süresinden yenmez.
+      await new Promise((resolve) => setTimeout(resolve, FEEDBACK_MS))
+
+      if (body.next_question) {
+        applyQuestion(body.next_question)
+        phase.value = 'question'
+      } else {
+        applyQuestion(null)
+        phase.value = 'finished'
+      }
+    } catch (caught) {
+      if (caught instanceof ApiError && caught.needsResync) {
+        await resume(sessionId.value)
+        return
+      }
+      fail(caught)
+    }
+  }
+
+  /** Kullanıcı bir seçeneğe bastı. */
+  async function answer(choiceId: string): Promise<void> {
+    if (!isAnswerable.value || !deadlineAt.value) return
+    const elapsed = timeLimitMs.value - (deadlineAt.value - Date.now())
+    await send(choiceId, elapsed)
+  }
+
+  /** Süre doldu: boş cevap gönderilir. */
+  async function timeout(): Promise<void> {
+    if (!isAnswerable.value) return
+    await send(null, timeLimitMs.value)
+  }
+
+  async function finishEarly(): Promise<void> {
+    if (!sessionId.value || !token.value) return
+    phase.value = 'loading'
+    try {
+      const body = await finishSession(sessionId.value, token.value)
+      result.value = body.result
+      applyQuestion(null)
+      phase.value = 'finished'
+    } catch (caught) {
+      fail(caught)
+    }
+  }
+
+  async function saveScore(nickname: string): Promise<void> {
+    if (!sessionId.value || !token.value) return
+    const body = await submitScore(sessionId.value, token.value, nickname)
+    if (result.value) result.value.score_submitted = true
+    lastEntryRank.value = body.entry.rank
+  }
+
+  return {
+    // durum
+    sessionId,
+    token,
+    category,
+    totalQuestions,
+    timeLimitMs,
+    maxScore,
+    question,
+    deadlineAt,
+    score,
+    correctCount,
+    wrongCount,
+    timeoutCount,
+    answeredCount,
+    phase,
+    lastAnswer,
+    result,
+    error,
+    selectedChoiceId,
+    lastEntryRank,
+    // türetilmiş
+    index,
+    isAnswerable,
+    hasSession,
+    // aksiyonlar
+    start,
+    resume,
+    answer,
+    timeout,
+    finishEarly,
+    saveScore,
+    reset,
+  }
+})

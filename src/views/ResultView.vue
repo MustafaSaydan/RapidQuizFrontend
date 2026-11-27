@@ -1,0 +1,132 @@
+<script setup lang="ts">
+/** S5 — Sonuç ekranı. */
+import { computed, onMounted, ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+
+import AppIcon from '@/components/AppIcon.vue'
+import AppSpinner from '@/components/AppSpinner.vue'
+import ScoreCounter from '@/components/ScoreCounter.vue'
+import StatTile from '@/components/StatTile.vue'
+import { useGameStore } from '@/stores/game'
+
+const route = useRoute()
+const router = useRouter()
+const game = useGameStore()
+
+const sessionId = String(route.params.sessionId)
+const showBreakdown = ref(false)
+
+const result = computed(() => game.result)
+
+const seconds = (ms: number | null) =>
+  ms === null ? '—' : `${(ms / 1000).toFixed(ms < 1000 ? 2 : 1)} sn`
+
+onMounted(async () => {
+  if (!game.result || game.sessionId !== sessionId) {
+    const resumed = await game.resume(sessionId)
+    if (!resumed || !game.result) void router.replace({ name: 'home' })
+  }
+})
+
+function replay(): void {
+  const slug = game.category?.slug
+  game.reset()
+  void router.push(slug ? { name: 'countdown', params: { category: slug } } : { name: 'home' })
+}
+</script>
+
+<template>
+  <main v-if="result" class="app-shell gap-5">
+    <header class="flex flex-col items-center gap-1 pt-4">
+      <span class="label">{{ result.category.name }}</span>
+      <p class="flex items-baseline gap-2">
+        <ScoreCounter class="accent-text text-6xl" :value="result.score" />
+        <span class="tabular text-lg text-muted">/ {{ result.max_score }}</span>
+      </p>
+      <p v-if="result.provisional_rank && !result.score_submitted" class="text-sm text-secondary">
+        Şu an {{ result.provisional_rank }}. sıradasın
+      </p>
+    </header>
+
+    <section class="grid grid-cols-3 gap-2" aria-label="İstatistikler">
+      <StatTile label="doğru" :value="result.correct_count" tone="var(--success)" />
+      <StatTile label="yanlış" :value="result.wrong_count" tone="var(--danger)" />
+      <StatTile label="boş" :value="result.timeout_count" tone="var(--text-muted)" />
+    </section>
+
+    <section class="grid grid-cols-2 gap-2">
+      <StatTile label="ortalama süre" :value="seconds(result.average_time_ms)" />
+      <StatTile label="en hızlı doğru" :value="seconds(result.fastest_correct_ms)" />
+    </section>
+
+    <div class="flex flex-col gap-3">
+      <RouterLink
+        v-if="!result.score_submitted"
+        class="btn btn-primary"
+        :to="{ name: 'nickname', params: { sessionId } }"
+      >
+        <AppIcon name="trophy" :size="20" />
+        Skor tablosuna gir
+      </RouterLink>
+      <RouterLink
+        v-else
+        class="btn btn-primary"
+        :to="{ name: 'leaderboard', params: { category: result.category.slug } }"
+      >
+        <AppIcon name="trophy" :size="20" />
+        Skor tablosunu gör
+      </RouterLink>
+
+      <button type="button" class="btn btn-secondary" @click="replay">
+        <AppIcon name="refresh" :size="20" />
+        Tekrar oyna
+      </button>
+      <RouterLink class="btn btn-text self-center" :to="{ name: 'home' }">
+        Kategori değiştir
+      </RouterLink>
+    </div>
+
+    <section class="flex flex-col gap-2">
+      <button
+        type="button"
+        class="btn btn-text self-start"
+        :aria-expanded="showBreakdown"
+        @click="showBreakdown = !showBreakdown"
+      >
+        {{ showBreakdown ? 'Dökümü gizle' : 'Soru dökümünü gör' }}
+      </button>
+
+      <ol v-if="showBreakdown" class="flex flex-col gap-2">
+        <li v-for="row in result.breakdown" :key="row.question_id" class="card p-3">
+          <div class="flex items-start gap-2">
+            <span
+              class="tabular mt-0.5 text-xs font-semibold"
+              :style="{ color: row.is_correct ? 'var(--success)' : 'var(--danger)' }"
+            >
+              {{ row.index }}.
+            </span>
+            <div class="min-w-0 flex-1">
+              <p class="text-sm font-medium">{{ row.text }}</p>
+              <p class="mt-1 text-xs text-secondary">
+                Doğru cevap: <strong class="text-primary">{{ row.correct_choice_text }}</strong>
+              </p>
+              <p class="tabular mt-0.5 text-xs text-muted">
+                {{ row.status === 'timeout' ? 'boş geçildi' : seconds(row.elapsed_ms) }} ·
+                {{ row.points }} puan
+              </p>
+            </div>
+            <AppIcon
+              :name="row.is_correct ? 'check' : 'x'"
+              :size="18"
+              :style="{ color: row.is_correct ? 'var(--success)' : 'var(--danger)' }"
+            />
+          </div>
+        </li>
+      </ol>
+    </section>
+  </main>
+
+  <main v-else class="app-shell grid place-items-center">
+    <AppSpinner :size="32" />
+  </main>
+</template>

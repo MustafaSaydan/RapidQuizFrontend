@@ -1,0 +1,76 @@
+<script setup lang="ts">
+/** S2 — Geri sayım. Oturum arka planda açılır, ilk soru önden yüklenir;
+ *  böylece "Başla!" anında soru ekranda olur ve ağ beklemesi 5 saniyeden yenmez. */
+import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+
+import { useGameStore } from '@/stores/game'
+
+const route = useRoute()
+const router = useRouter()
+const game = useGameStore()
+
+const STEP_MS = 300
+const steps = ['3', '2', '1', 'Başla!']
+const stepIndex = ref(0)
+const failed = ref<string | null>(null)
+
+let timer: ReturnType<typeof setInterval> | undefined
+
+onMounted(async () => {
+  const category = String(route.params.category)
+
+  timer = setInterval(() => {
+    if (stepIndex.value < steps.length - 1) stepIndex.value += 1
+  }, STEP_MS)
+
+  const [outcome] = await Promise.allSettled([
+    game.start(category),
+    new Promise((resolve) => setTimeout(resolve, STEP_MS * steps.length)),
+  ])
+
+  if (outcome.status === 'rejected') {
+    failed.value = game.error?.message ?? 'Oyun başlatılamadı.'
+    return
+  }
+
+  void router.replace({ name: 'quiz', params: { sessionId: game.sessionId! } })
+})
+
+onBeforeUnmount(() => clearInterval(timer))
+</script>
+
+<template>
+  <main class="app-shell items-center justify-center">
+    <template v-if="failed">
+      <p class="card p-5 text-center text-sm">{{ failed }}</p>
+      <RouterLink class="btn btn-primary mt-4" :to="{ name: 'home' }">Ana ekrana dön</RouterLink>
+    </template>
+
+    <p
+      v-else
+      :key="stepIndex"
+      class="count accent-text font-display text-6xl font-bold"
+      aria-live="polite"
+    >
+      {{ steps[stepIndex] }}
+    </p>
+  </main>
+</template>
+
+<style scoped>
+.count {
+  animation: pop var(--dur-base) var(--ease-out-expo);
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+</style>

@@ -1,0 +1,74 @@
+/* Tasarım tokenları — docs/05-tasarim-sistemi.md §7
+ * Renk değeri bileşenlerde doğrudan yazılmaz; her şey bu değişkenlerden okunur.
+ * Kategori rengi <html data-category="..."> ile tek yerden değişir. */
+
+:root {
+  /* zemin */
+  --bg-base: #0b0a1f;
+  --bg-elevated: #141230;
+  --bg-overlay: #1c1940;
+  --border-subtle: #2a2654;
+  --border-strong: #3d3875;
+
+  /* metin */
+  --text-primary: #f8fafc;
+  --text-secondary: #b9b4d6;
+  --text-muted: #8780ab;
+  --text-on-accent: #0b0a1f;
+
+  /* anlamsal */
+  --success: #22c55e;
+  --success-bg: rgba(34, 197, 94, 0.16);
+  --danger: #ff3b6b;
+  --danger-bg: rgba(255, 59, 107, 0.16);
+  --warning: #fbbf24;
+  --info: #38bdf8;
+  --gold: #ffd44d;
+  --silver: #cbd5e1;
+  --bronze: #d98b4a;
+
+  /* kategori (çalışma anında data-category ile değişir) */
+  --accent: #00e5ff;
+  --accent-end: #2dd4bf;
+  --accent-gradient: linear-gradient(135deg, var(--accent), var(--accent-end));
+
+  /* biçim */
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-pill: 999px;
+  --shadow-card: 0 8px 32px rgba(0, 0, 0, 0.45);
+
+  /* hareket */
+  --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 180ms;
+  --dur-base: 280ms;
+}
+
+[data-category='yazilim'] {
+  --accent: #00e5ff;
+  --accent-end: #2dd4bf;
+}
+[data-category='yapay-zeka'] {
+  --accent: #a855f7;
+  --accent-end: #ec4899;
+}
+[data-category='bilgisayar-muhendisligi'] {
+  --accent: #a3e635;
+  --accent-end: #22d3ee;
+}
+[data-category='ulkeler'] {
+  --accent: #ff7a45;
+  --accent-end: #fbbf24;
+}
+[data-category='fizik'] {
+  --accent: #3b82f6;
+  --accent-end: #14b8a6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 0ms;
+    --dur-base: 0ms;
+  }
+}

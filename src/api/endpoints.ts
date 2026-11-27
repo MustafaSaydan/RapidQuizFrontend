@@ -1,0 +1,77 @@
+/** Uç nokta sarmalayıcıları — yollar docs/02-api-sozlesmesi.md ile birebir. */
+
+import { request } from './client'
+import type {
+  AnswerResponse,
+  CategoryListResponse,
+  Leaderboard,
+  ResultResponse,
+  ScoreSubmitResponse,
+  SessionStartResponse,
+  SessionStateResponse,
+} from './types'
+
+export function fetchCategories(): Promise<CategoryListResponse> {
+  return request<CategoryListResponse>('/categories')
+}
+
+export function createSession(category: string): Promise<SessionStartResponse> {
+  return request<SessionStartResponse>('/sessions', {
+    method: 'POST',
+    body: { category },
+  })
+}
+
+export function fetchSession(sessionId: string, token: string): Promise<SessionStateResponse> {
+  return request<SessionStateResponse>(`/sessions/${sessionId}`, { token })
+}
+
+export function submitAnswer(
+  sessionId: string,
+  token: string,
+  payload: {
+    question_id: string
+    selected_choice_id: string | null
+    client_elapsed_ms: number
+  },
+): Promise<AnswerResponse> {
+  return request<AnswerResponse>(`/sessions/${sessionId}/answer`, {
+    method: 'POST',
+    body: payload,
+    token,
+    // Sunucu idempotent olduğu için ağ hatasında güvenle yeniden gönderilir.
+    retry: true,
+  })
+}
+
+export function finishSession(sessionId: string, token: string): Promise<ResultResponse> {
+  return request<ResultResponse>(`/sessions/${sessionId}/finish`, {
+    method: 'POST',
+    token,
+  })
+}
+
+export function submitScore(
+  sessionId: string,
+  token: string,
+  nickname: string,
+): Promise<ScoreSubmitResponse> {
+  return request<ScoreSubmitResponse>(`/sessions/${sessionId}/score`, {
+    method: 'POST',
+    body: { nickname },
+    token,
+  })
+}
+
+export function fetchLeaderboard(params: {
+  category?: string
+  limit?: number
+  sessionId?: string
+}): Promise<Leaderboard> {
+  const query = new URLSearchParams()
+  if (params.category) query.set('category', params.category)
+  if (params.limit) query.set('limit', String(params.limit))
+  if (params.sessionId) query.set('session_id', params.sessionId)
+  const suffix = query.toString()
+  return request<Leaderboard>(`/leaderboard${suffix ? `?${suffix}` : ''}`)
+}

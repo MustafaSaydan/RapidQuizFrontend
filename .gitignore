@@ -1,0 +1,17 @@
+node_modules/
+dist/
+dist-ssr/
+coverage/
+
+.env
+.env.*
+!.env.example
+
+.venv/
+*.local
+*.log
+npm-debug.log*
+
+.idea/
+.vscode/
+.DS_Store

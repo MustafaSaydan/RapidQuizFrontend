@@ -1,0 +1,188 @@
+/** API sözleşmesindeki gövdelerin tipleri — docs/02-api-sozlesmesi.md.
+ *  Alan adları sözleşmeyle birebir aynıdır (snake_case korunur). */
+
+export type SessionStatus = 'in_progress' | 'finished' | 'expired'
+export type ItemStatus = 'answered' | 'timeout'
+export type Difficulty = 'easy' | 'medium' | 'hard'
+
+export interface Category {
+  slug: string
+  name: string
+  description: string
+  icon: string
+  accent_color: string
+  accent_color_end: string
+  question_count: number
+  is_playable: boolean
+}
+
+export interface CategoryBrief {
+  slug: string
+  name: string
+  accent_color: string
+}
+
+export interface Choice {
+  id: string
+  text: string
+}
+
+/** Dikkat: doğru cevabı ima eden hiçbir alan YOKTUR (sözleşme §2.3). */
+export interface ServedQuestion {
+  index: number
+  id: string
+  text: string
+  difficulty: Difficulty
+  choices: Choice[]
+  served_at: string
+  deadline_at: string
+  time_limit_ms: number
+  remaining_ms: number
+}
+
+export interface SessionStart {
+  id: string
+  token: string
+  category: CategoryBrief
+  total_questions: number
+  time_limit_ms: number
+  max_score: number
+  status: SessionStatus
+  expires_at: string
+}
+
+export interface SessionState {
+  id: string
+  category: CategoryBrief
+  status: SessionStatus
+  total_questions: number
+  answered_count: number
+  score: number
+  expires_at: string
+}
+
+export interface SessionCounters {
+  status: SessionStatus
+  answered_count: number
+  score: number
+  correct_count: number
+  wrong_count: number
+  timeout_count: number
+}
+
+export interface AnswerResult {
+  question_id: string
+  is_correct: boolean
+  status: ItemStatus
+  correct_choice_id: string | null
+  selected_choice_id: string | null
+  explanation: string | null
+  effective_elapsed_ms: number | null
+  points: number
+  base_points: number
+  speed_bonus: number
+}
+
+export interface BreakdownRow {
+  index: number
+  question_id: string
+  text: string
+  selected_choice_id: string | null
+  correct_choice_id: string | null
+  correct_choice_text: string | null
+  is_correct: boolean
+  status: ItemStatus
+  elapsed_ms: number | null
+  points: number
+}
+
+export interface SessionResult {
+  session_id: string
+  category: CategoryBrief
+  score: number
+  max_score: number
+  accuracy: number
+  correct_count: number
+  wrong_count: number
+  timeout_count: number
+  total_time_ms: number
+  average_time_ms: number
+  fastest_correct_ms: number | null
+  finished_at: string | null
+  score_submitted: boolean
+  provisional_rank: number | null
+  breakdown: BreakdownRow[]
+}
+
+export interface LeaderboardRow {
+  rank: number
+  nickname: string
+  score: number
+  correct_count: number
+  total_time_ms: number
+  created_at: string
+  is_you: boolean
+}
+
+export interface Leaderboard {
+  scope: 'category' | 'all'
+  category: string | null
+  limit?: number
+  total_entries: number
+  your_rank: number | null
+  results: LeaderboardRow[]
+}
+
+export interface ScoreEntry {
+  id: number
+  rank: number
+  nickname: string
+  score: number
+  category: CategoryBrief
+  correct_count: number
+  total_time_ms: number
+  created_at: string
+  is_top10: boolean
+}
+
+// --- uç nokta yanıtları ---
+
+export interface CategoryListResponse {
+  results: Category[]
+}
+
+export interface SessionStartResponse {
+  session: SessionStart
+  current_question: ServedQuestion
+}
+
+export interface SessionStateResponse {
+  session: SessionState
+  current_question: ServedQuestion | null
+  result?: SessionResult
+}
+
+export interface AnswerResponse {
+  answer: AnswerResult
+  session: SessionCounters
+  next_question: ServedQuestion | null
+  result?: SessionResult
+}
+
+export interface ResultResponse {
+  result: SessionResult
+}
+
+export interface ScoreSubmitResponse {
+  entry: ScoreEntry
+  leaderboard: Leaderboard
+}
+
+export interface ApiErrorBody {
+  error: {
+    code: string
+    message: string
+    i18n_key: string
+    details: Record<string, unknown>
+  }
+}

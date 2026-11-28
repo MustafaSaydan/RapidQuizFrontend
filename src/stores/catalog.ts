@@ -30,7 +30,12 @@ export const useCatalogStore = defineStore('catalog', () => {
     try {
       const body = await fetchCategories()
       categories.value = body.results
-      questionsPerGame.value = body.questions_per_game
+      // Alan eksikse (henüz güncellenmemiş sunucu) varsayılanda kalınır:
+      // doğrudan atasaydık kartta "undefined soru" yazardı. Sözleşme
+      // istemcinin eksik/bilinmeyen alanlara dayanıklı olmasını şart koşar.
+      if (typeof body.questions_per_game === 'number') {
+        questionsPerGame.value = body.questions_per_game
+      }
       loadedAt.value = Date.now()
     } catch (caught) {
       error.value =

@@ -11,6 +11,7 @@ const paths: Record<string, string> = {
   clock: 'M12 7v5l3 2M12 3a9 9 0 100 18 9 9 0 000-18z',
   trophy: 'M8 4h8v5a4 4 0 11-8 0zM6 6H4v2a3 3 0 003 3M18 6h2v2a3 3 0 01-3 3M10 17h4M9 20h6',
   zap: 'M13 3L5 14h5l-1 7 8-11h-5z',
+  cards: 'M4.5 7.5h7v12h-7zM12.5 4.5h7v12h-7z',
   refresh: 'M3 12a9 9 0 0115.3-6.4M21 12a9 9 0 01-15.3 6.4M18 3v4h-4M6 21v-4h4',
   arrow: 'M5 12h14M13 6l6 6-6 6',
   back: 'M19 12H5M11 6l-6 6 6 6',

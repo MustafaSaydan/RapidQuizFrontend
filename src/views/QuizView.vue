@@ -12,6 +12,7 @@ import { useRoute, useRouter } from 'vue-router'
 import AppSpinner from '@/components/AppSpinner.vue'
 import ChoiceButton from '@/components/ChoiceButton.vue'
 import ProgressDots from '@/components/ProgressDots.vue'
+import QuestionDiagram from '@/components/QuestionDiagram.vue'
 import TimerRing from '@/components/TimerRing.vue'
 import type { ChoiceState } from '@/components/types'
 import { useQuestionTimer } from '@/composables/useQuestionTimer'
@@ -119,6 +120,12 @@ watch(
       <h2 class="font-body font-semibold leading-snug" :class="questionTextClass">
         {{ game.question.text }}
       </h2>
+
+      <QuestionDiagram
+        v-if="game.question.diagram"
+        :svg="game.question.diagram"
+        :label="`Soru şeması: ${game.question.text}`"
+      />
 
       <section class="flex flex-col gap-3" aria-label="Seçenekler">
         <ChoiceButton

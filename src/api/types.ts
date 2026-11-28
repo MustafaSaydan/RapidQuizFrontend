@@ -33,6 +33,8 @@ export interface ServedQuestion {
   id: string
   text: string
   difficulty: Difficulty
+  /** Soruyla gösterilen SVG şeması. Soruların çoğunda yoktur, alan hiç gelmez. */
+  diagram?: string
   choices: Choice[]
   served_at: string
   deadline_at: string

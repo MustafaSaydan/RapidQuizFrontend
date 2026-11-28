@@ -153,6 +153,12 @@ export interface ScoreEntry {
 
 export interface CategoryListResponse {
   results: Category[]
+  /**
+   * Bir oyunda sorulan soru sayısı (API §2.2). Kategoriye değil oyuna ait
+   * bir kuraldır. Kartta gösterilecek sayı budur — `Category.question_count`
+   * havuz büyüklüğüdür ve etiketsiz gösterilirse yanlış okunur.
+   */
+  questions_per_game: number
 }
 
 export interface SessionStartResponse {

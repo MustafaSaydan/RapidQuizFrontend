@@ -3,7 +3,7 @@
 import AppIcon from './AppIcon.vue'
 import type { Category } from '@/api/types'
 
-const props = defineProps<{ category: Category }>()
+const props = defineProps<{ category: Category; questionsPerGame: number }>()
 const emit = defineEmits<{ pick: [slug: string] }>()
 </script>
 
@@ -27,8 +27,12 @@ const emit = defineEmits<{ pick: [slug: string] }>()
         {{ props.category.description }}
       </span>
     </span>
-    <span v-if="props.category.is_playable" class="tabular count">
-      {{ props.category.question_count }}
+    <!--
+      Oyuncuya oyun uzunluğu gösterilir, kategorinin soru havuzu değil:
+      etiketsiz "40" rakamı "bu oyunda 40 soru var" diye okunuyordu (docs/04 S1).
+    -->
+    <span v-if="props.category.is_playable" class="count">
+      <span class="tabular">{{ props.questionsPerGame }}</span> soru
     </span>
     <span v-else class="count">yakında</span>
   </button>

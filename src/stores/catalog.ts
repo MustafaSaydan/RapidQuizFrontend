@@ -9,6 +9,8 @@ const CACHE_MS = 5 * 60 * 1000
 
 export const useCatalogStore = defineStore('catalog', () => {
   const categories = ref<Category[]>([])
+  /** Bir oyundaki soru sayısı; sunucudan gelir (oyun kuralları ayardır). */
+  const questionsPerGame = ref(20)
   const loading = ref(false)
   const error = ref<ApiError | null>(null)
   const loadedAt = ref(0)
@@ -28,6 +30,7 @@ export const useCatalogStore = defineStore('catalog', () => {
     try {
       const body = await fetchCategories()
       categories.value = body.results
+      questionsPerGame.value = body.questions_per_game
       loadedAt.value = Date.now()
     } catch (caught) {
       error.value =
@@ -39,5 +42,5 @@ export const useCatalogStore = defineStore('catalog', () => {
     }
   }
 
-  return { categories, loading, error, playable, bySlug, load }
+  return { categories, questionsPerGame, loading, error, playable, bySlug, load }
 })

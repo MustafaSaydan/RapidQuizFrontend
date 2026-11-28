@@ -59,6 +59,7 @@ function pick(slug: string): void {
         v-for="category in catalog.categories"
         :key="category.slug"
         :category="category"
+        :questions-per-game="catalog.questionsPerGame"
         @pick="pick"
       />
     </section>

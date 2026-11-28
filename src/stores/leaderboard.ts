@@ -3,18 +3,27 @@ import { defineStore } from 'pinia'
 
 import { ApiError } from '@/api/client'
 import { fetchLeaderboard } from '@/api/endpoints'
-import type { Leaderboard } from '@/api/types'
+import type { Leaderboard, LeaderboardPeriod } from '@/api/types'
 
 export const ALL_SCOPE = 'all'
+
+/** Varsayılan pencere: yeni oyuncu için Top 10 ulaşılabilir olsun (docs/04 S7). */
+export const DEFAULT_PERIOD: LeaderboardPeriod = 'hour'
 
 export const useLeaderboardStore = defineStore('leaderboard', () => {
   const board = ref<Leaderboard | null>(null)
   const loading = ref(false)
   const error = ref<ApiError | null>(null)
   const scope = ref<string>(ALL_SCOPE)
+  const period = ref<LeaderboardPeriod>(DEFAULT_PERIOD)
 
-  async function load(categorySlug: string = ALL_SCOPE, sessionId?: string): Promise<void> {
+  async function load(
+    categorySlug: string = ALL_SCOPE,
+    sessionId?: string,
+    selectedPeriod: LeaderboardPeriod = DEFAULT_PERIOD,
+  ): Promise<void> {
     scope.value = categorySlug
+    period.value = selectedPeriod
     loading.value = true
     error.value = null
     try {
@@ -22,6 +31,7 @@ export const useLeaderboardStore = defineStore('leaderboard', () => {
         category: categorySlug,
         limit: 10,
         sessionId,
+        period: selectedPeriod,
       })
     } catch (caught) {
       board.value = null
@@ -34,5 +44,5 @@ export const useLeaderboardStore = defineStore('leaderboard', () => {
     }
   }
 
-  return { board, loading, error, scope, load }
+  return { board, loading, error, scope, period, load }
 })

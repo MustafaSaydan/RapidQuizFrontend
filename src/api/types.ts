@@ -124,9 +124,13 @@ export interface LeaderboardRow {
   is_you: boolean
 }
 
+/** Skor tablosu penceresi — API §2.8. 'hour' saat başında kendiliğinden boşalır. */
+export type LeaderboardPeriod = 'hour' | 'all'
+
 export interface Leaderboard {
   scope: 'category' | 'all'
   category: string | null
+  period: LeaderboardPeriod
   limit?: number
   total_entries: number
   your_rank: number | null
@@ -175,7 +179,10 @@ export interface ResultResponse {
 
 export interface ScoreSubmitResponse {
   entry: ScoreEntry
+  /** Tüm zamanlar. `entry.rank` ve `entry.is_top10` de buna göredir. */
   leaderboard: Leaderboard
+  /** İçinde bulunulan saat — sonuç ekranı ikinci istek atmadan çizebilsin diye. */
+  hourly: Leaderboard
 }
 
 export interface ApiErrorBody {

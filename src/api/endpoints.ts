@@ -5,6 +5,7 @@ import type {
   AnswerResponse,
   CategoryListResponse,
   Leaderboard,
+  LeaderboardPeriod,
   ResultResponse,
   ScoreSubmitResponse,
   SessionStartResponse,
@@ -67,11 +68,13 @@ export function fetchLeaderboard(params: {
   category?: string
   limit?: number
   sessionId?: string
+  period?: LeaderboardPeriod
 }): Promise<Leaderboard> {
   const query = new URLSearchParams()
   if (params.category) query.set('category', params.category)
   if (params.limit) query.set('limit', String(params.limit))
   if (params.sessionId) query.set('session_id', params.sessionId)
+  if (params.period) query.set('period', params.period)
   const suffix = query.toString()
   return request<Leaderboard>(`/leaderboard${suffix ? `?${suffix}` : ''}`)
 }

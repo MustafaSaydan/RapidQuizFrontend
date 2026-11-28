@@ -5,7 +5,7 @@
   "type": "module",
   "description": "Rapid Quiz web arayüzü — Vue 3 + Vite + TypeScript",
   "engines": {
-    "node": ">=22"
+    "node": "22.x"
   },
   "scripts": {
     "dev": "vite",

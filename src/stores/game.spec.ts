@@ -245,7 +245,7 @@ describe('game store', () => {
     await pending
 
     const payload = submitAnswer.mock.calls[0][2] as { client_elapsed_ms: number }
-    expect(payload.client_elapsed_ms).toBe(10_000)
+    expect(payload.client_elapsed_ms).toBe(5_700)
   })
 
   it('reset depolamayı da temizler', async () => {

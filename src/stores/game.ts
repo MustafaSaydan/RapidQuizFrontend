@@ -184,8 +184,8 @@ export const useGameStore = defineStore('game', () => {
       const body = await submitAnswer(sessionId.value, token.value, {
         question_id: currentQuestion.id,
         selected_choice_id: choiceId,
-        // Sunucu bu değeri kendi ölçümüyle sınırlar; sözleşme üst sınırı 10.000 ms.
-        client_elapsed_ms: Math.min(Math.max(Math.round(elapsedMs), 0), 10_000),
+        // Sunucu bu değeri kendi ölçümüyle sınırlar; sınır oturumun süresi + ağ toleransı.
+        client_elapsed_ms: Math.min(Math.max(Math.round(elapsedMs), 0), timeLimitMs.value + 700),
       })
 
       lastAnswer.value = body.answer

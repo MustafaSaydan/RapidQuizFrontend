@@ -37,7 +37,7 @@ function pick(slug: string): void {
     </header>
 
     <p v-if="showHelp" class="card p-4 text-sm text-secondary">
-      <strong class="text-primary">20 soru · soru başına 5 saniye.</strong><br />
+      <strong class="text-primary">20 soru · soru başına 15 saniye.</strong><br />
       Her soru ayrı ekranda gelir, geri dönüş yok. Puanın dörtte üçü hızdan gelir:
       ne kadar çabuk doğru cevap verirsen o kadar çok puan. Kayıt gerekmez — oyun
       sonunda sadece takma adını sorarız.

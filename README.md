@@ -1,6 +1,6 @@
 # Rapid Quiz — Frontend
 
-Vue 3 + Vite + TypeScript ile yazılmış web arayüzü. Soru başına 5 saniye süreli,
+Vue 3 + Vite + TypeScript ile yazılmış web arayüzü. Soru başına 15 saniye süreli,
 kayıt gerektirmeyen bilgi yarışması.
 
 - Backend reposu: `../RapidQuizBackend` — ürün dokümanları orada `docs/` altında.
@@ -43,7 +43,7 @@ npm run typecheck
 ```
 src/api/         sözleşme tipleri, fetch sarmalayıcı, uç nokta fonksiyonları
 src/stores/      Pinia: game (oyun akışı), catalog (kategoriler), leaderboard
-src/composables/ useQuestionTimer — 5 saniyelik geri sayım
+src/composables/ useQuestionTimer — 15 saniyelik geri sayım
 src/components/  TimerRing, ChoiceButton, CategoryCard, LeaderboardRow, ...
 src/views/       S1-S8 ekranları (ana ekran, geri sayım, soru, sonuç, ad, skorlar, hata)
 src/styles/      tokens.css (tasarım tokenları) + main.css

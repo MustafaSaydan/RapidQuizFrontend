@@ -45,6 +45,11 @@
   --dur-base: 280ms;
 }
 
+[data-category='hakem-kurallari'] {
+  --accent: #16a34a;
+  --accent-end: #4ade80;
+}
+
 [data-category='yazilim'] {
   --accent: #00e5ff;
   --accent-end: #2dd4bf;

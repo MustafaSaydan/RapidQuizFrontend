@@ -82,7 +82,7 @@ function replay(): void {
         Tekrar oyna
       </button>
       <RouterLink class="btn btn-text self-center" :to="{ name: 'home' }">
-        Kategori değiştir
+        Ana sayfa
       </RouterLink>
     </div>
 

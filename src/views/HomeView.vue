@@ -1,33 +1,24 @@
 <script setup lang="ts">
-/** S1 — Ana ekran: kategori seçimi. */
+/** S1 — Ana sayfa: futbol merkezi (docs/04, 04.12.2026). */
 import { onMounted, ref } from 'vue'
-import { useRouter } from 'vue-router'
 
 import AppIcon from '@/components/AppIcon.vue'
-import AppSpinner from '@/components/AppSpinner.vue'
-import CategoryCard from '@/components/CategoryCard.vue'
 import SiteFooter from '@/components/SiteFooter.vue'
-import { useCatalogStore } from '@/stores/catalog'
+import { FOOTBALL_SLUG } from '@/football'
 import { useGameStore } from '@/stores/game'
 
-const router = useRouter()
-const catalog = useCatalogStore()
 const game = useGameStore()
 const showHelp = ref(false)
 
 onMounted(() => {
+  document.documentElement.dataset.category = FOOTBALL_SLUG
   // Yarım kalmış oyun varsa kullanıcıyı boşa düşürmemek için temizlenir.
   if (game.phase === 'error') game.reset()
-  void catalog.load()
 })
-
-function pick(slug: string): void {
-  void router.push({ name: 'countdown', params: { category: slug } })
-}
 </script>
 
 <template>
-  <main class="app-shell gap-6">
+  <main class="app-shell gap-4">
     <header class="flex items-center justify-between pt-2">
       <h1 class="font-display text-3xl font-bold">
         Next<span class="accent-text">Quiz</span>
@@ -37,42 +28,39 @@ function pick(slug: string): void {
       </button>
     </header>
 
+    <p class="font-display text-xl font-semibold">Futbol Oyun Kuralları ve Hakemlik</p>
+
     <p v-if="showHelp" class="card p-4 text-sm text-secondary">
-      <strong class="text-primary">20 soru · soru başına 15 saniye.</strong><br />
-      Her soru ayrı ekranda gelir, geri dönüş yok. Puanın dörtte üçü hızdan gelir:
-      ne kadar çabuk doğru cevap verirsen o kadar çok puan. Kayıt gerekmez — oyun
-      sonunda sadece takma adını sorarız.
+      <strong class="text-primary">Yarışma: 20 soru, soru başına 15 saniye.</strong><br />
+      Ne kadar çabuk doğru cevap verirsen o kadar çok puan. Kayıt gerekmez; oyun sonunda
+      yalnızca takma adını sorarız. Süresiz öğrenmek için çalışma modunu kullan.
     </p>
 
-    <section class="flex flex-col gap-3" aria-label="Kategoriler">
-      <div v-if="catalog.loading && catalog.categories.length === 0" class="grid place-items-center py-10">
-        <AppSpinner :size="32" />
-      </div>
-
-      <p v-else-if="catalog.error" class="card p-4 text-sm">
-        {{ catalog.error.message }}
-        <button type="button" class="btn btn-text ml-1" @click="catalog.load(true)">
-          Yeniden dene
-        </button>
+    <section class="card flex flex-col gap-3 p-5">
+      <h2 class="font-display text-lg font-semibold">Yarışma</h2>
+      <p class="text-sm text-secondary">
+        Kural bilgini süreye karşı dene; bazı pozisyonlar saha şemasıyla gelir.
       </p>
-
-      <CategoryCard
-        v-for="category in catalog.categories"
-        :key="category.slug"
-        :category="category"
-        :questions-per-game="catalog.questionsPerGame"
-        @pick="pick"
-      />
-    </section>
-
-    <footer class="mt-auto flex flex-wrap justify-center gap-3 pt-4">
-      <RouterLink class="btn btn-secondary" :to="{ name: 'laws' }">17 Oyun Kuralı</RouterLink>
-      <RouterLink class="btn btn-secondary" :to="{ name: 'studyTopics' }">Çalışma modu</RouterLink>
+      <RouterLink class="btn btn-primary" :to="{ name: 'countdown', params: { category: FOOTBALL_SLUG } }">
+        Yarışmaya başla
+      </RouterLink>
       <RouterLink class="btn btn-secondary" :to="{ name: 'leaderboard' }">
         <AppIcon name="trophy" :size="20" />
         Skor Tablosu
       </RouterLink>
-    </footer>
+    </section>
+
+    <RouterLink class="card flex flex-col gap-1 p-5" :to="{ name: 'studyTopics' }">
+      <span class="accent-text font-display text-lg font-semibold">Çalışma modu →</span>
+      <span class="text-sm text-secondary">
+        Süre ve puan yok. Kural seç, her cevabın açıklamasını oku.
+      </span>
+    </RouterLink>
+
+    <RouterLink class="card flex flex-col gap-1 p-5" :to="{ name: 'laws' }">
+      <span class="accent-text font-display text-lg font-semibold">17 Oyun Kuralı →</span>
+      <span class="text-sm text-secondary">Sade özetler ve örnek pozisyonlar.</span>
+    </RouterLink>
 
     <SiteFooter />
   </main>

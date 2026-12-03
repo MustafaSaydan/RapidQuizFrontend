@@ -32,6 +32,16 @@ const router = createRouter({
       component: () => import('@/views/LeaderboardView.vue'),
     },
     {
+      path: '/kurallar',
+      name: 'laws',
+      component: () => import('@/views/laws/LawsView.vue'),
+    },
+    {
+      path: '/kurallar/:no',
+      name: 'law',
+      component: () => import('@/views/laws/LawView.vue'),
+    },
+    {
       path: '/hakkinda',
       name: 'about',
       component: () => import('@/views/legal/AboutView.vue'),

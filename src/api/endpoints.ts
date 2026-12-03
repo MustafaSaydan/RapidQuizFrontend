@@ -23,6 +23,17 @@ export function createSession(category: string): Promise<SessionStartResponse> {
   })
 }
 
+/** Çalışma modu — süresiz, puansız (API §2.3). */
+export function createStudySession(
+  category: string,
+  law: number | null,
+): Promise<SessionStartResponse> {
+  return request<SessionStartResponse>('/sessions', {
+    method: 'POST',
+    body: { category, mode: 'study', ...(law === null ? {} : { law }) },
+  })
+}
+
 export function fetchSession(sessionId: string, token: string): Promise<SessionStateResponse> {
   return request<SessionStateResponse>(`/sessions/${sessionId}`, { token })
 }

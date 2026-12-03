@@ -1,15 +1,23 @@
 <script setup lang="ts">
 /** S10 — tek kural sayfası. */
-import { computed, watchEffect } from 'vue'
+import { computed, onMounted, watchEffect } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import QuestionDiagram from '@/components/QuestionDiagram.vue'
 import RichText from '@/components/RichText.vue'
 import SiteFooter from '@/components/SiteFooter.vue'
 import { LAWS, SEASON } from '@/laws'
+import { useCatalogStore } from '@/stores/catalog'
 
 const route = useRoute()
 const router = useRouter()
+const catalog = useCatalogStore()
+onMounted(() => void catalog.load())
+const studyCount = computed(
+  () =>
+    catalog.bySlug('hakem-kurallari')?.laws?.find((item) => item.law === law.value?.no)
+      ?.question_count ?? 0,
+)
 
 const law = computed(() => LAWS.find((item) => String(item.no) === route.params.no))
 const previous = computed(() => LAWS.find((item) => item.no === (law.value?.no ?? 0) - 1))
@@ -58,7 +66,15 @@ watchEffect(() => {
     </article>
 
     <RouterLink
+      v-if="studyCount > 0"
       class="btn btn-primary"
+      :to="{ name: 'study', params: { topic: law.no } }"
+    >
+      Bu kuraldan çalış ({{ studyCount }} soru)
+    </RouterLink>
+
+    <RouterLink
+      class="btn btn-secondary"
       :to="{ name: 'countdown', params: { category: 'hakem-kurallari' } }"
     >
       Futbol testi çöz

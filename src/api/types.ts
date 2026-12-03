@@ -14,6 +14,8 @@ export interface Category {
   accent_color_end: string
   question_count: number
   is_playable: boolean
+  /** Kural başına soru sayısı (çalışma modu). Eski sunucuda alan yoktur. */
+  laws?: { law: number; question_count: number }[]
 }
 
 export interface CategoryBrief {

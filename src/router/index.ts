@@ -42,6 +42,16 @@ const router = createRouter({
       component: () => import('@/views/laws/LawView.vue'),
     },
     {
+      path: '/calis',
+      name: 'studyTopics',
+      component: () => import('@/views/study/StudyTopicsView.vue'),
+    },
+    {
+      path: '/calis/:topic',
+      name: 'study',
+      component: () => import('@/views/study/StudyView.vue'),
+    },
+    {
       path: '/hakkinda',
       name: 'about',
       component: () => import('@/views/legal/AboutView.vue'),

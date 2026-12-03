@@ -67,6 +67,7 @@ function pick(slug: string): void {
 
     <footer class="mt-auto flex flex-wrap justify-center gap-3 pt-4">
       <RouterLink class="btn btn-secondary" :to="{ name: 'laws' }">17 Oyun Kuralı</RouterLink>
+      <RouterLink class="btn btn-secondary" :to="{ name: 'studyTopics' }">Çalışma modu</RouterLink>
       <RouterLink class="btn btn-secondary" :to="{ name: 'leaderboard' }">
         <AppIcon name="trophy" :size="20" />
         Skor Tablosu

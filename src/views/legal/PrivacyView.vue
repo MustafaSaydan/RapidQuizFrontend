@@ -54,8 +54,8 @@ import { CONTACT_EMAIL, LAST_UPDATED, OPERATOR_NAME } from '@/legal'
     <h2>Cihazında tutulanlar</h2>
     <ul>
       <li>
-        Web: devam eden oyun bilgisi (sekme kapanınca silinir) ve son kullandığın takma ad
-        (tarayıcı verilerini temizleyince silinir).
+        Web: devam eden oyun bilgisi (sekme kapanınca silinir); son kullandığın takma ad ve
+        günün pozisyonuna verdiğin cevap (tarayıcı verilerini temizleyince silinir).
       </li>
       <li>
         Android: son kullandığın takma ad. Cihaz yedeklemen açıksa Google hesabındaki yedeğe dahil

@@ -4,6 +4,8 @@ import { request } from './client'
 import type {
   AnswerResponse,
   CategoryListResponse,
+  DailyAnswer,
+  DailyResponse,
   Leaderboard,
   LeaderboardPeriod,
   ResultResponse,
@@ -14,6 +16,17 @@ import type {
 
 export function fetchCategories(): Promise<CategoryListResponse> {
   return request<CategoryListResponse>('/categories')
+}
+
+export function fetchDaily(): Promise<DailyResponse> {
+  return request<DailyResponse>('/daily')
+}
+
+export function answerDaily(questionId: string, choiceId: string): Promise<DailyAnswer> {
+  return request<DailyAnswer>('/daily/answer', {
+    method: 'POST',
+    body: { question_id: questionId, selected_choice_id: choiceId },
+  })
 }
 
 export function createSession(category: string): Promise<SessionStartResponse> {

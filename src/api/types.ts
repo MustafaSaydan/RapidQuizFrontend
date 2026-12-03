@@ -195,6 +195,27 @@ export interface ScoreSubmitResponse {
   hourly: Leaderboard
 }
 
+/** Günün Pozisyonu — API §2.9. Soru yükünde doğru cevap yoktur. */
+export interface DailyResponse {
+  date: string
+  question: {
+    id: string
+    text: string
+    difficulty: Difficulty
+    diagram: string
+    choices: Choice[]
+  }
+}
+
+export interface DailyAnswer {
+  date: string
+  is_correct: boolean
+  correct_choice_id: string | null
+  selected_choice_id: string
+  explanation: string | null
+  law: number | null
+}
+
 export interface ApiErrorBody {
   error: {
     code: string

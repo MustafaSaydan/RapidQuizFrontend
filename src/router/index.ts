@@ -32,6 +32,21 @@ const router = createRouter({
       component: () => import('@/views/LeaderboardView.vue'),
     },
     {
+      path: '/hakkinda',
+      name: 'about',
+      component: () => import('@/views/legal/AboutView.vue'),
+    },
+    {
+      path: '/iletisim',
+      name: 'contact',
+      component: () => import('@/views/legal/ContactView.vue'),
+    },
+    {
+      path: '/gizlilik',
+      name: 'privacy',
+      component: () => import('@/views/legal/PrivacyView.vue'),
+    },
+    {
       path: '/:pathMatch(.*)*',
       name: 'notFound',
       component: () => import('@/views/ErrorView.vue'),

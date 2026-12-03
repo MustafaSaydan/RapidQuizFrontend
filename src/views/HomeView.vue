@@ -6,6 +6,7 @@ import { useRouter } from 'vue-router'
 import AppIcon from '@/components/AppIcon.vue'
 import AppSpinner from '@/components/AppSpinner.vue'
 import CategoryCard from '@/components/CategoryCard.vue'
+import SiteFooter from '@/components/SiteFooter.vue'
 import { useCatalogStore } from '@/stores/catalog'
 import { useGameStore } from '@/stores/game'
 
@@ -70,5 +71,7 @@ function pick(slug: string): void {
         Skor Tablosu
       </RouterLink>
     </footer>
+
+    <SiteFooter />
   </main>
 </template>

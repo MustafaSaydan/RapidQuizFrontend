@@ -9,7 +9,7 @@ import { CONTACT_EMAIL, LAST_UPDATED, OPERATOR_NAME } from '@/legal'
   <LegalPage title="Gizlilik Politikası">
     <p>Son güncelleme: {{ LAST_UPDATED }}</p>
     <p>
-      Bu metin nextquiz.online sitesi ve Rapid Quiz Android uygulaması için geçerlidir.
+      Bu metin nextquiz.online sitesi ve NextQuiz Android uygulaması için geçerlidir.
       <template v-if="OPERATOR_NAME">Veri sorumlusu: {{ OPERATOR_NAME }}.</template>
     </p>
 

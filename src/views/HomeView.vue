@@ -30,7 +30,7 @@ function pick(slug: string): void {
   <main class="app-shell gap-6">
     <header class="flex items-center justify-between pt-2">
       <h1 class="font-display text-3xl font-bold">
-        Rapid<span class="accent-text">Quiz</span>
+        Next<span class="accent-text">Quiz</span>
       </h1>
       <button type="button" class="btn btn-text" @click="showHelp = !showHelp">
         Nasıl oynanır?

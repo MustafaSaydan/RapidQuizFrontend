@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Rapid Quiz web arayüzü — Vue 3 + Vite + TypeScript",
+  "description": "NextQuiz web arayüzü — Vue 3 + Vite + TypeScript",
   "engines": {
     "node": "22.x"
   },

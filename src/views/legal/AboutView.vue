@@ -5,7 +5,7 @@ import { DISCLAIMER } from '@/legal'
 
 <template>
   <LegalPage title="Hakkında">
-    <h2>Rapid Quiz nedir?</h2>
+    <h2>NextQuiz nedir?</h2>
     <p>
       Süreyle yarışılan bir bilgi oyunu. Bir kategori seçersin, 20 soruyu sırayla yanıtlarsın;
       doğru cevabı ne kadar hızlı verirsen o kadar çok puan alırsın. Hesap açman gerekmez.

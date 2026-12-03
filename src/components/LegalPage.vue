@@ -9,7 +9,7 @@ defineProps<{ title: string }>()
   <main class="app-shell gap-4">
     <header class="flex items-center justify-between pt-2">
       <RouterLink class="font-display text-xl font-bold" :to="{ name: 'home' }">
-        Rapid<span class="accent-text">Quiz</span>
+        Next<span class="accent-text">Quiz</span>
       </RouterLink>
       <RouterLink class="btn btn-text" :to="{ name: 'home' }">Ana sayfa</RouterLink>
     </header>

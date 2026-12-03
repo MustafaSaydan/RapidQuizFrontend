@@ -1,4 +1,4 @@
-# Rapid Quiz — Frontend
+# NextQuiz — Frontend
 
 Vue 3 + Vite + TypeScript ile yazılmış web arayüzü. Soru başına 15 saniye süreli,
 kayıt gerektirmeyen bilgi yarışması.

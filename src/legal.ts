@@ -5,4 +5,4 @@ export const CONTACT_EMAIL = 'mstfsydn55@gmail.com'
 
 export const LAST_UPDATED = '4 Aralık 2026'
 export const DISCLAIMER =
-  'Rapid Quiz bağımsız bir yarışma uygulamasıdır; TFF veya IFAB’ın resmî sitesi değildir ve bu kurumlarla bağlantısı yoktur.'
+  'NextQuiz bağımsız bir yarışma uygulamasıdır; TFF veya IFAB’ın resmî sitesi değildir ve bu kurumlarla bağlantısı yoktur.'

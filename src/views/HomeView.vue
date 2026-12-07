@@ -37,8 +37,8 @@ onMounted(() => {
     </p>
 
     <RouterLink class="card flex flex-col gap-1 p-5" :to="{ name: 'daily' }">
-      <span class="accent-text font-display text-lg font-semibold">Günün Pozisyonu →</span>
-      <span class="text-sm text-secondary">Her gün yeni bir şemalı pozisyon. Kararını ver.</span>
+      <span class="accent-text font-display text-lg font-semibold">Günün Pozisyonları →</span>
+      <span class="text-sm text-secondary">Her gün üç şemalı pozisyon: ofsayt, faul, penaltı.</span>
     </RouterLink>
 
     <section class="card flex flex-col gap-3 p-5">

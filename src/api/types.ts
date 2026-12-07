@@ -196,15 +196,19 @@ export interface ScoreSubmitResponse {
 }
 
 /** Günün Pozisyonu — API §2.9. Soru yükünde doğru cevap yoktur. */
+export interface DailyQuestion {
+  id: string
+  text: string
+  difficulty: Difficulty
+  diagram: string
+  choices: Choice[]
+}
+
 export interface DailyResponse {
   date: string
-  question: {
-    id: string
-    text: string
-    difficulty: Difficulty
-    diagram: string
-    choices: Choice[]
-  }
+  question: DailyQuestion
+  /** Kural 11, 12, 14. Eski sunucuda alan yoktur. */
+  positions?: { law: number; question: DailyQuestion }[]
 }
 
 export interface DailyAnswer {

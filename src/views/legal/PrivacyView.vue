@@ -58,8 +58,8 @@ import { CONTACT_EMAIL, LAST_UPDATED, OPERATOR_NAME } from '@/legal'
         günün pozisyonuna verdiğin cevap (tarayıcı verilerini temizleyince silinir).
       </li>
       <li>
-        Android: son kullandığın takma ad. Cihaz yedeklemen açıksa Google hesabındaki yedeğe dahil
-        olabilir. Uygulama yalnızca internet izni ister.
+        Android: son kullandığın takma ad ve günün pozisyonuna verdiğin cevap. Cihaz yedeklemen
+        açıksa Google hesabındaki yedeğe dahil olabilir. Uygulama yalnızca internet izni ister.
       </li>
       <li>
         Oyun için çerez kullanmıyoruz. Sitenin önündeki güvenlik hizmeti (Cloudflare), bot

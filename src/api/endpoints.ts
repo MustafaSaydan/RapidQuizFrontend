@@ -29,10 +29,11 @@ export function answerDaily(questionId: string, choiceId: string): Promise<Daily
   })
 }
 
-export function createSession(category: string): Promise<SessionStartResponse> {
+/** `law` verilirse tek kurallık yarışma açılır (API §2.10). */
+export function createSession(category: string, law?: number): Promise<SessionStartResponse> {
   return request<SessionStartResponse>('/sessions', {
     method: 'POST',
-    body: { category },
+    body: law === undefined ? { category } : { category, law },
   })
 }
 
@@ -93,12 +94,14 @@ export function fetchLeaderboard(params: {
   limit?: number
   sessionId?: string
   period?: LeaderboardPeriod
+  law?: number
 }): Promise<Leaderboard> {
   const query = new URLSearchParams()
   if (params.category) query.set('category', params.category)
   if (params.limit) query.set('limit', String(params.limit))
   if (params.sessionId) query.set('session_id', params.sessionId)
   if (params.period) query.set('period', params.period)
+  if (params.law) query.set('law', String(params.law))
   const suffix = query.toString()
   return request<Leaderboard>(`/leaderboard${suffix ? `?${suffix}` : ''}`)
 }

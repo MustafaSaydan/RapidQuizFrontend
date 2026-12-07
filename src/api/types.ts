@@ -15,7 +15,7 @@ export interface Category {
   question_count: number
   is_playable: boolean
   /** Kural başına soru sayısı (çalışma modu). Eski sunucuda alan yoktur. */
-  laws?: { law: number; question_count: number }[]
+  laws?: { law: number; question_count: number; game_size?: number }[]
 }
 
 export interface CategoryBrief {
@@ -46,6 +46,7 @@ export interface ServedQuestion {
 
 export interface SessionStart {
   id: string
+  law?: number | null
   token: string
   category: CategoryBrief
   total_questions: number
@@ -57,6 +58,7 @@ export interface SessionStart {
 
 export interface SessionState {
   id: string
+  law?: number | null
   category: CategoryBrief
   status: SessionStatus
   total_questions: number
@@ -135,6 +137,7 @@ export interface Leaderboard {
   scope: 'category' | 'all'
   category: string | null
   period: LeaderboardPeriod
+  law?: number
   limit?: number
   total_entries: number
   your_rank: number | null

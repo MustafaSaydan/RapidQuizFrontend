@@ -75,9 +75,13 @@ watchEffect(() => {
 
     <RouterLink
       class="btn btn-secondary"
-      :to="{ name: 'countdown', params: { category: 'hakem-kurallari' } }"
+      :to="{
+        name: 'countdown',
+        params: { category: 'hakem-kurallari' },
+        query: { law: law.no },
+      }"
     >
-      Futbol testi çöz
+      Bu kuraldan yarış
     </RouterLink>
 
     <nav class="flex justify-between" aria-label="Kurallar arası gezinme">

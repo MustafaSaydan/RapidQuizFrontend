@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 
+import { pageTitle } from '@/pageTitle'
 import HomeView from '@/views/HomeView.vue'
 
 const router = createRouter({
@@ -47,6 +48,11 @@ const router = createRouter({
       component: () => import('@/views/daily/DailyView.vue'),
     },
     {
+      path: '/yarisma',
+      name: 'compete',
+      component: () => import('@/views/CompeteTopicsView.vue'),
+    },
+    {
       path: '/calis',
       name: 'studyTopics',
       component: () => import('@/views/study/StudyTopicsView.vue'),
@@ -78,6 +84,10 @@ const router = createRouter({
     },
   ],
   scrollBehavior: () => ({ top: 0 }),
+})
+
+router.afterEach((to) => {
+  document.title = pageTitle(to.name, to.params)
 })
 
 export default router

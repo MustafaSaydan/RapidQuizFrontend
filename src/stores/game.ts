@@ -58,6 +58,8 @@ export const useGameStore = defineStore('game', () => {
   const sessionId = ref<string | null>(null)
   const token = ref<string | null>(null)
   const category = ref<CategoryBrief | null>(null)
+  /** Tek kurallık yarışmada kural no; genel yarışmada null. */
+  const law = ref<number | null>(null)
   const totalQuestions = ref(20)
   const timeLimitMs = ref(5000)
   const maxScore = ref(4000)
@@ -86,6 +88,7 @@ export const useGameStore = defineStore('game', () => {
     sessionId.value = null
     token.value = null
     category.value = null
+    law.value = null
     question.value = null
     deadlineAt.value = null
     score.value = 0
@@ -117,11 +120,14 @@ export const useGameStore = defineStore('game', () => {
     throw apiError
   }
 
-  async function start(categorySlug: string): Promise<void> {
+  async function start(categorySlug: string, lawNo?: number): Promise<void> {
     reset()
     phase.value = 'loading'
     try {
-      const body = await createSession(categorySlug)
+      const body = await (lawNo === undefined
+        ? createSession(categorySlug)
+        : createSession(categorySlug, lawNo))
+      law.value = body.session.law ?? null
       sessionId.value = body.session.id
       token.value = body.session.token
       category.value = body.session.category
@@ -149,6 +155,7 @@ export const useGameStore = defineStore('game', () => {
       sessionId.value = body.session.id
       token.value = targetToken
       category.value = body.session.category
+      law.value = body.session.law ?? null
       totalQuestions.value = body.session.total_questions
       score.value = body.session.score
       answeredCount.value = body.session.answered_count
@@ -255,6 +262,7 @@ export const useGameStore = defineStore('game', () => {
     sessionId,
     token,
     category,
+    law,
     totalQuestions,
     timeLimitMs,
     maxScore,

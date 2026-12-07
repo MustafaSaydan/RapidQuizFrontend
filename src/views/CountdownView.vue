@@ -4,6 +4,7 @@
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
+import { parseLaw } from '@/lawQuery'
 import { useGameStore } from '@/stores/game'
 
 const route = useRoute()
@@ -25,7 +26,7 @@ onMounted(async () => {
   }, STEP_MS)
 
   const [outcome] = await Promise.allSettled([
-    game.start(category),
+    game.start(category, parseLaw(route.query.law)),
     new Promise((resolve) => setTimeout(resolve, STEP_MS * steps.length)),
   ])
 

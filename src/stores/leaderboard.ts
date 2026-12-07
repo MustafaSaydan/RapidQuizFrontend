@@ -21,6 +21,7 @@ export const useLeaderboardStore = defineStore('leaderboard', () => {
     categorySlug: string = ALL_SCOPE,
     sessionId?: string,
     selectedPeriod: LeaderboardPeriod = DEFAULT_PERIOD,
+    law?: number,
   ): Promise<void> {
     scope.value = categorySlug
     period.value = selectedPeriod
@@ -32,6 +33,7 @@ export const useLeaderboardStore = defineStore('leaderboard', () => {
         limit: 10,
         sessionId,
         period: selectedPeriod,
+        law,
       })
     } catch (caught) {
       board.value = null

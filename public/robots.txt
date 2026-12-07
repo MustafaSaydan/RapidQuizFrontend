@@ -1,0 +1,7 @@
+User-agent: *
+Disallow: /hazir/
+Disallow: /oyun/
+Disallow: /sonuc/
+Disallow: /isim/
+
+Sitemap: https://nextquiz.online/sitemap.xml

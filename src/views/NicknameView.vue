@@ -5,6 +5,7 @@ import { useRoute, useRouter } from 'vue-router'
 
 import { ApiError } from '@/api/client'
 import AppSpinner from '@/components/AppSpinner.vue'
+import { lawQuery } from '@/lawQuery'
 import { useGameStore } from '@/stores/game'
 
 const route = useRoute()
@@ -46,7 +47,7 @@ async function save(): Promise<void> {
     void router.replace({
       name: 'leaderboard',
       params: { category: game.category?.slug ?? '' },
-      query: { session: sessionId },
+      query: { session: sessionId, ...lawQuery(game.law) },
     })
   } catch (error) {
     problem.value =
@@ -97,7 +98,11 @@ async function save(): Promise<void> {
 
     <RouterLink
       class="btn btn-text self-center"
-      :to="{ name: 'leaderboard', params: { category: game.category?.slug ?? '' } }"
+      :to="{
+          name: 'leaderboard',
+          params: { category: game.category?.slug ?? '' },
+          query: lawQuery(game.law),
+        }"
     >
       Şimdilik geç
     </RouterLink>

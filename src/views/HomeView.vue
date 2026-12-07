@@ -49,6 +49,9 @@ onMounted(() => {
       <RouterLink class="btn btn-primary" :to="{ name: 'countdown', params: { category: FOOTBALL_SLUG } }">
         Yarışmaya başla
       </RouterLink>
+      <RouterLink class="btn btn-secondary" :to="{ name: 'compete' }">
+        Kural seçerek yarış
+      </RouterLink>
       <RouterLink class="btn btn-secondary" :to="{ name: 'leaderboard' }">
         <AppIcon name="trophy" :size="20" />
         Skor Tablosu

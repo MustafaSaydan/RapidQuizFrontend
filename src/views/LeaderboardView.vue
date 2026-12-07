@@ -7,6 +7,8 @@ import AppIcon from '@/components/AppIcon.vue'
 import AppSpinner from '@/components/AppSpinner.vue'
 import LeaderboardRow from '@/components/LeaderboardRow.vue'
 import { FOOTBALL_SLUG } from '@/football'
+import { lawQuery, parseLaw } from '@/lawQuery'
+import { LAWS } from '@/laws'
 import { useGameStore } from '@/stores/game'
 import { DEFAULT_PERIOD, useLeaderboardStore } from '@/stores/leaderboard'
 import type { LeaderboardPeriod } from '@/api/types'
@@ -22,13 +24,14 @@ const activePeriod = computed<LeaderboardPeriod>(() =>
   route.query.period === 'all' ? 'all' : DEFAULT_PERIOD,
 )
 
+const activeLaw = computed(() => parseLaw(route.query.law))
 const board = computed(() => leaderboard.board)
 const outsideTop10 = computed(
   () => board.value?.your_rank != null && !board.value.results.some((row) => row.is_you),
 )
 
 async function load(): Promise<void> {
-  await leaderboard.load(FOOTBALL_SLUG, sessionId.value, activePeriod.value)
+  await leaderboard.load(FOOTBALL_SLUG, sessionId.value, activePeriod.value, activeLaw.value)
 }
 
 onMounted(() => {
@@ -36,7 +39,7 @@ onMounted(() => {
   void load()
 })
 
-watch(activePeriod, () => void load())
+watch([activePeriod, activeLaw], () => void load())
 
 function selectPeriod(next: LeaderboardPeriod): void {
   void router.replace({
@@ -46,9 +49,20 @@ function selectPeriod(next: LeaderboardPeriod): void {
   })
 }
 
+function selectLaw(event: Event): void {
+  const law = parseLaw((event.target as HTMLSelectElement).value)
+  const { law: _previous, ...rest } = route.query
+  void router.replace({
+    name: 'leaderboard',
+    params: route.params,
+    query: { ...rest, ...lawQuery(law) },
+  })
+}
+
 function replay(): void {
+  const query = lawQuery(activeLaw.value)
   game.reset()
-  void router.push({ name: 'countdown', params: { category: FOOTBALL_SLUG } })
+  void router.push({ name: 'countdown', params: { category: FOOTBALL_SLUG }, query })
 }
 </script>
 
@@ -60,6 +74,16 @@ function replay(): void {
       </RouterLink>
       <h2 class="font-display text-2xl font-semibold">Skor Tablosu</h2>
     </header>
+
+    <label class="flex flex-col gap-1 text-xs text-secondary">
+      Yarışma türü
+      <select class="card p-3 text-sm text-primary" :value="activeLaw ?? ''" @change="selectLaw">
+        <option value="">Tüm kurallar (20 soru)</option>
+        <option v-for="law in LAWS" :key="law.no" :value="law.no">
+          Kural {{ law.no }} · {{ law.title }}
+        </option>
+      </select>
+    </label>
 
     <div class="segmented" role="group" aria-label="Zaman aralığı">
       <button

@@ -7,6 +7,7 @@ import AppIcon from '@/components/AppIcon.vue'
 import AppSpinner from '@/components/AppSpinner.vue'
 import ScoreCounter from '@/components/ScoreCounter.vue'
 import StatTile from '@/components/StatTile.vue'
+import { lawQuery } from '@/lawQuery'
 import { useGameStore } from '@/stores/game'
 
 const route = useRoute()
@@ -30,15 +31,20 @@ onMounted(async () => {
 
 function replay(): void {
   const slug = game.category?.slug
+  const query = lawQuery(game.law)
   game.reset()
-  void router.push(slug ? { name: 'countdown', params: { category: slug } } : { name: 'home' })
+  void router.push(
+    slug ? { name: 'countdown', params: { category: slug }, query } : { name: 'home' },
+  )
 }
 </script>
 
 <template>
   <main v-if="result" class="app-shell gap-5">
     <header class="flex flex-col items-center gap-1 pt-4">
-      <span class="label">{{ result.category.name }}</span>
+      <span class="label">
+        {{ result.category.name }}<template v-if="game.law"> · Kural {{ game.law }}</template>
+      </span>
       <p class="flex items-baseline gap-2">
         <ScoreCounter class="accent-text text-6xl" :value="result.score" />
         <span class="tabular text-lg text-muted">/ {{ result.max_score }}</span>
@@ -71,7 +77,11 @@ function replay(): void {
       <RouterLink
         v-else
         class="btn btn-primary"
-        :to="{ name: 'leaderboard', params: { category: result.category.slug } }"
+        :to="{
+          name: 'leaderboard',
+          params: { category: result.category.slug },
+          query: lawQuery(game.law),
+        }"
       >
         <AppIcon name="trophy" :size="20" />
         Skor tablosunu gör

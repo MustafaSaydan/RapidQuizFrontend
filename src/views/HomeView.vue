@@ -65,6 +65,11 @@ onMounted(() => {
       </span>
     </RouterLink>
 
+    <RouterLink class="card flex flex-col gap-1 p-5" :to="{ name: 'knowledge' }">
+      <span class="accent-text font-display text-lg font-semibold">Bilgi Bankası →</span>
+      <span class="text-sm text-secondary">Takıldığın durumu ara, cevabını ve sayfasını gör.</span>
+    </RouterLink>
+
     <RouterLink class="card flex flex-col gap-1 p-5" :to="{ name: 'laws' }">
       <span class="accent-text font-display text-lg font-semibold">17 Oyun Kuralı →</span>
       <span class="text-sm text-secondary">Sade özetler ve örnek pozisyonlar.</span>

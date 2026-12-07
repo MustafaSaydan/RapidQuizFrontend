@@ -6,6 +6,7 @@ import { useRoute, useRouter } from 'vue-router'
 import QuestionDiagram from '@/components/QuestionDiagram.vue'
 import RichText from '@/components/RichText.vue'
 import SiteFooter from '@/components/SiteFooter.vue'
+import { CARDS } from '@/knowledge'
 import { LAWS, SEASON } from '@/laws'
 import { useCatalogStore } from '@/stores/catalog'
 
@@ -20,6 +21,7 @@ const studyCount = computed(
 )
 
 const law = computed(() => LAWS.find((item) => String(item.no) === route.params.no))
+const hasCards = computed(() => CARDS.some((card) => card.law === law.value?.no))
 const previous = computed(() => LAWS.find((item) => item.no === (law.value?.no ?? 0) - 1))
 const next = computed(() => LAWS.find((item) => item.no === (law.value?.no ?? 0) + 1))
 
@@ -64,6 +66,10 @@ watchEffect(() => {
       />
       <p><RichText :text="law.example.text" /></p>
     </article>
+
+    <RouterLink v-if="hasCards" class="btn btn-secondary" :to="{ name: 'knowledge' }">
+      Bilgi bankasında ara
+    </RouterLink>
 
     <RouterLink
       v-if="studyCount > 0"

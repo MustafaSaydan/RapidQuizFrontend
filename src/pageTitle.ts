@@ -10,6 +10,7 @@ const TITLES: Record<string, string> = {
   studyTopics: 'Çalışma modu: oyun kurallarını öğren',
   study: 'Çalışma modu',
   laws: '17 Oyun Kuralı',
+  knowledge: 'Bilgi Bankası: kural ara',
   leaderboard: 'Skor Tablosu',
   about: 'Hakkında',
   contact: 'İletişim',

@@ -43,6 +43,11 @@ const router = createRouter({
       component: () => import('@/views/laws/LawView.vue'),
     },
     {
+      path: '/bilgi',
+      name: 'knowledge',
+      component: () => import('@/views/knowledge/KnowledgeView.vue'),
+    },
+    {
       path: '/gunun-pozisyonu',
       name: 'daily',
       component: () => import('@/views/daily/DailyView.vue'),

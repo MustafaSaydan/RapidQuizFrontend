@@ -36,4 +36,48 @@ describe('bilgi bankası', () => {
     expect(ids('')).toHaveLength(CARDS.length)
     expect(ids('basketbol')).toEqual([])
   })
+
+  it('17 oyun kuralının hepsinde kart vardır', () => {
+    const laws = new Set(CARDS.map((card) => card.law))
+    for (let no = 1; no <= 17; no += 1) expect(laws.has(no)).toBe(true)
+  })
+
+  it('kartlar kural numarasına göre sıralıdır', () => {
+    // Arama boşken liste kural kural okunur; sıra bozulursa başlıklar tekrarlar.
+    const laws = CARDS.map((card) => card.law)
+    expect(laws).toEqual([...laws].sort((a, b) => a - b))
+  })
+
+  it('görünen metin TFF terimlerini kullanır', () => {
+    // Günlük karşılıklar yalnızca `keywords` içinde serbesttir: kullanıcı
+    // "korner" yazıp arar, kart "köşe vuruşu" der.
+    const banned = ['ceza sahası', 'kale sahası', 'yarı saha', 'yan çizgi', 'korner', 'dolaylı']
+    for (const card of CARDS) {
+      const shown = `${card.section} ${card.question} ${card.answer}`.toLocaleLowerCase('tr')
+      for (const term of banned) {
+        if (term === 'yarı saha' && shown.includes('orta saha çizgisi')) continue
+        expect(shown, `${card.id}: ${term}`).not.toContain(term)
+      }
+    }
+  })
+
+  it('günlük kelimelerle de kart bulunur', () => {
+    expect(ids('korner')).not.toEqual([])
+    expect(ids('taç atışı mesafe')).not.toEqual([])
+    expect(ids('penaltı kaleci çizgi')).not.toEqual([])
+  })
+
+  it('soru kelimeleri sonucu boşaltmaz', () => {
+    // "kaç", "neden", "kime" hiçbir kartta geçmez; atılmasalardı bu doğal
+    // sorular sıfır sonuç döndürürdü.
+    expect(ids('devre arası kaç dakika')).not.toEqual([])
+    expect(ids('ilave süre neden verilir')).not.toEqual([])
+    expect(ids('barajda kaç metre')).not.toEqual([])
+  })
+
+  it('ek almış sorgu kısa kökü de bulur', () => {
+    // "taçta" kökten uzun; kısaltma tek başına "taç"ı tutmaz.
+    expect(ids('taçta rakip mesafe')).not.toEqual([])
+    expect(ids('ofsayttan')).not.toEqual([])
+  })
 })

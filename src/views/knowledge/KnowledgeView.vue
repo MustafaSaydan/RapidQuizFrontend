@@ -19,13 +19,19 @@ watch(query, (value) => {
 
 const results = computed(() => searchCards(CARDS, query.value))
 const searching = computed(() => query.value.trim() !== '')
-const laws = [...new Set(CARDS.map((card) => card.law))].join(', ')
+const lawCount = new Set(CARDS.map((card) => card.law)).size
 
-/** Arama boşken bölüm başlığı yalnızca bölümün ilk kartının üstünde görünür. */
-const heading = (index: number) =>
-  !searching.value && results.value[index]?.section !== results.value[index - 1]?.section
-    ? results.value[index]?.section
-    : ''
+/** Arama boşken bölüm başlığı yalnızca bölümün ilk kartının üstünde görünür.
+ *  Kartlar 17 kurala yayıldığı için başlık kural numarasını da taşır; yoksa
+ *  uzun listede hangi kuralda olunduğu kaybolur. */
+const heading = (index: number) => {
+  if (searching.value) return ''
+  const card = results.value[index]
+  const previous = results.value[index - 1]
+  if (!card) return ''
+  if (previous && previous.law === card.law && previous.section === card.section) return ''
+  return `Kural ${card.law} · ${card.section}`
+}
 </script>
 
 <template>
@@ -39,7 +45,8 @@ const heading = (index: number) =>
 
     <h1 class="font-display text-2xl font-bold">Bilgi Bankası</h1>
     <p class="text-sm text-secondary">
-      Takıldığın durumu yaz. Şu an yalnızca Kural {{ laws }} kartları var.
+      Takıldığın durumu yaz. {{ lawCount }} oyun kuralının tamamından
+      {{ CARDS.length }} kart var.
     </p>
 
     <label class="flex flex-col gap-1">

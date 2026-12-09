@@ -13,6 +13,1329 @@ export interface KnowledgeCard {
 
 export const CARDS: KnowledgeCard[] = [
   {
+    "law": 1,
+    "section": "Ölçüler ve çizgiler",
+    "pages": "46-47",
+    "question": "Saha ne kadar büyük olabilir?",
+    "answer": "Taç çizgisi **90–120 m**, kale çizgisi **45–90 m** arasındadır ve taç çizgisi kale çizgisinden uzun olmak zorundadır. Uluslararası maçlarda aralık daralır: **100–110 m** ve **64–75 m**.",
+    "keywords": [
+      "saha ölçüsü",
+      "uzunluk",
+      "genişlik",
+      "uluslararası"
+    ],
+    "id": "k1-1"
+  },
+  {
+    "law": 1,
+    "section": "Ölçüler ve çizgiler",
+    "pages": "45-47",
+    "question": "Çizginin üstündeki top ya da ayak hangi alandadır?",
+    "answer": "Her çizgi, sınırladığı alanın **içindedir**. Taç çizgisine basan top hâlâ oyundadır, ceza alanı çizgisi üzerindeki faul ceza alanı içinde sayılır. Çizgiler eşit genişlikte ve en çok **12 cm** olur.",
+    "keywords": [
+      "çizgi",
+      "çizgi üstü",
+      "alana dahil",
+      "12 cm"
+    ],
+    "id": "k1-2"
+  },
+  {
+    "law": 1,
+    "section": "Ölçüler ve çizgiler",
+    "pages": "48",
+    "question": "Ceza alanı ve penaltı noktası nasıl ölçülür?",
+    "answer": "Direklerin iç kenarlarından **16,5 m** açılan iki dik çizgi sahaya 16,5 m uzatılır ve birleştirilir. Penaltı noktası direklerin tam ortasından **11 m** geridedir; ceza alanının dışına, bu noktadan **9,15 m** yarıçaplı ceza yayı çizilir.",
+    "keywords": [
+      "ceza alanı",
+      "16,5",
+      "penaltı noktası",
+      "ceza yayı"
+    ],
+    "id": "k1-3"
+  },
+  {
+    "law": 1,
+    "section": "Ölçüler ve çizgiler",
+    "pages": "48",
+    "question": "Kale alanı ve köşe alanı ne kadardır?",
+    "answer": "Kale alanı direklerin iç kenarlarından **5,5 m** açılarak aynı yöntemle çizilir. Köşe alanı, köşe bayrak direğinden sahanın içine çizilen **1 m** yarıçaplı çeyrek dairedir.",
+    "keywords": [
+      "kale alanı",
+      "altı pas",
+      "köşe alanı",
+      "5,5"
+    ],
+    "id": "k1-4"
+  },
+  {
+    "law": 1,
+    "section": "Kale ve bayraklar",
+    "pages": "50",
+    "question": "Kale ölçüleri nedir?",
+    "answer": "Direklerin iç yüzleri arası **7,32 m**, üst direğin alt kenarı yerden **2,44 m**. Direkler ve üst direk beyazdır, en çok 12 cm genişliğindedir ve iki kalede aynı biçimde olmalıdır.",
+    "keywords": [
+      "kale ölçüsü",
+      "7,32",
+      "2,44",
+      "direk"
+    ],
+    "id": "k1-5"
+  },
+  {
+    "law": 1,
+    "section": "Kale ve bayraklar",
+    "pages": "50",
+    "question": "Üst direk kırılırsa ne olur?",
+    "answer": "Oyun durur ve direk onarılana ya da yerine takılana kadar beklenir; sonra **hakem atışıyla** devam edilir. Onarılamıyorsa maç tatil edilir. Üst direğin yerine **ip ya da esnek bir malzeme kullanılamaz**.",
+    "keywords": [
+      "üst direk",
+      "kırılma",
+      "ip",
+      "tatil"
+    ],
+    "id": "k1-6"
+  },
+  {
+    "law": 1,
+    "section": "Kale ve bayraklar",
+    "pages": "48-49",
+    "question": "Köşe bayrak direği zorunlu mudur?",
+    "answer": "Evet, dört köşede de bulunmalıdır: en az **1,5 m** boyunda ve ucu **sivri olmayan** bir direk. Orta çizginin iki ucuna, taç çizgisinin en az 1 m dışına bayrak direği konması ise isteğe bağlıdır.",
+    "keywords": [
+      "bayrak direği",
+      "köşe",
+      "1,5 m",
+      "orta çizgi"
+    ],
+    "id": "k1-7"
+  },
+  {
+    "law": 1,
+    "section": "Saha düzeni",
+    "pages": "47",
+    "question": "Oyuncu sahaya işaret çizerse ne olur?",
+    "answer": "İzin verilmeyen işaret yapan oyuncuya sportmenlik dışı davranıştan **ihtar** verilir. Hakem bunu maç sırasında fark ederse ihtarı, top **oyun dışı olduğunda** gösterir.",
+    "keywords": [
+      "saha işareti",
+      "krampon izi",
+      "ihtar"
+    ],
+    "id": "k1-8"
+  },
+  {
+    "law": 1,
+    "section": "Saha düzeni",
+    "pages": "49",
+    "question": "Teknik alanda kaç kişi talimat verebilir?",
+    "answer": "Aynı anda **yalnızca bir kişi** taktik talimat verebilir. Teknik alandaki herkes sorumlu davranmak ve alan içinde kalmak zorundadır; doktorun sakatlanan oyuncuya gitmesi gibi durumlar istisnadır.",
+    "keywords": [
+      "teknik alan",
+      "talimat",
+      "antrenör"
+    ],
+    "id": "k1-9"
+  },
+  {
+    "law": 2,
+    "section": "Topun nitelikleri",
+    "pages": "55",
+    "question": "Maç topunun ölçüleri nedir?",
+    "answer": "Yuvarlak, uygun malzemeden; çevresi **68–70 cm**, maç başındaki ağırlığı **410–450 g**, basıncı deniz seviyesinde **0,6–1,1 atmosfer**.",
+    "keywords": [
+      "top ölçüsü",
+      "çevre",
+      "ağırlık",
+      "basınç"
+    ],
+    "id": "k2-1"
+  },
+  {
+    "law": 2,
+    "section": "Topun nitelikleri",
+    "pages": "56",
+    "question": "Oyun sürerken top patlarsa ne olur?",
+    "answer": "Oyun durdurulur ve **hakem atışıyla** yeniden başlatılır.",
+    "keywords": [
+      "top patladı",
+      "kusurlu top",
+      "hakem atışı"
+    ],
+    "id": "k2-2"
+  },
+  {
+    "law": 2,
+    "section": "Topun nitelikleri",
+    "pages": "56",
+    "question": "Top bir başlatma sırasında bozulursa?",
+    "answer": "Başlama vuruşu, kale vuruşu, köşe vuruşu, serbest vuruş, penaltı ya da taç atışı sırasında bozulursa **o başlatma yinelenir** — hakem atışı yapılmaz.",
+    "keywords": [
+      "başlatma",
+      "yineleme",
+      "kusurlu top"
+    ],
+    "id": "k2-3"
+  },
+  {
+    "law": 2,
+    "section": "Topun nitelikleri",
+    "pages": "56",
+    "question": "Penaltı atılırken top bozulursa?",
+    "answer": "Top ileri giderken bir oyuncuya, direğe ya da üst direğe **değmeden** bozulduysa penaltı **tekrarlanır**.",
+    "keywords": [
+      "penaltı",
+      "top bozuldu",
+      "tekrar"
+    ],
+    "id": "k2-4"
+  },
+  {
+    "law": 2,
+    "section": "Topun nitelikleri",
+    "pages": "56",
+    "question": "Top maç sırasında değiştirilebilir mi?",
+    "answer": "Yalnızca **hakemin izniyle**. Saha çevresine kurallara uygun yedek toplar konabilir, ama bunların kullanımı da hakemin kontrolündedir.",
+    "keywords": [
+      "top değişimi",
+      "yedek top",
+      "izin"
+    ],
+    "id": "k2-5"
+  },
+  {
+    "law": 3,
+    "section": "Oyuncu sayısı",
+    "pages": "59",
+    "question": "Sahada kaç oyuncu olur, en az kaç oyuncuyla oynanır?",
+    "answer": "Her takımda biri kaleci olmak üzere en fazla **11** oyuncu bulunur. Bir takım **7 oyuncunun altına** düşerse maç başlayamaz ve devam edemez.",
+    "keywords": [
+      "oyuncu sayısı",
+      "en az 7",
+      "11 oyuncu"
+    ],
+    "id": "k3-1"
+  },
+  {
+    "law": 3,
+    "section": "Oyuncu sayısı",
+    "pages": "59",
+    "question": "Oyuncular sahayı kasten terk edip takım 7'nin altına düşerse?",
+    "answer": "Hakem oyunu **hemen durdurmak zorunda değildir**, avantaj oynatabilir. Ancak top oyun dışı olduğunda takımlardan birinin yedi oyuncusu yoksa oyun kaldığı yerden sürdürülemez.",
+    "keywords": [
+      "sahayı terk",
+      "yedi oyuncu",
+      "avantaj"
+    ],
+    "id": "k3-2"
+  },
+  {
+    "law": 3,
+    "section": "Oyuncu değişikliği",
+    "pages": "59-60",
+    "question": "Kaç oyuncu değişikliği yapılabilir?",
+    "answer": "Resmi liglerde sayıyı FIFA, konfederasyon ya da federasyon belirler; **en çok beş** değişiklik olur. Beş değişikliğe izin verilen üst düzey ve 'A' millî maçlarında her takımın **üç değişiklik fırsatı** vardır; devre arası bu fırsatlardan sayılmaz.",
+    "keywords": [
+      "değişiklik sayısı",
+      "beş",
+      "fırsat",
+      "devre arası"
+    ],
+    "id": "k3-3"
+  },
+  {
+    "law": 3,
+    "section": "Oyuncu değişikliği",
+    "pages": "61-63",
+    "question": "Çıkan oyuncu sahadan nasıl ve ne kadar sürede çıkar?",
+    "answer": "Değişiklik tabelası gösterildikten (yoksa hakem işaret ettikten) sonra **10 saniye** içinde ve hakem başka bir yer göstermedikçe **en yakın sınır çizgisinden** çıkar. Güvenlik ve sakatlık durumları istisnadır.",
+    "keywords": [
+      "10 saniye",
+      "sahadan çıkış",
+      "en yakın çizgi"
+    ],
+    "id": "k3-4"
+  },
+  {
+    "law": 3,
+    "section": "Oyuncu değişikliği",
+    "pages": "63",
+    "question": "Çıkan oyuncu 10 saniyede çıkmazsa ne olur?",
+    "answer": "Yedek **henüz giremez** ve oyun başlatılır. Değişiklik iptal edilemez, başka yedek kullanılamaz; yedek ancak oyun başladıktan **bir dakika sonraki ilk duraklamada** hakemin izniyle girebilir. İhtar yalnızca gecikme aşırıysa verilir.",
+    "keywords": [
+      "gecikme",
+      "bir dakika",
+      "yedek bekler"
+    ],
+    "id": "k3-5"
+  },
+  {
+    "law": 3,
+    "section": "Oyuncu değişikliği",
+    "pages": "62",
+    "question": "Oyuncu değişikliği tam olarak ne zaman tamamlanır?",
+    "answer": "Yedek oyuncu **sahaya girdiği anda**. O andan itibaren çıkan oyuncu 'değiştirilmiş oyuncu', yedek ise 'oyuncu' olur ve oyunu her türlü başlatmayla sürdürebilir.",
+    "keywords": [
+      "değişiklik tamamlandı",
+      "yedek girdi"
+    ],
+    "id": "k3-6"
+  },
+  {
+    "law": 3,
+    "section": "Oyuncu değişikliği",
+    "pages": "62",
+    "question": "Kaleci nasıl değiştirilir?",
+    "answer": "Herhangi bir oyuncu kaleciyle yer değiştirebilir; ama **hakem önceden bilgilendirilmeli** ve değişiklik **oyun durmuşken** yapılmalıdır.",
+    "keywords": [
+      "kaleci değişimi",
+      "yer değiştirme"
+    ],
+    "id": "k3-7"
+  },
+  {
+    "law": 3,
+    "section": "Oyuncu değişikliği",
+    "pages": "62",
+    "question": "İzinsiz kaleci değişiminde ne yapılır?",
+    "answer": "Hakem oyunu **durdurmaz**; top oyun dışı olduğunda yer değiştiren **iki oyuncuya da ihtar** verir.",
+    "keywords": [
+      "izinsiz kaleci",
+      "ihtar",
+      "iki oyuncu"
+    ],
+    "id": "k3-8"
+  },
+  {
+    "law": 3,
+    "section": "İhraç ve fazladan kişi",
+    "pages": "63",
+    "question": "İhraç edilen oyuncunun yeri doldurulabilir mi?",
+    "answer": "**Başlama vuruşundan sonra** ihraç edilen oyuncunun yerine kimse giremez. Listeler verildikten sonra ama maç başlamadan önce ihraç edilirse yerine isimli bir yedek geçebilir ve değişiklik hakkı eksilmez.",
+    "keywords": [
+      "ihraç",
+      "yerine girme",
+      "eksik kalma",
+      "kırmızı kart"
+    ],
+    "id": "k3-9"
+  },
+  {
+    "law": 3,
+    "section": "İhraç ve fazladan kişi",
+    "pages": "64",
+    "question": "Sahaya fazladan biri girerse oyun nasıl başlar?",
+    "answer": "Hakem yalnızca **müdahale varsa** durdurur. Müdahale eden takım görevlisi, yedek, değiştirilmiş ya da ihraç edilmiş oyuncuysa **direkt serbest vuruş** (ceza alanındaysa penaltı); saha dışından biriyse **hakem atışı** ile başlanır.",
+    "keywords": [
+      "fazladan kişi",
+      "sahaya giren",
+      "taraftar"
+    ],
+    "id": "k3-10"
+  },
+  {
+    "law": 3,
+    "section": "İhraç ve fazladan kişi",
+    "pages": "65",
+    "question": "Gol anında sahada fazladan biri varsa gol geçerli mi?",
+    "answer": "Fazladan kişi **gol atan** takımdansa ya da oyuna karışan saha dışı biriyse gol **geçersizdir**. **Gol yiyen** takımdansa veya oyuna karışmamış saha dışı biriyse gol **geçerlidir**. Oyun yeniden başladıktan sonra fark edilirse gol iptal edilemez.",
+    "keywords": [
+      "gol anında fazladan kişi",
+      "gol geçerli mi"
+    ],
+    "id": "k3-11"
+  },
+  {
+    "law": 3,
+    "section": "İhraç ve fazladan kişi",
+    "pages": "64",
+    "question": "Oyuncu hakemden izinsiz sahaya dönerse?",
+    "answer": "**İhtar** verilir. Oyun durdurulduysa, müdahale varsa müdahalenin olduğu yerden **direkt serbest vuruş**, müdahale yoksa topun bulunduğu yerden **endirekt serbest vuruş** ile başlanır.",
+    "keywords": [
+      "izinsiz dönüş",
+      "sahaya girme",
+      "ihtar"
+    ],
+    "id": "k3-12"
+  },
+  {
+    "law": 4,
+    "section": "Zorunlu ekipman",
+    "pages": "67",
+    "question": "Oyuncunun zorunlu ekipmanları nelerdir?",
+    "answer": "**Kollu forma**, şort, çoraplar, **tekmelik** ve ayakkabı. Çorabın üstüne bant ya da başka malzeme sarılırsa, o kısımla **aynı renkte** olmalıdır.",
+    "keywords": [
+      "zorunlu ekipman",
+      "forma",
+      "tekmelik",
+      "çorap"
+    ],
+    "id": "k4-1"
+  },
+  {
+    "law": 4,
+    "section": "Zorunlu ekipman",
+    "pages": "67",
+    "question": "Tekmelik nasıl olmalı?",
+    "answer": "Uygun malzemeden, yeterli korumayı sağlayacak boyutta ve **çorapla tamamen örtülmüş** olmalıdır. Boyutundan ve uygunluğundan **oyuncu sorumludur**.",
+    "keywords": [
+      "tekmelik",
+      "çorapla örtülü",
+      "koruma"
+    ],
+    "id": "k4-2"
+  },
+  {
+    "law": 4,
+    "section": "Güvenlik ve takı",
+    "pages": "67",
+    "question": "Takı takılabilir mi?",
+    "answer": "Aksesuar ancak **tehlikeli değilse** ve güvenli biçimde kapatılmışsa kullanılabilir. Tehlikeli sayılan bir eşya **bantlanmaz, tamamen çıkarılır**. Çıkarmayı reddeden ya da yeniden takan oyuncu **ihtar** alır.",
+    "keywords": [
+      "takı",
+      "küpe",
+      "yüzük",
+      "bantlama"
+    ],
+    "id": "k4-3"
+  },
+  {
+    "law": 4,
+    "section": "Güvenlik ve takı",
+    "pages": "69",
+    "question": "Oyuncu elektronik cihaz kullanabilir mi?",
+    "answer": "Oyuncular (yedekler ve ihraç edilenler dâhil) elektronik ya da iletişim cihazı **kullanamaz**; izin verilen yerlerde EPTS istisnadır. Takım görevlileri yalnızca küçük, elde taşınır cihazlar kullanabilir.",
+    "keywords": [
+      "elektronik",
+      "akıllı saat",
+      "kulaklık",
+      "EPTS"
+    ],
+    "id": "k4-4"
+  },
+  {
+    "law": 4,
+    "section": "Renkler",
+    "pages": "68",
+    "question": "Renkler nasıl olmalı?",
+    "answer": "İki takım birbirinden ve hakemlerden, her kaleci de diğer oyunculardan ve hakemlerden **ayırt edilebilir** renk giyer. İki kalecinin forması aynı renkse ve başka forma yoksa hakem maçın oynanmasına izin verir.",
+    "keywords": [
+      "renk",
+      "forma rengi",
+      "kaleci forması"
+    ],
+    "id": "k4-5"
+  },
+  {
+    "law": 4,
+    "section": "Renkler",
+    "pages": "68",
+    "question": "Forma altı ve şort altı ne renk olmalı?",
+    "answer": "Forma altına giyilen giysi, **forma kolunun ana rengiyle** aynı tek renk olmalı ya da kolun desenini birebir taşımalıdır. Şort altlığı şortun ana rengiyle aynı olur ve aynı takımdaki herkes aynı rengi giyer.",
+    "keywords": [
+      "forma altı",
+      "tayt",
+      "şort altı",
+      "renk"
+    ],
+    "id": "k4-6"
+  },
+  {
+    "law": 4,
+    "section": "İhlaller",
+    "pages": "68",
+    "question": "Ayakkabısı çıkan oyuncu gol atarsa gol sayılır mı?",
+    "answer": "**Sayılır.** Ayakkabısı ya da tekmeliği kazara çıkan oyuncu bunu en kısa sürede giymelidir; giyemeden topla oynarsa ya da gol atarsa gol geçerlidir.",
+    "keywords": [
+      "ayakkabı çıktı",
+      "gol geçerli",
+      "tekmelik düştü"
+    ],
+    "id": "k4-7"
+  },
+  {
+    "law": 4,
+    "section": "İhlaller",
+    "pages": "71",
+    "question": "Ekipman ihlalinde oyun durur mu?",
+    "answer": "**Durmak zorunda değildir.** Oyuncuya ekipmanını düzeltmek için sahadan çıkması söylenir; düzeltmediyse ilk duruşta çıkar. Dönmeden önce ekipmanı kontrol edilir ve ancak **hakemin izniyle** girer; izinsiz girerse ihtar alır.",
+    "keywords": [
+      "ekipman ihlali",
+      "sahadan çıkma",
+      "izinle dönüş"
+    ],
+    "id": "k4-8"
+  },
+  {
+    "law": 5,
+    "section": "Yetki ve kararlar",
+    "pages": "73",
+    "question": "Hakemin kararı ne zaman kesinleşir?",
+    "answer": "Hakem oyunu **yeniden başlattıysa**, devreyi bitirme işaretini verip sahadan ayrıldıysa ya da maçı tatil ettiyse, tekrar başlatma kararını artık değiştiremez — başka bir görevli uyarsa ya da kendisi hatayı fark etse bile.",
+    "keywords": [
+      "karar değişmez",
+      "kesin karar",
+      "yeniden başlatma"
+    ],
+    "id": "k5-1"
+  },
+  {
+    "law": 5,
+    "section": "Yetki ve kararlar",
+    "pages": "73",
+    "question": "Hakem hangi teknolojilerden yararlanabilir?",
+    "answer": "Müsabaka organizatörü izin verdiyse **VAR protokolü**, topun oyunda olup olmadığı için **gol çizgisi teknolojisi (GLT)** ve ofsayt için **yarı otomatik ofsayt teknolojisi (SAOT)**.",
+    "keywords": [
+      "teknoloji",
+      "VAR",
+      "GLT",
+      "SAOT"
+    ],
+    "id": "k5-2"
+  },
+  {
+    "law": 5,
+    "section": "Avantaj ve disiplin",
+    "pages": "74",
+    "question": "Avantaj ne zaman geri alınır?",
+    "answer": "Hakem ihlale rağmen oyunun sürmesine izin verir; beklenen avantaj **o anda ya da birkaç saniye içinde** doğmazsa ilk ihlali cezalandırır ve oyunu ona göre başlatır.",
+    "keywords": [
+      "avantaj",
+      "birkaç saniye",
+      "geri dönme"
+    ],
+    "id": "k5-3"
+  },
+  {
+    "law": 5,
+    "section": "Avantaj ve disiplin",
+    "pages": "74",
+    "question": "Aynı anda birden fazla ihlal olursa hangisi cezalandırılır?",
+    "answer": "**Daha ciddi olanı** — yaptırım, oyunun nasıl başlayacağı, fiziksel şiddet ve taktiksel etki birlikte değerlendirilir.",
+    "keywords": [
+      "birden fazla ihlal",
+      "daha ciddi",
+      "hangisi"
+    ],
+    "id": "k5-4"
+  },
+  {
+    "law": 5,
+    "section": "Avantaj ve disiplin",
+    "pages": "74-75",
+    "question": "Hakemin disiplin yetkisi ne zaman başlar, ne zaman biter?",
+    "answer": "Maç öncesi inceleme için **oyun alanına girdiği andan**, maç sonunda **sahayı terk ettiği ana** kadar. Kart gösterme yetkisi maç başında sahaya girişten bitime kadar sürer; devre arası, uzatmalar ve penaltı atışları buna dâhildir.",
+    "keywords": [
+      "disiplin yetkisi",
+      "ne zaman",
+      "kart gösterme"
+    ],
+    "id": "k5-5"
+  },
+  {
+    "law": 5,
+    "section": "Avantaj ve disiplin",
+    "pages": "75",
+    "question": "Takım görevlisine kart gösterilir mi?",
+    "answer": "Gösterilir: sorumsuz davranan görevli uyarılır, **sarı** ya da **kırmızı** kart görür; kırmızıda teknik alanı ve çevresini terk eder. Davranışı yapan **belirlenemezse ceza teknik direktöre** yazılır.",
+    "keywords": [
+      "takım görevlisi",
+      "antrenör kartı",
+      "teknik direktör"
+    ],
+    "id": "k5-6"
+  },
+  {
+    "law": 5,
+    "section": "Sakatlık ve kanama",
+    "pages": "75",
+    "question": "Sakatlıkta oyun ne zaman durdurulur?",
+    "answer": "Oyuncu **hafif** sakatlandıysa top oyun dışına çıkana kadar devam edilir. **Ciddi** sakatlıkta oyun durdurulur ve oyuncu sahadan çıkarılır; **sahada tedavi edilemez**. Oyun başladıktan bir dakika sonra dönebilir.",
+    "keywords": [
+      "sakatlık",
+      "tedavi",
+      "bir dakika",
+      "durdurma"
+    ],
+    "id": "k5-7"
+  },
+  {
+    "law": 5,
+    "section": "Sakatlık ve kanama",
+    "pages": "76",
+    "question": "Kanaması olan oyuncu ne yapar?",
+    "answer": "Sahayı terk eder. Ancak hakem **kanamanın durduğundan** ve ekipmanında kan kalmadığından emin olup işaret verince dönebilir.",
+    "keywords": [
+      "kanama",
+      "kanlı forma",
+      "dönüş"
+    ],
+    "id": "k5-8"
+  },
+  {
+    "law": 5,
+    "section": "Sakatlık ve kanama",
+    "pages": "76",
+    "question": "Sakatlanan oyuncuya kart gösterilecekse ne zaman gösterilir?",
+    "answer": "Oyuncu tedavi için **sahayı terk etmeden önce** kart gösterilmelidir.",
+    "keywords": [
+      "sakat oyuncuya kart",
+      "tedavi",
+      "çıkmadan önce"
+    ],
+    "id": "k5-9"
+  },
+  {
+    "law": 5,
+    "section": "Sakatlık ve kanama",
+    "pages": "76",
+    "question": "Sakatlık için durdurulan oyun nasıl başlar?",
+    "answer": "Oyun başka bir sebeple durmadıysa ve sakatlık bir kural ihlalinden doğmadıysa **hakem atışıyla**.",
+    "keywords": [
+      "sakatlık sonrası",
+      "hakem atışı"
+    ],
+    "id": "k5-10"
+  },
+  {
+    "law": 5,
+    "section": "VAR ve dış müdahale",
+    "pages": "77",
+    "question": "VAR hangi kararlara karışabilir?",
+    "answer": "Yalnızca **açık ve bariz hata** ya da **gözden kaçan ciddi olay** varsa: gol/gol değil, penaltı/penaltı değil, **kırmızı kart** (açıkça hatalı ikinci ihtar dâhil), **yanlış kimlik tespiti** ve müsabaka seçeneğiyse açıkça hatalı verilen **köşe vuruşu**.",
+    "keywords": [
+      "VAR",
+      "hangi durumlar",
+      "inceleme",
+      "köşe vuruşu"
+    ],
+    "id": "k5-11"
+  },
+  {
+    "law": 5,
+    "section": "VAR ve dış müdahale",
+    "pages": "77",
+    "question": "Oyun yeniden başladıktan sonra VAR incelemesi yapılabilir mi?",
+    "answer": "Yalnızca sınırlı durumlarda: **yanlış kimlik tespiti**, şiddetli hareket, tükürme, ısırma ve aşırı saldırgan/aşağılayıcı davranışlar.",
+    "keywords": [
+      "oyun başladıktan sonra",
+      "VAR",
+      "kimlik"
+    ],
+    "id": "k5-12"
+  },
+  {
+    "law": 5,
+    "section": "VAR ve dış müdahale",
+    "pages": "76",
+    "question": "Seyirci düdük çalarsa ne olur?",
+    "answer": "Oyunu etkileyecek biçimde çalındıysa oyun durdurulur ve **hakem atışıyla** başlatılır.",
+    "keywords": [
+      "seyirci düdüğü",
+      "dış müdahale",
+      "hakem atışı"
+    ],
+    "id": "k5-13"
+  },
+  {
+    "law": 5,
+    "section": "VAR ve dış müdahale",
+    "pages": "74",
+    "question": "Hakem maçı yönetemeyecek duruma gelirse?",
+    "answer": "Oyun, **top oyun dışına çıkana kadar** diğer maç görevlilerinin kontrolünde sürebilir.",
+    "keywords": [
+      "hakem sakatlandı",
+      "görevliler",
+      "devam"
+    ],
+    "id": "k5-14"
+  },
+  {
+    "law": 6,
+    "section": "Görevliler",
+    "pages": "85",
+    "question": "Bir maça hangi hakemler atanabilir?",
+    "answer": "İki **yardımcı hakem**, bir **dördüncü hakem**, iki **ilave yardımcı hakem**, bir **yedek yardımcı hakem**, bir **VAR** ve en az bir **AVAR**. Hepsi hakeme yardımcı olur; **nihai kararı her durumda hakem verir**.",
+    "keywords": [
+      "hakem ekibi",
+      "yardımcı",
+      "dördüncü hakem",
+      "AVAR"
+    ],
+    "id": "k6-1"
+  },
+  {
+    "law": 6,
+    "section": "Görevliler",
+    "pages": "86",
+    "question": "Yardımcı hakem neleri işaret eder?",
+    "answer": "Topun tamamının sahayı terk ettiğini ve **hangi takımın** köşe vuruşu, kale vuruşu ya da taç atışı kullanacağını; cezalandırılabilecek **ofsaytı**; oyuncu değişikliği isteğini; penaltıda kalecinin çizgiden ayrılıp ayrılmadığını ve topun çizgiyi geçip geçmediğini.",
+    "keywords": [
+      "yardımcı hakem",
+      "bayrak",
+      "ofsayt",
+      "işaret"
+    ],
+    "id": "k6-2"
+  },
+  {
+    "law": 6,
+    "section": "Görevliler",
+    "pages": "86",
+    "question": "Yardımcı hakem oyun alanına girebilir mi?",
+    "answer": "Girebilir: **9,15 metrelik mesafenin** kontrol edilmesine yardımcı olmak için.",
+    "keywords": [
+      "yardımcı hakem sahaya",
+      "9,15",
+      "baraj"
+    ],
+    "id": "k6-3"
+  },
+  {
+    "law": 6,
+    "section": "Görevliler",
+    "pages": "86",
+    "question": "Dördüncü hakem ne yapar?",
+    "answer": "Oyuncu değişikliklerini yönetir, oyuncu ve yedek ekipmanını kontrol eder, yedek topları denetler, her devre sonunda **en az ilave süreyi** gösterir ve teknik alandaki sorumsuz davranışı hakeme bildirir.",
+    "keywords": [
+      "dördüncü hakem",
+      "ilave süre",
+      "tabela"
+    ],
+    "id": "k6-4"
+  },
+  {
+    "law": 6,
+    "section": "Görevliler",
+    "pages": "87",
+    "question": "İlave yardımcı hakem neyi işaret eder?",
+    "answer": "Topun tamamının **kale çizgisini** geçip geçmediğini (gol dâhil), köşe vuruşu mu kale vuruşu mu olduğunu ve penaltıda kalecinin erken ayrılıp ayrılmadığını.",
+    "keywords": [
+      "ilave yardımcı",
+      "kale çizgisi",
+      "gol"
+    ],
+    "id": "k6-5"
+  },
+  {
+    "law": 6,
+    "section": "Görevliler",
+    "pages": "87",
+    "question": "AVAR ne iş yapar?",
+    "answer": "VAR kontrol ya da inceleme ile meşgulken **yayını izler**, VAR olaylarının ve iletişim/teknik sorunların kaydını tutar, hakem ile VAR arasındaki iletişime yardım eder — örneğin hakeme oyunu durdurmasını ya da başlatmayı geciktirmesini iletir.",
+    "keywords": [
+      "AVAR",
+      "video",
+      "yardımcı"
+    ],
+    "id": "k6-6"
+  },
+  {
+    "law": 7,
+    "section": "Devreler",
+    "pages": "93",
+    "question": "Maç kaç dakikadır?",
+    "answer": "**45'er dakikalık iki eşit devre**. Süre ancak hakem ve iki takım maçtan önce, müsabaka talimatlarına uygun biçimde anlaşırsa kısaltılabilir.",
+    "keywords": [
+      "maç süresi",
+      "45 dakika",
+      "devre"
+    ],
+    "id": "k7-1"
+  },
+  {
+    "law": 7,
+    "section": "Devreler",
+    "pages": "93",
+    "question": "Devre arası ne kadardır?",
+    "answer": "**15 dakikayı aşamaz.** Uzatma devrelerinin arasında ise en çok **bir dakikalık** kısa bir içecek molasına izin verilir. Süreyi yalnızca hakem değiştirebilir.",
+    "keywords": [
+      "devre arası",
+      "15 dakika",
+      "uzatma molası"
+    ],
+    "id": "k7-2"
+  },
+  {
+    "law": 7,
+    "section": "İlave süre",
+    "pages": "93",
+    "question": "Hangi gecikmeler ilave süreye eklenir?",
+    "answer": "Oyuncu değişiklikleri, sakatlık değerlendirmesi ve tahliyesi, **zaman geçirme**, disiplin cezaları, izin verilen tıbbi ve serinleme molaları, **VAR kontrol ve incelemeleri**, gol kutlamaları ve başlatmayı geciktiren diğer önemli duraklamalar.",
+    "keywords": [
+      "ilave süre",
+      "uzatma",
+      "zaman geçirme",
+      "VAR"
+    ],
+    "id": "k7-3"
+  },
+  {
+    "law": 7,
+    "section": "İlave süre",
+    "pages": "94",
+    "question": "Dördüncü hakemin gösterdiği süre kesin midir?",
+    "answer": "Hayır, **en az süredir**. Hakem bu süreyi **artırabilir, azaltamaz**.",
+    "keywords": [
+      "ilave süre tabelası",
+      "artırma",
+      "azaltma"
+    ],
+    "id": "k7-4"
+  },
+  {
+    "law": 7,
+    "section": "İlave süre",
+    "pages": "94",
+    "question": "İlk devrede süre eksik oynandıysa ikinci devrede telafi edilir mi?",
+    "answer": "**Edilmez.** Hakem ilk devredeki yanlış hesabı ikinci devrenin süresini değiştirerek düzeltmeye çalışmamalıdır.",
+    "keywords": [
+      "eksik süre",
+      "telafi",
+      "ilk devre"
+    ],
+    "id": "k7-5"
+  },
+  {
+    "law": 7,
+    "section": "İlave süre",
+    "pages": "94",
+    "question": "Süre dolarken penaltı verilirse ne olur?",
+    "answer": "Devre, penaltı **tamamlanana kadar uzatılır**. Penaltı tekrar edilecekse de aynı kural geçerlidir.",
+    "keywords": [
+      "penaltı",
+      "süre doldu",
+      "uzatma"
+    ],
+    "id": "k7-6"
+  },
+  {
+    "law": 7,
+    "section": "İlave süre",
+    "pages": "94",
+    "question": "Tatil edilen maç ne olur?",
+    "answer": "Müsabaka talimatları ya da organizatör aksini söylemedikçe **tekrar oynanır**.",
+    "keywords": [
+      "tatil",
+      "maç tekrarı"
+    ],
+    "id": "k7-7"
+  },
+  {
+    "law": 8,
+    "section": "Başlama vuruşu",
+    "pages": "97",
+    "question": "Para atışını kazanan takım neyi seçer?",
+    "answer": "İlk yarı **hücum edeceği kaleyi** ya da **başlama vuruşunu** yapmayı. Rakip, kalan seçeneği alır. İlk yarı kaleyi seçen takım ikinci yarının başlama vuruşunu yapar.",
+    "keywords": [
+      "para atışı",
+      "kale seçimi",
+      "başlama vuruşu"
+    ],
+    "id": "k8-1"
+  },
+  {
+    "law": 8,
+    "section": "Başlama vuruşu",
+    "pages": "97",
+    "question": "Başlama vuruşunda oyuncular nerede durur?",
+    "answer": "Vuruşu yapan dışında herkes **kendi yarı alanında** olmalıdır; rakipler top oyuna girene kadar toptan en az **9,15 m** uzakta durur. Top orta noktada hareketsizdir ve **vurulup açıkça hareket ettiği anda** oyundadır.",
+    "keywords": [
+      "başlama vuruşu",
+      "9,15",
+      "orta nokta",
+      "yarı alan"
+    ],
+    "id": "k8-2"
+  },
+  {
+    "law": 8,
+    "section": "Başlama vuruşu",
+    "pages": "98",
+    "question": "Başlama vuruşundan doğrudan gol olur mu?",
+    "answer": "Rakip kaleye **olur**. Top doğrudan vuruşu yapanın kendi kalesine girerse rakibe **köşe vuruşu** verilir.",
+    "keywords": [
+      "başlama vuruşu gol",
+      "kendi kalesi"
+    ],
+    "id": "k8-3"
+  },
+  {
+    "law": 8,
+    "section": "Başlama vuruşu",
+    "pages": "98",
+    "question": "Başlama vuruşunu yapan topa ikinci kez dokunursa?",
+    "answer": "Başka bir oyuncu dokunmadan tekrar dokunursa rakibe **endirekt serbest vuruş**; elle oynadıysa **direkt serbest vuruş** verilir. Yöntemin diğer ihlallerinde başlama vuruşu **tekrarlanır**.",
+    "keywords": [
+      "ikinci dokunuş",
+      "başlama vuruşu ihlali"
+    ],
+    "id": "k8-4"
+  },
+  {
+    "law": 8,
+    "section": "Hakem atışı",
+    "pages": "98",
+    "question": "Top ceza alanı içindeyken durdurulursa hakem atışı kime yapılır?",
+    "answer": "**Savunan takımın kalecisine**, kendi ceza alanı içinde.",
+    "keywords": [
+      "hakem atışı",
+      "ceza alanı",
+      "kaleciye"
+    ],
+    "id": "k8-5"
+  },
+  {
+    "law": 8,
+    "section": "Hakem atışı",
+    "pages": "98",
+    "question": "Ceza alanı dışında hakem atışı kime yapılır?",
+    "answer": "Hakem belirleyebiliyorsa **topa sahip olan ya da sahip olacak** takımın bir oyuncusuna — top oyun dışına çıkacak olsaydı başlatacak olan takım da buna dâhildir. Belirlenemiyorsa **topa en son dokunan** takıma verilir.",
+    "keywords": [
+      "hakem atışı",
+      "sahip olacak takım",
+      "en son dokunan"
+    ],
+    "id": "k8-6"
+  },
+  {
+    "law": 8,
+    "section": "Hakem atışı",
+    "pages": "98",
+    "question": "Hakem atışı nereden yapılır?",
+    "answer": "Oyun durduğunda **topun bulunduğu yerden**. Ancak top bir maç görevlisine ya da dış etkene değdiyse, atış **temasın gerçekleştiği yerden** yapılır.",
+    "keywords": [
+      "hakem atışı yeri",
+      "temas noktası"
+    ],
+    "id": "k8-7"
+  },
+  {
+    "law": 8,
+    "section": "Hakem atışı",
+    "pages": "98",
+    "question": "Hakem atışında diğer oyuncular nerede durur, top ne zaman oyundadır?",
+    "answer": "İki takımın bütün diğer oyuncuları toptan en az **4 m** uzakta durur. Top **yere temas ettiği anda** oyundadır.",
+    "keywords": [
+      "hakem atışı",
+      "4 metre",
+      "yere değince"
+    ],
+    "id": "k8-8"
+  },
+  {
+    "law": 8,
+    "section": "Hakem atışı",
+    "pages": "98",
+    "question": "Hakem atışı ne zaman tekrarlanır?",
+    "answer": "Top **yere değmeden** bir oyuncuya dokunursa ya da yere değdikten sonra **hiçbir oyuncuya dokunmadan** sahayı terk ederse.",
+    "keywords": [
+      "hakem atışı tekrarı",
+      "erken dokunma"
+    ],
+    "id": "k8-9"
+  },
+  {
+    "law": 8,
+    "section": "Hakem atışı",
+    "pages": "98",
+    "question": "Hakem atışından top kaleye girerse gol olur mu?",
+    "answer": "En az **iki oyuncuya** değmediyse olmaz: rakip kaleye girerse **kale vuruşu**, kendi kalesine girerse **köşe vuruşu** verilir.",
+    "keywords": [
+      "hakem atışı gol",
+      "iki oyuncu"
+    ],
+    "id": "k8-10"
+  },
+  {
+    "law": 8,
+    "section": "Hakem atışı",
+    "pages": "97",
+    "question": "Top oyun dışıyken yapılan ihlal oyunun başlama şeklini değiştirir mi?",
+    "answer": "**Değiştirmez.** Disiplin cezası verilir ama oyun, o duruş için zaten gereken yöntemle başlatılır.",
+    "keywords": [
+      "oyun dışı ihlal",
+      "başlatma şekli"
+    ],
+    "id": "k8-11"
+  },
+  {
+    "law": 9,
+    "section": "Oyunda mı, dışarıda mı?",
+    "pages": "101",
+    "question": "Top ne zaman oyun dışıdır?",
+    "answer": "Kale ya da taç çizgisini **yerden veya havadan tamamen** geçtiğinde, hakem oyunu durdurduğunda ve bir maç görevlisine değip sahada kalmasına rağmen aşağıdaki özel durumlar oluştuğunda.",
+    "keywords": [
+      "oyun dışı",
+      "çizgiyi geçme",
+      "top dışarı"
+    ],
+    "id": "k9-1"
+  },
+  {
+    "law": 9,
+    "section": "Oyunda mı, dışarıda mı?",
+    "pages": "101",
+    "question": "Top hakeme çarparsa oyun durur mu?",
+    "answer": "Yalnızca üç durumda: bir takım **umut vaat eden atak** başlatırsa, top **doğrudan kaleye** giderse ya da **topa sahip olan takım değişirse**. Üçünde de oyun **hakem atışıyla** başlar; diğer hâllerde top oyundadır.",
+    "keywords": [
+      "hakeme çarpan top",
+      "umut vaat eden atak",
+      "hakem atışı"
+    ],
+    "id": "k9-2"
+  },
+  {
+    "law": 9,
+    "section": "Oyunda mı, dışarıda mı?",
+    "pages": "101",
+    "question": "Direkten dönen top oyunda mıdır?",
+    "answer": "**Evet.** Kale direğine, üst direğe ya da köşe bayrak direğine çarpıp sahada kalan top oyundadır — maç görevlisine değip döndüğü durum da buna dâhildir.",
+    "keywords": [
+      "direkten dönen",
+      "köşe direği",
+      "oyunda"
+    ],
+    "id": "k9-3"
+  },
+  {
+    "law": 9,
+    "section": "Oyunda mı, dışarıda mı?",
+    "pages": "101",
+    "question": "Yedek oyuncu, sahayı terk etmek üzere olan topa dokunursa?",
+    "answer": "Haksız müdahale niyeti yoksa ve top açıkça sahayı terk etmek üzereyken dokunulduysa **endirekt serbest vuruş** verilir; **disiplin cezası uygulanmaz**.",
+    "keywords": [
+      "yedek dokundu",
+      "çıkmak üzere",
+      "endirekt"
+    ],
+    "id": "k9-4"
+  },
+  {
+    "law": 10,
+    "section": "Gol",
+    "pages": "103",
+    "question": "Gol tam olarak ne zaman olur?",
+    "answer": "Topun **tamamı**, kale direkleri arasından ve üst direğin altından **kale çizgisini geçtiğinde** — gol atan takımın hiçbir kural ihlali yapmamış olması şartıyla.",
+    "keywords": [
+      "gol",
+      "çizgiyi geçme",
+      "topun tamamı"
+    ],
+    "id": "k10-1"
+  },
+  {
+    "law": 10,
+    "section": "Gol",
+    "pages": "103",
+    "question": "Kaleci topu elle atıp doğrudan rakip kaleye sokarsa?",
+    "answer": "Gol **sayılmaz**; **kale vuruşu** verilir.",
+    "keywords": [
+      "kaleci elle attı",
+      "gol değil",
+      "kale vuruşu"
+    ],
+    "id": "k10-2"
+  },
+  {
+    "law": 10,
+    "section": "Gol",
+    "pages": "103",
+    "question": "Hakem top çizgiyi geçmeden gol işareti verirse?",
+    "answer": "Gol sayılmaz ve oyun **hakem atışıyla** başlatılır.",
+    "keywords": [
+      "erken düdük",
+      "hatalı gol işareti"
+    ],
+    "id": "k10-3"
+  },
+  {
+    "law": 10,
+    "section": "Beraberlik",
+    "pages": "103",
+    "question": "Berabere biten maçta kazanan nasıl belirlenir?",
+    "answer": "Müsabaka talimatı gerektiriyorsa: **deplasman golü kuralı**, her biri en çok **15 dakikalık iki uzatma devresi** ve **penaltı atışları**. Bu yöntemler birlikte de kullanılabilir.",
+    "keywords": [
+      "beraberlik",
+      "uzatma",
+      "penaltılar",
+      "deplasman golü"
+    ],
+    "id": "k10-4"
+  },
+  {
+    "law": 10,
+    "section": "Penaltı atışları",
+    "pages": "103",
+    "question": "Penaltı atışlarına kimler katılabilir?",
+    "answer": "Maç bitiminde **sahada olan** ya da sakatlık/ekipman gibi sebeplerle **geçici olarak dışarıda bulunan** oyuncular. **İhraç edilen** oyuncu katılamaz; maçta verilen uyarı ve ihtarlar atışlara **taşınmaz**.",
+    "keywords": [
+      "penaltı atışları",
+      "kim atar",
+      "ihraç"
+    ],
+    "id": "k10-5"
+  },
+  {
+    "law": 10,
+    "section": "Penaltı atışları",
+    "pages": "105",
+    "question": "Takımların oyuncu sayısı farklıysa ne olur?",
+    "answer": "Fazla oyuncusu olan takım, sayıyı rakibininkine **indirmek zorundadır**; çıkarılan oyuncuların isim ve numaraları hakeme bildirilir ve bu oyuncular atışlarda yer alamaz.",
+    "keywords": [
+      "sayı eşitleme",
+      "penaltı atışları",
+      "oyuncu çıkarma"
+    ],
+    "id": "k10-6"
+  },
+  {
+    "law": 10,
+    "section": "Penaltı atışları",
+    "pages": "105-107",
+    "question": "Kaleci penaltı atışları sırasında devam edemezse?",
+    "answer": "Sayı eşitlensin diye **çıkarılan oyunculardan biriyle** ya da takım değişiklik hakkını tüketmediyse bir **yedekle** yer değiştirebilir. İhraç edilen kalecinin yerine, vuruş hakkı olan bir oyuncu geçer.",
+    "keywords": [
+      "kaleci sakatlandı",
+      "penaltı atışları",
+      "yerine"
+    ],
+    "id": "k10-7"
+  },
+  {
+    "law": 10,
+    "section": "Penaltı atışları",
+    "pages": "106",
+    "question": "Penaltı atışı ne zaman tamamlanmış sayılır?",
+    "answer": "Topun hareketi **durduğunda**, top sahayı terk ettiğinde ya da hakem bir ihlal nedeniyle oyunu durdurduğunda. Vuruşu yapan oyuncu topla **bilerek ikinci kez oynayamaz**.",
+    "keywords": [
+      "vuruş tamamlandı",
+      "ikinci dokunuş",
+      "penaltı atışları"
+    ],
+    "id": "k10-8"
+  },
+  {
+    "law": 10,
+    "section": "Penaltı atışları",
+    "pages": "106",
+    "question": "Vurucunun topa iki ayağıyla değmesi ya da topun diğer bacağına çarpması?",
+    "answer": "Yanlışlıkla olduysa: top **kaleye girerse vuruş tekrarlanır**, girmezse **kaçırılmış** sayılır.",
+    "keywords": [
+      "iki ayak",
+      "ayağa çarptı",
+      "tekrar"
+    ],
+    "id": "k10-9"
+  },
+  {
+    "law": 10,
+    "section": "Penaltı atışları",
+    "pages": "106",
+    "question": "Penaltı atışlarında kaleci ihlal ederse?",
+    "answer": "Vuruş tekrarlanıyorsa kaleci **ilk ihlalinde uyarılır**, sonraki ihlallerinde **ihtar** alır.",
+    "keywords": [
+      "kaleci ihlali",
+      "uyarı",
+      "ihtar",
+      "penaltı atışları"
+    ],
+    "id": "k10-10"
+  },
+  {
+    "law": 10,
+    "section": "Penaltı atışları",
+    "pages": "106",
+    "question": "Penaltı atışları nasıl sıralanır?",
+    "answer": "Takımlar **sırayla** beşer vuruş kullanır; her vuruşu **farklı bir oyuncu** yapar ve kimse ikinci vuruşunu, hakkı olan herkes atmadan kullanamaz. Sonuç kesinleştiyse atışlar tamamlanmadan biter; beşer vuruş sonunda eşitlikte **eşit sayıda** vuruşla devam edilir.",
+    "keywords": [
+      "beş vuruş",
+      "sıra",
+      "ani ölüm",
+      "penaltı atışları"
+    ],
+    "id": "k10-11"
+  },
+  {
+    "law": 11,
+    "section": "Ofsayt pozisyonu",
+    "pages": "109",
+    "question": "Ofsayt pozisyonu nedir?",
+    "answer": "Oyuncunun kafasının, vücudunun ya da ayaklarının bir kısmı **rakip yarı alanda** (orta çizgi hariç) **ve** rakip kale çizgisine hem **toptan** hem de **sondan ikinci rakipten** daha yakınsa. Pozisyonda olmak tek başına ihlal değildir.",
+    "keywords": [
+      "ofsayt pozisyonu",
+      "sondan ikinci",
+      "yarı alan"
+    ],
+    "id": "k11-1"
+  },
+  {
+    "law": 11,
+    "section": "Ofsayt pozisyonu",
+    "pages": "109",
+    "question": "Ofsaytta el ve kollar sayılır mı?",
+    "answer": "**Sayılmaz** — kaleciler dâhil hiçbir oyuncunun elleri ve kolları dikkate alınmaz. Kolun üst sınırı **koltuk altının alt hizası** kabul edilir.",
+    "keywords": [
+      "el kol",
+      "ofsayt",
+      "koltuk altı"
+    ],
+    "id": "k11-2"
+  },
+  {
+    "law": 11,
+    "section": "Ofsayt pozisyonu",
+    "pages": "109",
+    "question": "Aynı hizada olmak ofsayt mıdır?",
+    "answer": "**Değildir.** Oyuncu sondan ikinci rakiple ya da son iki rakiple aynı hizadaysa ofsayt pozisyonunda sayılmaz.",
+    "keywords": [
+      "aynı hiza",
+      "ofsayt değil"
+    ],
+    "id": "k11-3"
+  },
+  {
+    "law": 11,
+    "section": "Ofsayt pozisyonu",
+    "pages": "109",
+    "question": "Ofsayt hangi an esas alınarak değerlendirilir?",
+    "answer": "Takım arkadaşının topla oynadığı ya da topa dokunduğu andaki **ilk temas** anı. Top **kaleci tarafından elle atıldığında** ise **son temas** noktası esas alınır.",
+    "keywords": [
+      "hangi an",
+      "ilk temas",
+      "kaleci elle attı"
+    ],
+    "id": "k11-4"
+  },
+  {
+    "law": 11,
+    "section": "İhlal ne zaman olur?",
+    "pages": "109-110",
+    "question": "Ofsayt pozisyonundaki oyuncu ne zaman cezalandırılır?",
+    "answer": "Aktif oyuna dâhil olursa: topla **oynarsa veya dokunursa**, **rakibe müdahale** ederse ya da bulunduğu pozisyondan **avantaj elde** ederse.",
+    "keywords": [
+      "ofsayt ihlali",
+      "aktif oyun",
+      "müdahale"
+    ],
+    "id": "k11-5"
+  },
+  {
+    "law": 11,
+    "section": "İhlal ne zaman olur?",
+    "pages": "110",
+    "question": "Rakibe müdahale ne demektir?",
+    "answer": "Rakibin **görüş açısını açıkça kapatmak**, top için **mücadeleye girmek**, yakındaki topla oynamaya açıkça teşebbüs ederken bu hareketiyle rakibi **etkilemek** ya da rakibin topla oynama becerisini açıkça etkileyen **bariz bir hareket** yapmak.",
+    "keywords": [
+      "rakibe müdahale",
+      "görüş kapatma",
+      "mücadele"
+    ],
+    "id": "k11-6"
+  },
+  {
+    "law": 11,
+    "section": "İhlal ne zaman olur?",
+    "pages": "110",
+    "question": "Ofsayt pozisyonunda 'avantaj elde etmek' nedir?",
+    "answer": "Top **direkten, üst direkten, maç görevlisinden ya da bir rakipten** döndüğünde veya **rakip tarafından bilerek kurtarıldığında**, bu toptan yararlanmak.",
+    "keywords": [
+      "avantaj elde etme",
+      "direkten dönen",
+      "kurtarma"
+    ],
+    "id": "k11-7"
+  },
+  {
+    "law": 11,
+    "section": "İhlal ne zaman olur?",
+    "pages": "110-111",
+    "question": "Rakip topu bilerek oynarsa ofsayt düşer mi?",
+    "answer": "**Düşer.** Rakip topla **bilerek oynadıysa** (bilerek elle oynama dâhil), ofsayt pozisyonundaki oyuncu avantaj elde etmiş sayılmaz. Tek istisna: rakibin yaptığı **kurtarma**.",
+    "keywords": [
+      "bilerek oynama",
+      "ofsayt düşer mi",
+      "kurtarma"
+    ],
+    "id": "k11-8"
+  },
+  {
+    "law": 11,
+    "section": "İhlal ne zaman olur?",
+    "pages": "111",
+    "question": "'Kurtarma' neye denir?",
+    "answer": "Oyuncunun, kaleye giden ya da kaleye çok yakın geçen bir topu elleri/kolları dışında vücudunun bir bölümüyle **durdurması ya da durdurmaya teşebbüs etmesi**. Kendi ceza alanındaki kaleci için eller de sayılır.",
+    "keywords": [
+      "kurtarma",
+      "tanım",
+      "kaleye giden top"
+    ],
+    "id": "k11-9"
+  },
+  {
+    "law": 11,
+    "section": "İhlal ne zaman olur?",
+    "pages": "111",
+    "question": "Ofsayt konumundaki oyuncuya faul yapılırsa hangisi cezalandırılır?",
+    "answer": "Oyuncu topla **oynamadan, teşebbüs etmeden ve mücadeleye girmeden önce** faul yapıldıysa **faul**; zaten oynuyor, teşebbüs ediyor ya da mücadele ediyorsa **ofsayt** cezalandırılır. Hangisi önce gerçekleştiyse o geçerlidir.",
+    "keywords": [
+      "faul mü ofsayt mı",
+      "önce hangisi"
+    ],
+    "id": "k11-10"
+  },
+  {
+    "law": 11,
+    "section": "İhlal olmayan haller",
+    "pages": "111",
+    "question": "Hangi başlatmalardan sonra ofsayt verilmez?",
+    "answer": "Oyuncu topu doğrudan **kale vuruşu**, **taç atışı** ya da **köşe vuruşundan** alırsa ofsayt ihlali oluşmaz.",
+    "keywords": [
+      "ofsayt yok",
+      "kale vuruşu",
+      "taç",
+      "köşe vuruşu"
+    ],
+    "id": "k11-11"
+  },
+  {
+    "law": 11,
+    "section": "İhlal olmayan haller",
+    "pages": "111-112",
+    "question": "Ofsayt ihlalinin cezası ve yeri nedir?",
+    "answer": "İhlalin **yapıldığı noktadan** endirekt serbest vuruş — bu nokta oyuncunun **kendi yarı alanında** olsa bile.",
+    "keywords": [
+      "ofsayt cezası",
+      "endirekt",
+      "nereden"
+    ],
+    "id": "k11-12"
+  },
+  {
+    "law": 11,
+    "section": "Saha dışına çıkmak",
+    "pages": "112",
+    "question": "Hücum oyuncusu ofsayta karışmamak için sahadan çıkabilir mi?",
+    "answer": "Çıkabilir ya da dışarıda durabilir. Ama oyun durmadan ya da savunan takım topu ceza alanı dışına, orta çizgiye doğru oynamadan önce **kale çizgisinden** girip oyuna karışırsa, ofsayt takibinde **kale çizgisi üzerinde** sayılır. Kasten çıkıp izinsiz dönen ve avantaj sağlayan oyuncuya **ihtar** verilir.",
+    "keywords": [
+      "saha dışına çıkma",
+      "ofsayt",
+      "geri girme"
+    ],
+    "id": "k11-13"
+  },
+  {
+    "law": 11,
+    "section": "Saha dışına çıkmak",
+    "pages": "112",
+    "question": "Hücum oyuncusu kalenin içinde dururken top girerse gol olur mu?",
+    "answer": "Direkler arasında, kalenin içinde **sabit duruyorsa** ve ofsayt ya da Kural 12 ihlali yapmadıysa gol **geçerlidir**. İhlal varsa oyun endirekt ya da direkt serbest vuruşla başlar.",
+    "keywords": [
+      "kale içinde duran",
+      "gol geçerli mi"
+    ],
+    "id": "k11-14"
+  },
+  {
     "id": "k12-1",
     "law": 12,
     "section": "Fauller",
@@ -387,5 +1710,553 @@ export const CARDS: KnowledgeCard[] = [
       "şişe",
       "ayakkabı"
     ]
-  }
+  },
+  {
+    "law": 13,
+    "section": "Direkt mi, endirekt mi?",
+    "pages": "131",
+    "question": "Hakem endirekt serbest vuruşu nasıl işaret eder?",
+    "answer": "**Kolunu başının üstüne kaldırır** ve bu işareti; vuruş yapılıp top başka bir oyuncuya değene, oyun dışına çıkana ya da doğrudan gol atılamayacağı anlaşılana kadar sürdürür.",
+    "keywords": [
+      "endirekt işareti",
+      "kol kaldırma",
+      "hakem işareti"
+    ],
+    "id": "k13-1"
+  },
+  {
+    "law": 13,
+    "section": "Direkt mi, endirekt mi?",
+    "pages": "131",
+    "question": "Hakem endirekt işaretini unutur ve top doğrudan kaleye girerse?",
+    "answer": "Gol sayılmaz: **endirekt serbest vuruş tekrarlanır**.",
+    "keywords": [
+      "işaret unutuldu",
+      "endirekt",
+      "tekrar"
+    ],
+    "id": "k13-2"
+  },
+  {
+    "law": 13,
+    "section": "Direkt mi, endirekt mi?",
+    "pages": "131",
+    "question": "Serbest vuruştan atılan top kaleye girerse ne olur?",
+    "answer": "**Direkt** vuruş doğrudan rakip kaleye girerse **gol**. **Endirekt** vuruş doğrudan rakip kaleye girerse gol sayılmaz, **kale vuruşu** verilir. Hangi tür olursa olsun doğrudan **kendi kalesine** girerse rakibe **köşe vuruşu** verilir.",
+    "keywords": [
+      "serbest vuruş gol",
+      "endirekt gol olmaz",
+      "kendi kalesi"
+    ],
+    "id": "k13-3"
+  },
+  {
+    "law": 13,
+    "section": "Nereden kullanılır?",
+    "pages": "131",
+    "question": "Serbest vuruş nereden kullanılır?",
+    "answer": "Kural başka bir yer göstermedikçe **ihlalin olduğu yerden**. İki istisna: hücum takımı lehine **rakip kale alanı içinde** verilen endirekt vuruş, kale alanı çizgisi üzerindeki en yakın noktadan; savunan takım lehine **kendi kale alanı içinde** verilen vuruş ise o alanın herhangi bir yerinden kullanılır.",
+    "keywords": [
+      "serbest vuruş yeri",
+      "kale alanı",
+      "nereden"
+    ],
+    "id": "k13-4"
+  },
+  {
+    "law": 13,
+    "section": "Nereden kullanılır?",
+    "pages": "132",
+    "question": "İhlal saha dışında olursa oyun nasıl başlar?",
+    "answer": "İhlalin olduğu noktaya **en yakın sınır çizgisi üzerinden** serbest vuruşla. Direkt serbest vuruş gerektiren bir ihlalse ve ihlali yapanın **kendi ceza alanı** hizasındaysa rakibe **penaltı** verilir.",
+    "keywords": [
+      "saha dışı ihlal",
+      "sınır çizgisi",
+      "penaltı"
+    ],
+    "id": "k13-5"
+  },
+  {
+    "law": 13,
+    "section": "Mesafe ve baraj",
+    "pages": "132",
+    "question": "Serbest vuruşta rakipler nerede durur?",
+    "answer": "Top oyuna girene kadar toptan en az **9,15 m** uzakta; tek istisna kendi direkleri arasında kale çizgisi üzerinde durmaktır. Rakip **ceza alanı içindeki** vuruşlarda rakipler ceza alanının **dışında** kalmalıdır.",
+    "keywords": [
+      "9,15",
+      "mesafe",
+      "ceza alanı dışında"
+    ],
+    "id": "k13-6"
+  },
+  {
+    "law": 13,
+    "section": "Mesafe ve baraj",
+    "pages": "132-133",
+    "question": "Barajın önüne hücum oyuncusu girebilir mi?",
+    "answer": "**Üç veya daha fazla** savunmacı baraj kurduysa, bütün hücum oyuncuları top oyuna girene kadar barajdan en az **1 m** uzakta durmalıdır. Daha yakınsa **endirekt serbest vuruş** verilir.",
+    "keywords": [
+      "baraj",
+      "1 metre",
+      "hücumcu barajda"
+    ],
+    "id": "k13-7"
+  },
+  {
+    "law": 13,
+    "section": "Mesafe ve baraj",
+    "pages": "133",
+    "question": "Çabuk kullanılan serbest vuruşta rakip yakınsa ne olur?",
+    "answer": "Normalde vuruş tekrarlanır. Ama oyuncu vuruşu **çabuk kullanır** ve 9,15 m'den yakındaki rakip topu keserse hakem **oyunu devam ettirir**. Vuruşun kullanılmasını **bilerek engelleyen** oyuncuya ihtar verilir.",
+    "keywords": [
+      "çabuk serbest vuruş",
+      "rakip yakın",
+      "engelleme"
+    ],
+    "id": "k13-8"
+  },
+  {
+    "law": 13,
+    "section": "Mesafe ve baraj",
+    "pages": "132",
+    "question": "Serbest vuruşta rakibi yanıltmak serbest mi?",
+    "answer": "**Serbest.** Vuruşu kullanıyormuş gibi yapmak futbolun bir parçası sayılır. Vuruş bir ayakla ya da aynı anda iki ayakla topu kaldırarak da kullanılabilir.",
+    "keywords": [
+      "yanıltma",
+      "numara",
+      "serbest vuruş"
+    ],
+    "id": "k13-9"
+  },
+  {
+    "law": 13,
+    "section": "İhlaller",
+    "pages": "133",
+    "question": "Serbest vuruşu kullanan topa ikinci kez dokunursa?",
+    "answer": "**Endirekt serbest vuruş** verilir. Elle oynadıysa **direkt serbest vuruş**; bu kendi **ceza alanı içinde** olduysa ve oyuncu kaleci değilse **penaltı**, kaleciyse **endirekt serbest vuruş** verilir.",
+    "keywords": [
+      "ikinci dokunuş",
+      "elle oynama",
+      "serbest vuruş"
+    ],
+    "id": "k13-10"
+  },
+  {
+    "law": 13,
+    "section": "İhlaller",
+    "pages": "133",
+    "question": "Savunma kendi ceza alanından vuruş kullanırken rakip içerideyse?",
+    "answer": "Rakibin çıkmaya **yeterli zamanı yoksa** hakem oyunu devam ettirir. Ama o rakip, top oyuna girmeden **topa dokunur ya da mücadeleye girerse** vuruş **tekrarlanır**.",
+    "keywords": [
+      "ceza alanında rakip",
+      "vuruş tekrarı"
+    ],
+    "id": "k13-11"
+  },
+  {
+    "law": 14,
+    "section": "Ne zaman verilir?",
+    "pages": "135",
+    "question": "Penaltı hangi durumda verilir?",
+    "answer": "Oyuncu **kendi ceza alanı içinde** — ya da oyunun bir parçası olarak saha dışında — **direkt serbest vuruş** gerektiren bir ihlal yaparsa. Penaltıdan doğrudan gol atılabilir.",
+    "keywords": [
+      "penaltı ne zaman",
+      "ceza alanı",
+      "direkt ihlal"
+    ],
+    "id": "k14-1"
+  },
+  {
+    "law": 14,
+    "section": "Yöntem",
+    "pages": "135",
+    "question": "Penaltı vuruşunda oyuncular nerede durur?",
+    "answer": "Vurucu ve kaleci dışındaki herkes **penaltı noktasından en az 9,15 m**, **noktanın gerisinde**, **saha içinde** ve **ceza alanının dışında** olmalıdır. Herkes yerini alınca hakem işaret verir.",
+    "keywords": [
+      "penaltı",
+      "9,15",
+      "ceza alanı dışında",
+      "nerede durur"
+    ],
+    "id": "k14-2"
+  },
+  {
+    "law": 14,
+    "section": "Yöntem",
+    "pages": "135",
+    "question": "Penaltıda kaleci nerede durmalı?",
+    "answer": "Topa vurulana kadar **direkler arasında, kale çizgisi üzerinde** ve yüzü vurucuya dönük. Topa vurulduğu anda **bir ayağının en az bir kısmı** kale çizgisine değmeli, çizgiyle aynı hizada ya da gerisinde olmalıdır.",
+    "keywords": [
+      "penaltı",
+      "kaleci konumu",
+      "kale çizgisi",
+      "bir ayak"
+    ],
+    "id": "k14-3"
+  },
+  {
+    "law": 14,
+    "section": "Yöntem",
+    "pages": "135-136",
+    "question": "Penaltı nasıl vurulur ve ne zaman tamamlanır?",
+    "answer": "Top **ileri doğru** vurulmalıdır; ileri gittiği sürece topuklamaya izin verilir. Vuruş; topun hareketi **durduğunda**, top oyun dışı olduğunda ya da hakem bir ihlal için oyunu durdurduğunda tamamlanır. Vurucu, başka biri dokunmadan topla tekrar oynayamaz.",
+    "keywords": [
+      "penaltı",
+      "ileri vuruş",
+      "topuk",
+      "tamamlanma"
+    ],
+    "id": "k14-4"
+  },
+  {
+    "law": 14,
+    "section": "Yöntem",
+    "pages": "136",
+    "question": "Devre sonunda kullanılan penaltı ne zaman biter?",
+    "answer": "İlave süre verildiğinde vuruş; top durduğunda, oyun dışı olduğunda, **savunan kaleci dışında biri** (vurucu dâhil) topa oynadığında ya da hakem vurucu tarafının ihlali için oyunu durdurduğunda tamamlanmış sayılır.",
+    "keywords": [
+      "devre sonu penaltı",
+      "ilave süre",
+      "tamamlanma"
+    ],
+    "id": "k14-5"
+  },
+  {
+    "law": 14,
+    "section": "İhlaller",
+    "pages": "136",
+    "question": "Vurucu topa iki ayağıyla vurursa ya da top diğer bacağına çarparsa?",
+    "answer": "Yanlışlıkla olduysa: top **kaleye girerse vuruş tekrarlanır**, girmezse **endirekt serbest vuruş** verilir.",
+    "keywords": [
+      "iki ayak",
+      "bacağa çarptı",
+      "penaltı"
+    ],
+    "id": "k14-6"
+  },
+  {
+    "law": 14,
+    "section": "İhlaller",
+    "pages": "137",
+    "question": "Vurucu ya da takım arkadaşı ihlal yaparsa?",
+    "answer": "Top **kaleye girerse penaltı tekrarlanır**; **girmezse** hakem oyunu durdurur ve **endirekt serbest vuruşla** başlatır.",
+    "keywords": [
+      "penaltı",
+      "hücum ihlali",
+      "tekrar",
+      "endirekt"
+    ],
+    "id": "k14-7"
+  },
+  {
+    "law": 14,
+    "section": "İhlaller",
+    "pages": "137",
+    "question": "Kaleci ihlal yaparsa penaltı tekrarlanır mı?",
+    "answer": "Top **girerse gol geçerlidir**. Top isabet etmez ya da direkten dönerse vuruş **yalnızca kalecinin ihlali vurucuyu açıkça etkilediyse** tekrarlanır. Kaleci topun girmesini **önlediyse** vuruş tekrarlanır. Kaleci **ilk ihlalinde uyarılır**, sonrakilerde ihtar alır.",
+    "keywords": [
+      "kaleci erken çıktı",
+      "penaltı tekrarı",
+      "kurtardı"
+    ],
+    "id": "k14-8"
+  },
+  {
+    "law": 14,
+    "section": "İhlaller",
+    "pages": "137",
+    "question": "Penaltıda hangi davranışlar doğrudan endirekt serbest vuruşla cezalandırılır?",
+    "answer": "Gol olup olmadığına bakılmaksızın üç durumda: vuruşun **geriye** kullanılması; belirlenen oyuncu yerine **takım arkadaşının** vurması (ihtar); vurucunun **hız almayı tamamladıktan sonra** yanıltması (ihtar). Hız alırken yanıltmak serbesttir.",
+    "keywords": [
+      "geriye vuruş",
+      "yanıltma",
+      "başkası vurdu"
+    ],
+    "id": "k14-9"
+  },
+  {
+    "law": 14,
+    "section": "İhlaller",
+    "pages": "137-138",
+    "question": "Kalecinin takım arkadaşı ya da her iki takım ihlal yaparsa?",
+    "answer": "**Kalecinin takım arkadaşı** ihlal ederse: top girerse gol geçerli, girmezse vuruş tekrarlanır. **Her iki takımdan** da ihlal varsa, biri daha ciddi bir ihlal yapmadıkça vuruş **tekrarlanır**.",
+    "keywords": [
+      "iki taraf ihlal",
+      "savunmacı girdi",
+      "tekrar"
+    ],
+    "id": "k14-10"
+  },
+  {
+    "law": 15,
+    "section": "Ne zaman ve nasıl?",
+    "pages": "141",
+    "question": "Taç atışı ne zaman ve kime verilir?",
+    "answer": "Topun **tamamı** yerden ya da havadan **taç çizgisini** geçtiğinde, topa **en son dokunan oyuncunun rakibine**. Bir oyuncu kendi takımının taç atışını geciktirdiği için cezalandırılırsa da rakibe verilir.",
+    "keywords": [
+      "taç atışı",
+      "ne zaman",
+      "kime"
+    ],
+    "id": "k15-1"
+  },
+  {
+    "law": 15,
+    "section": "Ne zaman ve nasıl?",
+    "pages": "141",
+    "question": "Taç atışından gol olur mu?",
+    "answer": "**Olmaz.** Top rakip kaleye girerse **kale vuruşu**, atışı yapan takımın kendi kalesine girerse **köşe vuruşu** verilir.",
+    "keywords": [
+      "taçtan gol",
+      "olmaz",
+      "kale vuruşu"
+    ],
+    "id": "k15-2"
+  },
+  {
+    "law": 15,
+    "section": "Ne zaman ve nasıl?",
+    "pages": "141",
+    "question": "Taç atışı tekniği nasıl olmalı?",
+    "answer": "Oyuncu **ayakta** ve yüzü sahaya dönük durur; **her iki ayağının bir kısmı** taç çizgisinde ya da gerisindedir; topu **iki eliyle, başının arkasından ve üzerinden**, topun çıktığı noktadan atar.",
+    "keywords": [
+      "taç tekniği",
+      "iki el",
+      "baş üzerinden",
+      "ayak"
+    ],
+    "id": "k15-3"
+  },
+  {
+    "law": 15,
+    "section": "Ne zaman ve nasıl?",
+    "pages": "141",
+    "question": "Taç atışında rakipler ne kadar uzakta durur?",
+    "answer": "Atışın yapılacağı noktaya en yakın taç çizgisinden en az **2 metre**.",
+    "keywords": [
+      "taç mesafe",
+      "2 metre",
+      "rakip"
+    ],
+    "id": "k15-4"
+  },
+  {
+    "law": 15,
+    "section": "Ne zaman ve nasıl?",
+    "pages": "141",
+    "question": "Top sahaya girmeden yere değerse ne olur?",
+    "answer": "Taç atışı **aynı takım tarafından aynı noktadan tekrar** kullanılır. Top sahaya girdiği anda oyundadır. Atış **yanlış kullanıldıysa** rakip takım kullanır.",
+    "keywords": [
+      "yere değdi",
+      "taç tekrar",
+      "yanlış taç"
+    ],
+    "id": "k15-5"
+  },
+  {
+    "law": 15,
+    "section": "İhlaller",
+    "pages": "142",
+    "question": "Taç atışı geciktirilirse ne olur?",
+    "answer": "Hakem düdük çalar ve elini kaldırıp **beş saniyeyi** görsel olarak sayar; süre dolduğunda atış kullanılmadıysa **rakip takıma** verilir. İhtar yalnızca oyuncu, atış rakibe geçtikten sonra başlamayı aşırı geciktirirse verilir.",
+    "keywords": [
+      "taç geciktirme",
+      "beş saniye",
+      "geri sayım"
+    ],
+    "id": "k15-6"
+  },
+  {
+    "law": 15,
+    "section": "İhlaller",
+    "pages": "142",
+    "question": "Taç atışını yapan topa ikinci kez dokunursa?",
+    "answer": "**Endirekt serbest vuruş** verilir. Elle oynadıysa **direkt serbest vuruş**; kendi **ceza alanı içinde** ve kaleci değilse **penaltı**, kaleciyse **endirekt serbest vuruş**.",
+    "keywords": [
+      "taç ikinci dokunuş",
+      "elle oynama"
+    ],
+    "id": "k15-7"
+  },
+  {
+    "law": 15,
+    "section": "İhlaller",
+    "pages": "142",
+    "question": "Rakip, taç atışı yapan oyuncuyu engellerse?",
+    "answer": "Haksız yere dikkatini dağıtan ya da engelleyen — **2 metreden fazla yaklaşmak** dâhil — rakip, sportmenlik dışı davranıştan **ihtar** alır; atış kullanıldıysa **endirekt serbest vuruş** verilir.",
+    "keywords": [
+      "taçta engelleme",
+      "2 metre",
+      "ihtar"
+    ],
+    "id": "k15-8"
+  },
+  {
+    "law": 16,
+    "section": "Ne zaman ve nasıl?",
+    "pages": "145",
+    "question": "Kale vuruşu ne zaman verilir?",
+    "answer": "Topun tamamı yerden ya da havadan **kale çizgisini** tamamen geçtiğinde, topa **en son hücum eden takımdan** biri dokunmuşsa ve gol olmamışsa.",
+    "keywords": [
+      "kale vuruşu",
+      "ne zaman"
+    ],
+    "id": "k16-1"
+  },
+  {
+    "law": 16,
+    "section": "Ne zaman ve nasıl?",
+    "pages": "145",
+    "question": "Kale vuruşundan gol olur mu?",
+    "answer": "**Rakip kaleye olur.** Top doğrudan vuruşu yapanın kendi kalesine girerse rakibe **köşe vuruşu** verilir.",
+    "keywords": [
+      "kale vuruşu gol",
+      "kendi kalesi"
+    ],
+    "id": "k16-2"
+  },
+  {
+    "law": 16,
+    "section": "Ne zaman ve nasıl?",
+    "pages": "145",
+    "question": "Kale vuruşu nasıl kullanılır?",
+    "answer": "Top hareketsiz durur ve **kale alanının herhangi bir noktasından**, savunan takımın bir oyuncusu tarafından vurulur. Topa vurulup **açıkça hareket ettiğinde** oyundadır. Rakipler top oyuna girene kadar **ceza alanının dışında** kalır.",
+    "keywords": [
+      "kale vuruşu yöntemi",
+      "kale alanı",
+      "ceza alanı dışı"
+    ],
+    "id": "k16-3"
+  },
+  {
+    "law": 16,
+    "section": "İhlaller",
+    "pages": "145",
+    "question": "Kale vuruşu geciktirilirse ne olur?",
+    "answer": "Hakem düdük çalar ve **beş saniyelik** görsel geri sayımı başlatır; süre dolduğunda vuruş kullanılmadıysa rakip takıma **köşe vuruşu** verilir. İhtar yalnızca köşe vuruşu verildikten sonra başlama aşırı geciktirilirse gelir.",
+    "keywords": [
+      "kale vuruşu geciktirme",
+      "beş saniye",
+      "köşe vuruşu"
+    ],
+    "id": "k16-4"
+  },
+  {
+    "law": 16,
+    "section": "İhlaller",
+    "pages": "145-146",
+    "question": "Kale vuruşunu yapan topa ikinci kez dokunursa?",
+    "answer": "**Endirekt serbest vuruş**. Elle oynadıysa **direkt serbest vuruş**; kendi **ceza alanı içinde** ve kaleci değilse **penaltı**, kaleciyse **endirekt serbest vuruş**.",
+    "keywords": [
+      "kale vuruşu ikinci dokunuş",
+      "elle"
+    ],
+    "id": "k16-5"
+  },
+  {
+    "law": 16,
+    "section": "İhlaller",
+    "pages": "146",
+    "question": "Kale vuruşunda rakip ceza alanından çıkamadıysa?",
+    "answer": "Çıkmaya **yeterli zamanı yoksa** hakem oyunu devam ettirir. Ama o rakip, top oyuna girmeden **topa dokunur ya da mücadeleye girerse** kale vuruşu **tekrarlanır**.",
+    "keywords": [
+      "ceza alanında rakip",
+      "kale vuruşu tekrarı"
+    ],
+    "id": "k16-6"
+  },
+  {
+    "law": 16,
+    "section": "İhlaller",
+    "pages": "146",
+    "question": "Top oyuna girmeden ceza alanında faul olursa?",
+    "answer": "Kale vuruşu **tekrarlanır**; ihlalin ağırlığına göre ihtar ya da ihraç verilebilir. Kuralın diğer bütün ihlallerinde de vuruş tekrar edilir.",
+    "keywords": [
+      "kale vuruşunda faul",
+      "tekrar",
+      "kart"
+    ],
+    "id": "k16-7"
+  },
+  {
+    "law": 17,
+    "section": "Ne zaman ve nasıl?",
+    "pages": "149",
+    "question": "Köşe vuruşu hangi durumlarda verilir?",
+    "answer": "Topun tamamı **kale çizgisini** geçtiğinde ve topa en son **savunan takımdan** biri dokunmuşsa; ayrıca kaleci topu elleriyle **sekiz saniyeden fazla** kontrol ederse ve bir oyuncu kendi takımının **kale vuruşunu geciktirirse**.",
+    "keywords": [
+      "köşe vuruşu",
+      "sekiz saniye",
+      "kale vuruşu gecikmesi",
+      "korner"
+    ],
+    "id": "k17-1"
+  },
+  {
+    "law": 17,
+    "section": "Ne zaman ve nasıl?",
+    "pages": "149",
+    "question": "Köşe vuruşundan gol olur mu?",
+    "answer": "**Rakip kaleye olur.** Top doğrudan vuruşu yapanın kendi kalesine girerse rakibe **köşe vuruşu** verilir.",
+    "keywords": [
+      "kornerden gol",
+      "kendi kalesi"
+    ],
+    "id": "k17-2"
+  },
+  {
+    "law": 17,
+    "section": "Ne zaman ve nasıl?",
+    "pages": "149",
+    "question": "Köşe vuruşu nereden ve nasıl kullanılır?",
+    "answer": "Top, kale çizgisini geçtiği (ya da kalecinin ihlali yaptığı) noktaya **en yakın köşe alanına** konur ve hücum eden takımdan biri vurur. Topa vurulup açıkça hareket ettiğinde oyundadır; **köşe alanını terk etmesi gerekmez**. **Bayrak direği oynatılamaz.**",
+    "keywords": [
+      "köşe vuruşu yöntemi",
+      "bayrak direği",
+      "köşe alanı",
+      "korner"
+    ],
+    "id": "k17-3"
+  },
+  {
+    "law": 17,
+    "section": "Ne zaman ve nasıl?",
+    "pages": "149",
+    "question": "Köşe vuruşunda rakipler nerede durur?",
+    "answer": "Top oyuna girene kadar **köşe yayından en az 9,15 m** uzakta.",
+    "keywords": [
+      "köşe vuruşu mesafe",
+      "9,15",
+      "rakip",
+      "korner"
+    ],
+    "id": "k17-4"
+  },
+  {
+    "law": 17,
+    "section": "İhlaller",
+    "pages": "149-150",
+    "question": "Köşe vuruşunu kullanan topa ikinci kez dokunursa?",
+    "answer": "**Endirekt serbest vuruş**. Elle oynadıysa **direkt serbest vuruş**; kendi **ceza alanı içinde** ve kaleci değilse **penaltı**, kaleciyse **endirekt serbest vuruş**.",
+    "keywords": [
+      "köşe ikinci dokunuş",
+      "elle oynama",
+      "korner"
+    ],
+    "id": "k17-5"
+  },
+  {
+    "law": 17,
+    "section": "İhlaller",
+    "pages": "150",
+    "question": "Vuruşu yapan topu bilerek rakibe çarptırırsa?",
+    "answer": "Vuruşu **doğru kullanıyorsa** ve bunu dikkatsizce, kontrolsüzce ya da aşırı güçle yapmıyorsa, topla ikinci kez oynamak için topu bilerek rakibe çarptırması serbesttir; hakem **oyunu devam ettirir**. Kuralın diğer ihlallerinde vuruş tekrarlanır.",
+    "keywords": [
+      "rakibe çarptırma",
+      "köşe vuruşu",
+      "devam",
+      "korner"
+    ],
+    "id": "k17-6"
+  },
 ]

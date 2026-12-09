@@ -4,8 +4,10 @@ import type { KnowledgeCard } from '@/knowledge'
 
 const PLAIN: Record<string, string> = { ç: 'c', ğ: 'g', ı: 'i', ö: 'o', ş: 's', ü: 'u', â: 'a', î: 'i', û: 'u' }
 
-/** Aramada anlam taşımayan soru ekleri ve bağlaçlar. */
-const STOP = new Set(['mi', 'mu', 'midir', 'mudur', 'ne', 'bir', 'bu', 've', 'ile', 'da', 'de', 'icin', 'olur', 'nasil', 'zaman', 'verilir'])
+/** Aramada anlam taşımayan soru ekleri, soru kelimeleri ve bağlaçlar.
+ *  Bunlar atılmazsa "devre arası kaç dakika" gibi doğal bir soru, yalnızca
+ *  "kaç" hiçbir kartta geçmediği için **hiç sonuç döndürmez** — ölçüldü. */
+const STOP = new Set(['mi', 'mu', 'midir', 'mudur', 'ne', 'bir', 'bu', 've', 'ile', 'da', 'de', 'icin', 'olur', 'nasil', 'zaman', 'verilir', 'kac', 'kadar', 'nedir', 'kim', 'kime', 'hangi', 'nerede', 'yapilir', 'olmali', 'neden', 'niye', 'nicin'])
 
 export function normalize(text: string): string {
   return text
@@ -20,13 +22,27 @@ const words = (text: string) => normalize(text).split(' ').filter(Boolean)
 /** "atisinda" → "atisi": uzun kelimede ek payı bırakılır. */
 const stem = (token: string) => (token.length > 4 ? token.slice(0, Math.max(4, token.length - 3)) : token)
 
+/** Türkçede ek alan sorgu, kökten UZUN olur: "tacta" ↔ "tac". Kısaltma tek
+ *  başına yetmez ("tacta" → "tact", üç harfli kökü tutmaz), bu yüzden ters
+ *  yön de denenir: kart kelimesi sorgunun başlangıcıysa eşleşme sayılır.
+ *  İki sınır şart: kelime en az üç harf olmalı ve artan kısım bir Türkçe ekini
+ *  aşmamalı (en çok üç harf). Aksi hâlde "baş" kelimesi "basketbol" sorgusuna
+ *  uyuyor ve ilgisiz arama sonuç döndürüyordu — ölçüldü. */
+const prefixOf = (word: string, token: string) =>
+  word.length >= 3 && token.startsWith(word) && token.length - word.length <= 3
+
+/** Puan alanlar arasında TOPLANIR, en büyüğü alınmaz: hem anahtar kelimede hem
+ *  soruda geçen kart, yalnızca anahtar kelimede geçenin üstüne çıkar. Toplama
+ *  olmadan ikisi berabere kalıyor ve sıra rastgeleleşiyordu ("hakem atışı kime"
+ *  sorgusunda top patlaması kartı başa geliyordu). */
 function tokenScore(token: string, fields: Array<[string[], number]>): number {
-  let best = 0
+  let total = 0
   for (const [list, weight] of fields) {
-    if (list.some((word) => word.startsWith(token))) best = Math.max(best, weight * 2)
-    else if (list.some((word) => word.startsWith(stem(token)))) best = Math.max(best, weight)
+    if (list.some((word) => word.startsWith(token))) total += weight * 2
+    else if (list.some((word) => word.startsWith(stem(token)) || prefixOf(word, token)))
+      total += weight
   }
-  return best
+  return total
 }
 
 /** Bütün anlamlı kelimeleri karşılayan kartlar, en uygun olan başta. */

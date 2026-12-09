@@ -1593,11 +1593,12 @@ export const CARDS: KnowledgeCard[] = [
     "law": 12,
     "section": "Kartlar ve avantaj",
     "question": "Bariz gol şansında avantaj uygulanırsa?",
-    "answer": "Kırmızı yerine **sarı kart** verilir. Avantaj sonucunda **gol atılırsa kart verilmez** (2026/27 değişikliği).",
+    "answer": "Kırmızı yerine **sarı kart** verilir; avantaj sonucunda **gol atılırsa kart verilmez** (2026/27 değişikliği). İhlal yalnızca **umut vaat eden bir atağı** durdurmak ya da ona müdahale etmekse, avantaj uygulandığında **ihtar verilmez**.",
     "pages": "120, değişiklik özeti",
     "keywords": [
       "DOGSO avantaj",
-      "gol olursa kart"
+      "gol olursa kart",
+      "umut vaat eden atak"
     ]
   },
   {

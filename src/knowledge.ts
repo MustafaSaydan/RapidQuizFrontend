@@ -1,6 +1,8 @@
 /** Bilgi bankası kartları (docs/04 S14). Oyun Kuralları 2026/27 esas alınarak
  *  **kendi ifadelerimizle** yazılır; resmî metin kopyalanmaz. `**…**` vurgudur.
- *  `pages` kitabın sayfa numarasıdır. */
+ *  `pages` kitabın sayfa numarasıdır. Bölüm adı "Protokol:" ile başlayan
+ *  kartlar bir Oyun Kuralı metninden değil, kitabın protokol bölümlerinden
+ *  gelir; kitabın atıf verdiği kurala bağlanmışlardır. */
 export interface KnowledgeCard {
   id: string
   law: number
@@ -358,6 +360,90 @@ export const CARDS: KnowledgeCard[] = [
     "id": "k3-12"
   },
   {
+    "law": 3,
+    "section": "Protokol: oyuncu değişikliği süresi",
+    "pages": "22",
+    "question": "On saniyelik süre tam olarak ne zaman başlar?",
+    "answer": "Değişiklik **tabelası gösterildiğinde**, tabela yoksa hakem değişikliği **işaret ettiğinde**. Hakem yedeğin ekipmanını orta çizgide kontrol ediyorsa süre, kontrol bitip hakem işaret verince başlar.",
+    "keywords": [
+      "on saniye",
+      "ne zaman başlar",
+      "tabela",
+      "protokol"
+    ],
+    "id": "k3-13"
+  },
+  {
+    "law": 3,
+    "section": "Protokol: oyuncu değişikliği süresi",
+    "pages": "23",
+    "question": "Aynı duraklamada birkaç değişiklik varsa süre nasıl sayılır?",
+    "answer": "Çıkacak oyuncuların hepsi, **son değişiklik için** tabela gösterildiği/işaret verildiği andan itibaren on saniye içinde sahayı terk etmelidir. Aradaki tabela/işaret geciktirilemez.",
+    "keywords": [
+      "çoklu değişiklik",
+      "on saniye",
+      "aynı duraklama",
+      "protokol"
+    ],
+    "id": "k3-14"
+  },
+  {
+    "law": 3,
+    "section": "Protokol: oyuncu değişikliği süresi",
+    "pages": "23",
+    "question": "Hakem on saniye kuralını uygulamayabilir mi?",
+    "answer": "Uygulamayabilir: oyuncunun **sakatlığı** çıkmasını açıkça engelliyorsa ya da **güvenlik** nedeniyle en yakın çizgiden çıkamıyorsa. Ayrıca geri sayım biterken oyuncu çizgiye çok yakınsa ya da geçmek üzereyse yedeğin girmesine **izin verilmelidir** — amaç zaman geçirmeyi önlemektir, ceza vermek değil.",
+    "keywords": [
+      "on saniye istisna",
+      "sakatlık",
+      "güvenlik",
+      "protokol"
+    ],
+    "id": "k3-15"
+  },
+  {
+    "law": 3,
+    "section": "Protokol: oyuncu değişikliği süresi",
+    "pages": "23",
+    "question": "Süre aşılırsa oyuncuya kart verilir mi?",
+    "answer": "Yalnızca gecikme **aşırıysa** ihtar verilir. Asıl yaptırım karttan çok şudur: yedek giremez ve ancak oyun başladıktan **bir dakika** sonraki ilk duraklamada girebilir.",
+    "keywords": [
+      "gecikme kartı",
+      "ihtar",
+      "bir dakika",
+      "protokol"
+    ],
+    "id": "k3-16"
+  },
+  {
+    "law": 3,
+    "section": "Protokol: beyin sarsıntısı değişikliği",
+    "pages": "38",
+    "question": "Beyin sarsıntısı değişikliği normal haktan düşer mi?",
+    "answer": "**Düşmez.** Beyin sarsıntısı geçiren ya da geçirdiğinden şüphelenilen oyuncu değiştirilip maça dönmediğinde yapılan **ek kalıcı** değişiklik, izin verilen değişiklik sayısına ve fırsatlarına **sayılmaz**.",
+    "keywords": [
+      "beyin sarsıntısı",
+      "ek değişiklik",
+      "hak düşmez",
+      "protokol"
+    ],
+    "id": "k3-17"
+  },
+  {
+    "law": 3,
+    "section": "Protokol: beyin sarsıntısı değişikliği",
+    "pages": "38",
+    "question": "Beyin sarsıntısı değişikliği her maçta var mı?",
+    "answer": "Hayır — **müsabaka talimatları** bu protokolü uygulamayı seçmişse geçerlidir. Oyun Kuralları yalnızca izin verir, zorunlu kılmaz.",
+    "keywords": [
+      "beyin sarsıntısı",
+      "müsabaka talimatı",
+      "zorunlu mu",
+      "protokol"
+    ],
+    "id": "k3-18"
+  },
+  {
     "law": 4,
     "section": "Zorunlu ekipman",
     "pages": "67",
@@ -648,6 +734,329 @@ export const CARDS: KnowledgeCard[] = [
       "devam"
     ],
     "id": "k5-14"
+  },
+  {
+    "law": 5,
+    "section": "VAR protokolü · ilkeler",
+    "pages": "153",
+    "question": "VAR hangi dört konuda devreye girebilir?",
+    "answer": "**Gol/gol değil**, **penaltı/penaltı değil**, **kırmızı kart** (açıkça yanlış verilmiş ikinci ihtar dâhil) ve **yanlış kimlik tespiti**. Yalnızca 'açık ve bariz hata' ya da 'gözden kaçan ciddi olay' varsa.",
+    "keywords": [
+      "VAR kapsamı",
+      "dört konu",
+      "açık ve bariz hata",
+      "protokol"
+    ],
+    "id": "k5-15"
+  },
+  {
+    "law": 5,
+    "section": "VAR protokolü · ilkeler",
+    "pages": "155",
+    "question": "Köşe vuruşu VAR'a gider mi?",
+    "answer": "Yalnızca müsabaka talimatı bu seçeneği açtıysa ve karar **oyunun başlamasını geciktirmeden derhal** değiştirilebiliyorsa. Beşinci kategori budur; diğer dördü gibi zorunlu değildir.",
+    "keywords": [
+      "köşe vuruşu VAR",
+      "beşinci kategori",
+      "opsiyonel",
+      "protokol"
+    ],
+    "id": "k5-16"
+  },
+  {
+    "law": 5,
+    "section": "VAR protokolü · ilkeler",
+    "pages": "153",
+    "question": "Hakem kararı VAR'a bırakabilir mi?",
+    "answer": "**Bırakamaz.** Hakem her zaman bir karar vermek zorundadır; 'karar vermeyip sonra VAR'a bakmak' yasaktır. İhlalden sonra oyunun devamına izin vermek de bir karardır ve incelenebilir.",
+    "keywords": [
+      "karar vermemek",
+      "VAR'a bırakma",
+      "oyun devam",
+      "protokol"
+    ],
+    "id": "k5-17"
+  },
+  {
+    "law": 5,
+    "section": "VAR protokolü · ilkeler",
+    "pages": "153-154",
+    "question": "İncelemeyi kim başlatır?",
+    "answer": "**Yalnızca hakem.** VAR ve diğer görevliler ancak **tavsiye** edebilir. Nihai kararı her zaman hakem verir — ister VAR'dan gelen bilgiyle, ister sahada inceleme (OFR) yaparak.",
+    "keywords": [
+      "inceleme kim başlatır",
+      "tavsiye",
+      "nihai karar",
+      "protokol"
+    ],
+    "id": "k5-18"
+  },
+  {
+    "law": 5,
+    "section": "VAR protokolü · ilkeler",
+    "pages": "154",
+    "question": "İnceleme için süre sınırı var mı?",
+    "answer": "**Yoktur** — doğruluk hızdan önemlidir. Bir pozisyonda birden fazla incelenebilir karar olabileceği için azami süre konmamıştır.",
+    "keywords": [
+      "inceleme süresi",
+      "zaman sınırı",
+      "doğruluk",
+      "protokol"
+    ],
+    "id": "k5-19"
+  },
+  {
+    "law": 5,
+    "section": "VAR protokolü · ilkeler",
+    "pages": "154",
+    "question": "Teknik direktör ya da oyuncu inceleme isteyebilir mi?",
+    "answer": "**Gerek yoktur**, çünkü VAR her pozisyonu zaten otomatik kontrol eder. İnceleme sürecinde oyuncular ve görevliler hakemin etrafını saramaz, onu etkilemeye çalışamaz.",
+    "keywords": [
+      "inceleme talebi",
+      "hakemi sarmak",
+      "otomatik kontrol",
+      "protokol"
+    ],
+    "id": "k5-20"
+  },
+  {
+    "law": 5,
+    "section": "VAR protokolü · yöntem",
+    "pages": "157",
+    "question": "'Kontrol' ile 'inceleme' arasındaki fark nedir?",
+    "answer": "**Kontrol**, VAR'ın her gol, penaltı, kırmızı kart ve kimlik durumunu kendiliğinden gözden geçirmesidir; hata yoksa hakeme hiç ulaşılmaz — buna **sessiz kontrol** denir. **İnceleme** ise hakemin başlattığı, görüntüye dayalı yeniden değerlendirmedir.",
+    "keywords": [
+      "kontrol inceleme farkı",
+      "sessiz kontrol",
+      "protokol"
+    ],
+    "id": "k5-21"
+  },
+  {
+    "law": 5,
+    "section": "VAR protokolü · yöntem",
+    "pages": "157-158",
+    "question": "Hakem kontrol sürerken ne işareti yapar?",
+    "answer": "Bir parmağını kulaklığının üzerinde tutar, diğer kolunu açıp uzatır. Bu işaret **kontrol tamamlanana kadar** sürer. İnceleme başlayacaksa hakem ayrıca **'TV işareti'** yapar.",
+    "keywords": [
+      "kulaklık işareti",
+      "TV işareti",
+      "kontrol",
+      "protokol"
+    ],
+    "id": "k5-22"
+  },
+  {
+    "law": 5,
+    "section": "VAR protokolü · yöntem",
+    "pages": "158",
+    "question": "Oyun sürerken inceleme gerekirse hakem ne zaman durdurur?",
+    "answer": "Top **tarafsız bir bölgeye ya da duruma** girdiğinde — genellikle iki takımın da hücumda olmadığı an. Oyun zaten durmuşsa hakem yeniden başlamayı geciktirir.",
+    "keywords": [
+      "ne zaman durdurur",
+      "tarafsız bölge",
+      "inceleme",
+      "protokol"
+    ],
+    "id": "k5-23"
+  },
+  {
+    "law": 5,
+    "section": "VAR protokolü · yöntem",
+    "pages": "158",
+    "question": "Hangi kararda sahada inceleme (OFR), hangisinde doğrudan VAR incelemesi uygundur?",
+    "answer": "**Öznel** kararlarda (müdahalenin şiddeti, ofsayttaki müdahale, elle oynama yorumu) **OFR**. **Olgusal** kararlarda (oyuncunun konumu, temas noktası, ihlalin ceza alanı içi/dışı, topun dışarı çıkması) **doğrudan VAR incelemesi** — ama kararın benimsetilmesine yardımcı olacaksa OFR de kullanılabilir.",
+    "keywords": [
+      "OFR",
+      "sahada inceleme",
+      "öznel olgusal",
+      "protokol"
+    ],
+    "id": "k5-24"
+  },
+  {
+    "law": 5,
+    "section": "VAR protokolü · yöntem",
+    "pages": "157-159",
+    "question": "Normal hız mı, ağır çekim mi kullanılır?",
+    "answer": "**Ağır çekim** olgusal durumlar için: konum, temas noktası, topun çizgiyi geçmesi. **Normal hız** ise ihlalin **şiddetini** ve elle oynama olup olmadığını değerlendirmek için.",
+    "keywords": [
+      "ağır çekim",
+      "normal hız",
+      "şiddet",
+      "protokol"
+    ],
+    "id": "k5-25"
+  },
+  {
+    "law": 5,
+    "section": "VAR protokolü · yöntem",
+    "pages": "157",
+    "question": "Yardımcı hakem bayrağı ne zaman geciktirebilir?",
+    "answer": "Yalnızca bir oyuncu **gol atmak üzereyken** ya da ceza alanına doğru **koşu yolu açık** çok net bir atak varken. Gol, penaltı, serbest vuruş, köşe ya da taç kazanılırsa veya ilk atak bitip top kontrol edilirse bayrak kaldırılır.",
+    "keywords": [
+      "bayrağı geciktirme",
+      "yardımcı hakem",
+      "ofsayt",
+      "protokol"
+    ],
+    "id": "k5-26"
+  },
+  {
+    "law": 5,
+    "section": "VAR protokolü · yöntem",
+    "pages": "159",
+    "question": "Oyun yeniden başladıktan sonra inceleme yapılabilir mi?",
+    "answer": "Yalnızca **yanlış kimlik tespiti** ve ihraç gerektirebilecek **şiddetli hareket, tükürme, ısırma, aşırı saldırgan/aşağılayıcı hareket** için. Köşe, taç gibi başlatma kararları oyun başladıktan sonra **hiç** değiştirilemez.",
+    "keywords": [
+      "oyun başladıktan sonra",
+      "inceleme",
+      "kimlik",
+      "protokol"
+    ],
+    "id": "k5-27"
+  },
+  {
+    "law": 5,
+    "section": "VAR protokolü · yöntem",
+    "pages": "160",
+    "question": "TV işareti yapan ya da inceleme alanına giren oyuncuya ne olur?",
+    "answer": "**TV işaretini ısrarla yapan** veya hakem inceleme alanına (RRA) giren oyuncu, yedek ya da görevli **ihtar** alır. **Video operasyon odasına (VOR)** giren ise **ihraç** edilir.",
+    "keywords": [
+      "TV işareti ceza",
+      "RRA",
+      "VOR",
+      "ihraç",
+      "protokol"
+    ],
+    "id": "k5-28"
+  },
+  {
+    "law": 5,
+    "section": "VAR protokolü · yöntem",
+    "pages": "160",
+    "question": "VAR hatalı karar verirse maç tekrar edilir mi?",
+    "answer": "**Edilmez.** Teknolojinin arızalanması, VAR'ın dâhil olduğu yanlış karar, bir olayı incelememe ya da incelenemeyecek bir durumu incelemiş olmak — hiçbiri maçı geçersiz kılmaz.",
+    "keywords": [
+      "maç geçerliliği",
+      "VAR hatası",
+      "tekrar",
+      "protokol"
+    ],
+    "id": "k5-29"
+  },
+  {
+    "law": 5,
+    "section": "Protokol: saha dışı tedavi",
+    "pages": "24",
+    "question": "Sakatlanan oyuncu hangi durumlarda bir dakika dışarıda kalır?",
+    "answer": "Kaleci dışındaki saha oyuncusu şu hâllerde: sakatlığı yüzünden **oyun durdurulduysa**, hakem **sağlık ekibini sahaya çağırdıysa** ya da hakem sorduğunda oyuncu **müdahale istediyse**.",
+    "keywords": [
+      "bir dakika",
+      "saha dışı tedavi",
+      "sakatlık",
+      "tedavi",
+      "protokol"
+    ],
+    "id": "k5-30"
+  },
+  {
+    "law": 5,
+    "section": "Protokol: saha dışı tedavi",
+    "pages": "25",
+    "question": "Bir dakika ne zaman başlar ve oyuncu nasıl döner?",
+    "answer": "Süre **oyun yeniden başladığında** başlar ve akan süreyle sayılır. Oyuncu ancak hakemin izniyle döner: top **oyundaysa taç çizgisinden**, oyun dışındaysa **herhangi bir sınır çizgisinden**.",
+    "keywords": [
+      "bir dakika",
+      "nereden döner",
+      "taç çizgisi",
+      "protokol"
+    ],
+    "id": "k5-31"
+  },
+  {
+    "law": 5,
+    "section": "Protokol: saha dışı tedavi",
+    "pages": "25",
+    "question": "Hangi sakatlıklarda oyuncu sahada tedavi edilebilir?",
+    "answer": "**Kaleci** sakatlandığında; kaleciyle saha oyuncusu **çarpıştığında**; **aynı takımdan** iki oyuncu çarpıştığında; ve **ciddi sakatlıkta** — özellikle kafa travması, kalp rahatsızlığı ya da hayati tehlike.",
+    "keywords": [
+      "sahada tedavi",
+      "istisna",
+      "kafa travması",
+      "protokol"
+    ],
+    "id": "k5-32"
+  },
+  {
+    "law": 5,
+    "section": "Protokol: saha dışı tedavi",
+    "pages": "25",
+    "question": "Devre bitmeden bir dakika dolmazsa ne olur?",
+    "answer": "Oyuncu **ikinci devrenin başından** itibaren oyuna dönebilir. Aynı ilke normal süre ile uzatma arasında, uzatmanın devre arasında ve uzatma ile penaltı atışları arasında da geçerlidir.",
+    "keywords": [
+      "devre bitti",
+      "bir dakika",
+      "uzatma",
+      "protokol"
+    ],
+    "id": "k5-33"
+  },
+  {
+    "law": 5,
+    "section": "Protokol: geçici oyun dışı bırakma",
+    "pages": "32",
+    "question": "Geçici oyun dışı bırakma (sin bin) nerede uygulanır?",
+    "answer": "**Gençler, veteranlar, engelliler ve grassroots** müsabakalarında, federasyonun ya da FIFA'nın onayıyla bir **seçenektir**. İhtarlık ihlallerin tümü ya da bir kısmı için uygulanabilir.",
+    "keywords": [
+      "sin bin",
+      "geçici oyun dışı",
+      "nerede",
+      "protokol"
+    ],
+    "id": "k5-34"
+  },
+  {
+    "law": 5,
+    "section": "Protokol: geçici oyun dışı bırakma",
+    "pages": "33",
+    "question": "Geçici oyun dışı bırakma ne kadar sürer?",
+    "answer": "Bütün ihlaller için **aynıdır** ve toplam oyun süresinin **%10–15**'i kadardır — 90 dakikalık maçta 10 dakika. Süre, oyuncu çıktıktan sonra **oyun yeniden başladığında** işlemeye başlar.",
+    "keywords": [
+      "sin bin süresi",
+      "10 dakika",
+      "yüzde",
+      "protokol"
+    ],
+    "id": "k5-35"
+  },
+  {
+    "law": 5,
+    "section": "Protokol: geçici oyun dışı bırakma",
+    "pages": "33",
+    "question": "Geçici oyun dışı bırakma süresinde oyun durursa?",
+    "answer": "Hakem, devre sonuna eklenebilecek **kayıp zamanı** (değişiklik, sakatlık, gol kutlaması vb.) bu süreye de **ekler**.",
+    "keywords": [
+      "sin bin",
+      "kayıp zaman",
+      "duraklama",
+      "protokol"
+    ],
+    "id": "k5-36"
+  },
+  {
+    "law": 5,
+    "section": "Protokol: geçici oyun dışı bırakma",
+    "pages": "33",
+    "question": "Geçici oyun dışı bırakılan oyuncu nasıl döner, değiştirilebilir mi?",
+    "answer": "Süre bitince, top **ilk oyun dışı olduğunda** hakemin izniyle **taç çizgisinden** döner; son söz hakemindir. Süre dolmadan **değiştirilemez**. Kaleciler dâhil bütün oyunculara uygulanır; yedeklere uygulanmaz.",
+    "keywords": [
+      "sin bin dönüş",
+      "değiştirme",
+      "kaleci",
+      "protokol"
+    ],
+    "id": "k5-37"
   },
   {
     "law": 6,
@@ -1713,6 +2122,63 @@ export const CARDS: KnowledgeCard[] = [
     ]
   },
   {
+    "law": 12,
+    "section": "Protokol: sadece kaptan",
+    "pages": "28",
+    "question": "'Sadece kaptan' kuralı ne zaman zorunlu oluyor?",
+    "answer": "**1 Temmuz 2027**'de veya sonrasında başlayan bütün müsabakalarda zorunlu bir protokol hâline gelir. O tarihe kadar müsabaka organizatörünün tercihine bağlıdır.",
+    "keywords": [
+      "sadece kaptan",
+      "2027",
+      "zorunlu",
+      "protokol"
+    ],
+    "id": "k12-31"
+  },
+  {
+    "law": 12,
+    "section": "Protokol: sadece kaptan",
+    "pages": "28-29",
+    "question": "Önemli kararlarda hakeme kim yaklaşabilir?",
+    "answer": "Her takımdan **yalnızca bir oyuncu** — genellikle kaptan — ve **saygılı** biçimde. İzinsiz yaklaşan ya da hakemin etrafını saran oyunculara **ihtar** verilebilir. Söz ya da hareketle itiraz eden herkes (kaptan dâhil) **ihtar** alır.",
+    "keywords": [
+      "hakeme yaklaşma",
+      "kaptan",
+      "itiraz",
+      "sarma",
+      "protokol"
+    ],
+    "id": "k12-32"
+  },
+  {
+    "law": 12,
+    "section": "Protokol: sadece kaptan",
+    "pages": "29",
+    "question": "Kaptan kaleciyse ne olur?",
+    "answer": "Hakeme yaklaşacak oyuncu **para atışından önce** hakeme bildirilir. Yalnızca kaleci ya da seçilen oyuncudan **biri** yaklaşabilir. Seçilen oyuncu çıkar ya da ihraç edilirse yerine başkası belirlenir.",
+    "keywords": [
+      "kaptan kaleci",
+      "seçilen oyuncu",
+      "para atışı",
+      "protokol"
+    ],
+    "id": "k12-33"
+  },
+  {
+    "law": 12,
+    "section": "Protokol: sadece kaptan",
+    "pages": "30-31",
+    "question": "Kaptan alanı nedir, nerede uygulanır?",
+    "answer": "Yalnızca **gençler, veteranlar, engelliler ve grassroots** futbolunda bir seçenektir: hakem düdük çalıp kollarını başının üstünde çaprazlar, sonra ileri iterek işaret eder; çevresinde **4 metre** çapında bir alan oluşur. Kaptan dışında giren oyuncu, hareketle itirazdan **ihtar** alır.",
+    "keywords": [
+      "kaptan alanı",
+      "4 metre",
+      "grassroots",
+      "protokol"
+    ],
+    "id": "k12-34"
+  },
+  {
     "law": 13,
     "section": "Direkt mi, endirekt mi?",
     "pages": "131",
@@ -2093,6 +2559,34 @@ export const CARDS: KnowledgeCard[] = [
     "id": "k15-8"
   },
   {
+    "law": 15,
+    "section": "Protokol: beş saniye geri sayımı",
+    "pages": "26",
+    "question": "Beş saniyelik geri sayım nasıl başlatılır?",
+    "answer": "Hakem **düdük çalar**, başlatılması gerektiğini **eliyle işaret eder** ve kaldırdığı eliyle **beşten geriye** sayar. Gerekirse sözlü sayımla destekler.",
+    "keywords": [
+      "beş saniye",
+      "geri sayım",
+      "nasıl başlar",
+      "protokol"
+    ],
+    "id": "k15-9"
+  },
+  {
+    "law": 15,
+    "section": "Protokol: beş saniye geri sayımı",
+    "pages": "27",
+    "question": "Geri sayım için oyuncunun topu almasını beklemek gerekir mi?",
+    "answer": "**Gerekmez.** Topu **ağır hareketlerle almak**, taç atışında **yanlış yerde durmak** ya da kale vuruşunda topu **yanlış yere koymak** da gecikme sayılır ve sayım başlatılabilir.",
+    "keywords": [
+      "topu almadan",
+      "yavaşlatma",
+      "yanlış yer",
+      "protokol"
+    ],
+    "id": "k15-10"
+  },
+  {
     "law": 16,
     "section": "Ne zaman ve nasıl?",
     "pages": "145",
@@ -2178,6 +2672,20 @@ export const CARDS: KnowledgeCard[] = [
       "kart"
     ],
     "id": "k16-7"
+  },
+  {
+    "law": 16,
+    "section": "Protokol: beş saniye geri sayımı",
+    "pages": "26-27",
+    "question": "Geri sayım biterken oyuncu topu oyuna sokmak üzereyse?",
+    "answer": "**Cezalandırılmamalıdır.** Amaç zaman geçirmeyi önlemek olduğu için, oyuncular topu oyuna sokma sürecindeyse hakem bekler. Süre gerçekten dolarsa taç rakibe, kale vuruşu ise rakibe **köşe vuruşu** olarak geçer.",
+    "keywords": [
+      "geri sayım bitti",
+      "ceza",
+      "köşe vuruşu",
+      "protokol"
+    ],
+    "id": "k16-8"
   },
   {
     "law": 17,

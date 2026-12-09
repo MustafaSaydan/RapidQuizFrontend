@@ -75,6 +75,24 @@ describe('bilgi bankası', () => {
     expect(ids('barajda kaç metre')).not.toEqual([])
   })
 
+  it('protokol bölümleri de kapsanır', () => {
+    // Bu kartlar bir Oyun Kuralı metninden değil, kitabın protokol
+    // bölümlerinden gelir; kitabın atıf verdiği kurala bağlanmışlardır.
+    const protokol = CARDS.filter((card) => card.section.startsWith('Protokol:'))
+    const varKartlari = CARDS.filter((card) => card.section.startsWith('VAR protokolü'))
+    expect(varKartlari.length).toBeGreaterThanOrEqual(15)
+    expect(new Set(protokol.map((card) => card.section)).size).toBeGreaterThanOrEqual(5)
+  })
+
+  it('protokol konuları aranabilir', () => {
+    expect(ids('sahada inceleme OFR')).not.toEqual([])
+    expect(ids('TV işareti ceza')).not.toEqual([])
+    expect(ids('sadece kaptan')).not.toEqual([])
+    expect(ids('sin bin süre')).not.toEqual([])
+    expect(ids('saha dışı tedavi bir dakika')).not.toEqual([])
+    expect(ids('beyin sarsıntısı değişikliği')).not.toEqual([])
+  })
+
   it('ek almış sorgu kısa kökü de bulur', () => {
     // "taçta" kökten uzun; kısaltma tek başına "taç"ı tutmaz.
     expect(ids('taçta rakip mesafe')).not.toEqual([])

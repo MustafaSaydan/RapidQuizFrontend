@@ -81,16 +81,21 @@ onMounted(() => {
         :saved="saved[item.question.id]"
         @stale="reload"
       />
-      <p class="text-center text-sm text-secondary">Yeni pozisyonlar gece yarısı gelir.</p>
-      <RouterLink class="btn btn-primary" :to="{ name: 'studyTopics' }">Çalışmaya devam et</RouterLink>
     </template>
 
     <div v-else-if="!error" class="grid place-items-center py-10">
       <AppSpinner :size="32" />
     </div>
 
-    <!-- Animasyonlu sahne pakette; sunucu cevap vermese de gösterilir. -->
+    <!-- Animasyonlu sahne pakette; sunucu cevap vermese de gösterilir. Kapanış
+         cümlesi ve "devam et" düğmesi bu kartın da ALTINDA kalmalı, yoksa
+         sayfa bitmiş gibi görünürken altından bir pozisyon daha çıkıyor. -->
     <DailyScene :date="daily?.date ?? turkeyToday()" />
+
+    <template v-if="daily">
+      <p class="text-center text-sm text-secondary">Yeni pozisyonlar gece yarısı gelir.</p>
+      <RouterLink class="btn btn-primary" :to="{ name: 'studyTopics' }">Çalışmaya devam et</RouterLink>
+    </template>
 
     <SiteFooter />
   </main>

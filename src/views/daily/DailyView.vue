@@ -1,5 +1,5 @@
 <script setup lang="ts">
-/** S12 — Günün pozisyonları (Kural 11, 12, 14). Süre ve puan yok. */
+/** S12 — Günün pozisyonları (Kural 11, 12, 14) + günün animasyonlu sahnesi. Süre ve puan yok. */
 import { computed, onMounted, ref } from 'vue'
 
 import { ApiError } from '@/api/client'
@@ -8,7 +8,9 @@ import type { DailyAnswer, DailyResponse } from '@/api/types'
 import AppSpinner from '@/components/AppSpinner.vue'
 import SiteFooter from '@/components/SiteFooter.vue'
 import { FOOTBALL_SLUG } from '@/football'
+import { turkeyToday } from '@/positions'
 import DailyPosition from './DailyPosition.vue'
+import DailyScene from './DailyScene.vue'
 import { readDaily } from './dailyStorage'
 
 const daily = ref<DailyResponse | null>(null)
@@ -86,6 +88,9 @@ onMounted(() => {
     <div v-else-if="!error" class="grid place-items-center py-10">
       <AppSpinner :size="32" />
     </div>
+
+    <!-- Animasyonlu sahne pakette; sunucu cevap vermese de gösterilir. -->
+    <DailyScene :date="daily?.date ?? turkeyToday()" />
 
     <SiteFooter />
   </main>

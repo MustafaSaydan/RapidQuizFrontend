@@ -6,15 +6,21 @@
  * değişir. Zaman `requestAnimationFrame` ile yürür, `setInterval` ile değil —
  * sekme arka plana alındığında rAF durur, sayaç durmaz; sayaçla sahne arka
  * planda akıp biter ve kullanıcı geri döndüğünde pozisyonu kaçırmış olurdu.
+ *
+ * İki görünüm vardır ve **ikisi de aynı veriden** çizilir: "saha içi"
+ * (perspektif, `project`) ve "kuşbakışı" (plan koordinatı birebir). Sahneye
+ * yükseklik eklenmedi; gerçek 3D motoru web paketini büyütür ve Android'de
+ * karşılığı olmadığı için iki platform ayrışırdı.
  */
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
-import { positionAt, type Position } from '@/positions'
+import { PERSPECTIVE, positionAt, project, projectRect, type Position } from '@/positions'
 
 const props = defineProps<{ scene: Position }>()
 
 const t = ref(0)
 const playing = ref(false)
 const speed = ref(1)
+const view = ref<'field' | 'plan'>('field')
 let raf = 0
 let lastFrame = 0
 
@@ -61,8 +67,13 @@ function toggleSpeed() {
   speed.value = speed.value === 1 ? 0.5 : 1
 }
 
+function toggleView() {
+  view.value = view.value === 'field' ? 'plan' : 'field'
+}
+
 // Sahne değişince oynatma durumu sıfırlanmalı; yoksa yeni sahne eskinin
-// zamanıyla açılır.
+// zamanıyla açılır. Görünüm seçimi korunur: kullanıcı bir kez seçmişse
+// her sahnede yeniden seçmek zorunda kalmasın.
 watch(
   () => props.scene.id,
   () => {
@@ -73,11 +84,26 @@ watch(
 
 onBeforeUnmount(pause)
 
+const FILL: Record<string, string> = {
+  attack: '#FF7A45',
+  defence: '#38BDF8',
+  keeper: '#FACC15',
+  ball: '#F8FAFC',
+}
+
+/**
+ * Aktörler **uzaktan yakına** sıralanır: yakındaki oyuncu uzaktakinin
+ * üstüne çizilmeli, yoksa arkadaki öndekini keser. Perspektifte yakınlık
+ * büyük y demektir; kuşbakışında sıra önemsiz ama aynı kod kullanılıyor.
+ */
 const actors = computed(() =>
-  props.scene.actors.map((actor) => ({
-    ...actor,
-    at: positionAt(actor, t.value),
-  })),
+  props.scene.actors
+    .map((actor) => ({ ...actor, at: positionAt(actor, t.value) }))
+    .sort((a, b) => {
+      if (a.kind === 'ball') return 1
+      if (b.kind === 'ball') return -1
+      return a.at.y - b.at.y
+    }),
 )
 
 const visibleMarks = computed(() =>
@@ -89,11 +115,45 @@ function highlightAt(actorId: string) {
   return actor ? positionAt(actor, t.value) : null
 }
 
-const FILL: Record<string, string> = {
-  attack: '#FF7A45',
-  defence: '#38BDF8',
-  keeper: '#FACC15',
-  ball: '#F8FAFC',
+/** Perspektif yardımcıları — SVG `points` dizisi için. */
+function poly(corners: { x: number; y: number }[]): string {
+  return corners.map((c) => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' ')
+}
+
+const fieldPitch = poly(projectRect(0, 0, 320, 200))
+const fieldPenalty = poly(projectRect(238, 40, 298, 160))
+const fieldGoalArea = poly(projectRect(276, 72, 298, 128))
+const goalLineFar = project(298, 0)
+const goalLineNear = project(298, 200)
+
+/**
+ * Kale bir kutu olarak çizilir: ön çerçeve, arka çerçeve ve ikisini
+ * birleştiren kenarlar. Yandan bakan kamerada kale neredeyse profilden
+ * görünür; tek bir dikdörtgen çizilseydi ince bir çubuk gibi okunurdu.
+ */
+const goal = (() => {
+  const h = PERSPECTIVE.goalHeight
+  const post = (x: number, y: number) => {
+    const foot = project(x, y)
+    return { foot, top: { x: foot.x, y: foot.y - h * foot.s } }
+  }
+  const frontA = post(298, 78)
+  const frontB = post(298, 122)
+  // Ağ derinliği: kale çizgisinin 8 birim gerisi.
+  const backA = post(306, 78)
+  const backB = post(306, 122)
+  const net = [frontA.foot, frontA.top, frontB.top, frontB.foot]
+  const roof = [frontA.top, backA.top, backB.top, frontB.top]
+  return { frontA, frontB, backA, backB, net, roof }
+})()
+
+/** Perspektifte ofsayt çizgisi: x sabit, saha boyunca düz. */
+function offsideLine(x: number) {
+  return { far: project(x, 0), near: project(x, 200) }
+}
+
+function proj(x: number, y: number) {
+  return project(x, y)
 }
 
 const seconds = computed(() => (t.value / 1000).toFixed(1))
@@ -105,77 +165,195 @@ const total = computed(() => (props.scene.durationMs / 1000).toFixed(1))
     <svg viewBox="0 0 320 232" width="100%" role="img" :aria-label="scene.title">
       <title>{{ scene.title }}</title>
 
-      <!-- Saha: statik diyagramlarla aynı renk ve çizgi ağırlığı -->
-      <rect width="320" height="200" rx="10" fill="#0E2A1B" />
-      <g fill="none" stroke="#FFFFFF" stroke-opacity="0.32" stroke-width="2">
-        <line x1="298" y1="8" x2="298" y2="192" />
-        <rect x="238" y="40" width="60" height="120" />
-        <rect x="276" y="72" width="22" height="56" />
-      </g>
-      <rect x="298" y="78" width="9" height="44" fill="#FFFFFF" fill-opacity="0.7" />
+      <!-- ============== SAHA İÇİ (perspektif) ============== -->
+      <template v-if="view === 'field'">
+        <rect width="320" height="200" rx="10" fill="#0A1F14" />
+        <polygon :points="fieldPitch" fill="#0E2A1B" />
+        <g fill="none" stroke="#FFFFFF" stroke-opacity="0.3" stroke-width="1.6">
+          <polygon :points="fieldPitch" />
+          <polygon :points="fieldPenalty" />
+          <polygon :points="fieldGoalArea" />
+          <line
+            :x1="goalLineFar.x"
+            :y1="goalLineFar.y"
+            :x2="goalLineNear.x"
+            :y2="goalLineNear.y"
+          />
+        </g>
 
-      <!-- İşaretler aktörlerin altında: oyuncuyu kapatmasınlar -->
-      <template v-for="(mark, i) in visibleMarks" :key="`m${i}`">
-        <line
-          v-if="mark.kind === 'offside-line'"
-          :x1="mark.x"
-          y1="4"
-          :x2="mark.x"
-          y2="196"
-          stroke="#FBBF24"
-          stroke-width="2"
-          stroke-dasharray="6 5"
-          stroke-opacity="0.9"
-        />
+        <!-- Ofsayt çizgisi sahaya yatık; oyuncuların altında kalır -->
+        <template v-for="(mark, i) in visibleMarks" :key="`fm${i}`">
+          <line
+            v-if="mark.kind === 'offside-line' && mark.x !== undefined"
+            :x1="offsideLine(mark.x).far.x"
+            :y1="offsideLine(mark.x).far.y"
+            :x2="offsideLine(mark.x).near.x"
+            :y2="offsideLine(mark.x).near.y"
+            stroke="#FBBF24"
+            stroke-width="2"
+            stroke-dasharray="6 5"
+            stroke-opacity="0.9"
+          />
+        </template>
+
+        <!-- Kale kutusu: ağ, tavan, arka çerçeve, sonra ön direkler -->
+        <polygon :points="poly(goal.net)" fill="#FFFFFF" fill-opacity="0.1" />
+        <polygon :points="poly(goal.roof)" fill="#FFFFFF" fill-opacity="0.07" />
+        <g stroke="#FFFFFF" stroke-opacity="0.4" stroke-width="1.4" stroke-linecap="round">
+          <line :x1="goal.backA.foot.x" :y1="goal.backA.foot.y" :x2="goal.backA.top.x" :y2="goal.backA.top.y" />
+          <line :x1="goal.backB.foot.x" :y1="goal.backB.foot.y" :x2="goal.backB.top.x" :y2="goal.backB.top.y" />
+          <line :x1="goal.backA.top.x" :y1="goal.backA.top.y" :x2="goal.backB.top.x" :y2="goal.backB.top.y" />
+          <line :x1="goal.frontA.top.x" :y1="goal.frontA.top.y" :x2="goal.backA.top.x" :y2="goal.backA.top.y" />
+          <line :x1="goal.frontB.top.x" :y1="goal.frontB.top.y" :x2="goal.backB.top.x" :y2="goal.backB.top.y" />
+        </g>
+        <g stroke="#FFFFFF" stroke-opacity="0.92" stroke-width="2.6" stroke-linecap="round">
+          <line :x1="goal.frontA.foot.x" :y1="goal.frontA.foot.y" :x2="goal.frontA.top.x" :y2="goal.frontA.top.y" />
+          <line :x1="goal.frontB.foot.x" :y1="goal.frontB.foot.y" :x2="goal.frontB.top.x" :y2="goal.frontB.top.y" />
+          <line :x1="goal.frontA.top.x" :y1="goal.frontA.top.y" :x2="goal.frontB.top.x" :y2="goal.frontB.top.y" />
+        </g>
+
+        <!-- Aktörler: gölge, gövde, baş -->
+        <g v-for="actor in actors" :key="`f${actor.id}`">
+          <ellipse
+            :cx="proj(actor.at.x, actor.at.y).x"
+            :cy="proj(actor.at.x, actor.at.y).y"
+            :rx="(actor.kind === 'ball' ? 4.5 : 8.5) * proj(actor.at.x, actor.at.y).s"
+            :ry="(actor.kind === 'ball' ? 1.8 : 3.4) * proj(actor.at.x, actor.at.y).s"
+            fill="#040D08"
+            fill-opacity="0.5"
+          />
+          <template v-if="actor.kind !== 'ball'">
+            <line
+              :x1="proj(actor.at.x, actor.at.y).x"
+              :y1="proj(actor.at.x, actor.at.y).y"
+              :x2="proj(actor.at.x, actor.at.y).x"
+              :y2="proj(actor.at.x, actor.at.y).y - PERSPECTIVE.playerLift * proj(actor.at.x, actor.at.y).s"
+              :stroke="FILL[actor.kind]"
+              :stroke-width="3.4 * proj(actor.at.x, actor.at.y).s"
+              stroke-linecap="round"
+            />
+            <circle
+              :cx="proj(actor.at.x, actor.at.y).x"
+              :cy="proj(actor.at.x, actor.at.y).y - PERSPECTIVE.playerLift * proj(actor.at.x, actor.at.y).s"
+              :r="9.5 * proj(actor.at.x, actor.at.y).s"
+              :fill="FILL[actor.kind]"
+              stroke="#0B0A1F"
+              :stroke-width="1.8 * proj(actor.at.x, actor.at.y).s"
+            />
+            <text
+              v-if="actor.label"
+              :x="proj(actor.at.x, actor.at.y).x"
+              :y="proj(actor.at.x, actor.at.y).y - PERSPECTIVE.playerLift * proj(actor.at.x, actor.at.y).s + 3.4 * proj(actor.at.x, actor.at.y).s"
+              text-anchor="middle"
+              :font-size="9.5 * proj(actor.at.x, actor.at.y).s"
+              font-weight="700"
+              fill="#0B0A1F"
+              font-family="system-ui,sans-serif"
+            >
+              {{ actor.label }}
+            </text>
+          </template>
+          <circle
+            v-else
+            :cx="proj(actor.at.x, actor.at.y).x"
+            :cy="proj(actor.at.x, actor.at.y).y - 4 * proj(actor.at.x, actor.at.y).s"
+            :r="5 * proj(actor.at.x, actor.at.y).s"
+            fill="#F8FAFC"
+            stroke="#0B0A1F"
+            stroke-width="1.2"
+          />
+        </g>
+
+        <template v-for="(mark, i) in visibleMarks" :key="`fh${i}`">
+          <circle
+            v-if="mark.kind === 'highlight' && mark.actor && highlightAt(mark.actor)"
+            :cx="proj(highlightAt(mark.actor)!.x, highlightAt(mark.actor)!.y).x"
+            :cy="
+              proj(highlightAt(mark.actor)!.x, highlightAt(mark.actor)!.y).y -
+              PERSPECTIVE.playerLift * proj(highlightAt(mark.actor)!.x, highlightAt(mark.actor)!.y).s
+            "
+            :r="15 * proj(highlightAt(mark.actor)!.x, highlightAt(mark.actor)!.y).s"
+            fill="none"
+            stroke="#FBBF24"
+            stroke-width="2.2"
+          />
+        </template>
       </template>
 
-      <template v-for="(mark, i) in visibleMarks" :key="`h${i}`">
-        <circle
-          v-if="mark.kind === 'highlight' && mark.actor && highlightAt(mark.actor)"
-          :cx="highlightAt(mark.actor)!.x"
-          :cy="highlightAt(mark.actor)!.y"
-          r="15"
-          fill="none"
-          stroke="#FBBF24"
-          stroke-width="2.5"
-        />
-      </template>
+      <!-- ============== KUŞBAKIŞI (plan) ============== -->
+      <template v-else>
+        <rect width="320" height="200" rx="10" fill="#0E2A1B" />
+        <g fill="none" stroke="#FFFFFF" stroke-opacity="0.32" stroke-width="2">
+          <line x1="298" y1="8" x2="298" y2="192" />
+          <rect x="238" y="40" width="60" height="120" />
+          <rect x="276" y="72" width="22" height="56" />
+        </g>
+        <rect x="298" y="78" width="9" height="44" fill="#FFFFFF" fill-opacity="0.7" />
 
-      <!-- Aktörler: top en üstte kalsın diye sona bırakılıyor -->
-      <g v-for="actor in actors" :key="actor.id">
+        <!-- İşaretler aktörlerin altında: oyuncuyu kapatmasınlar -->
+        <template v-for="(mark, i) in visibleMarks" :key="`m${i}`">
+          <line
+            v-if="mark.kind === 'offside-line'"
+            :x1="mark.x"
+            y1="4"
+            :x2="mark.x"
+            y2="196"
+            stroke="#FBBF24"
+            stroke-width="2"
+            stroke-dasharray="6 5"
+            stroke-opacity="0.9"
+          />
+        </template>
+
+        <template v-for="(mark, i) in visibleMarks" :key="`h${i}`">
+          <circle
+            v-if="mark.kind === 'highlight' && mark.actor && highlightAt(mark.actor)"
+            :cx="highlightAt(mark.actor)!.x"
+            :cy="highlightAt(mark.actor)!.y"
+            r="15"
+            fill="none"
+            stroke="#FBBF24"
+            stroke-width="2.5"
+          />
+        </template>
+
+        <!-- Aktörler: top en üstte kalsın diye sona bırakılıyor -->
+        <g v-for="actor in actors" :key="actor.id">
+          <circle
+            v-if="actor.kind !== 'ball'"
+            :cx="actor.at.x"
+            :cy="actor.at.y"
+            r="9.5"
+            :fill="FILL[actor.kind]"
+            stroke="#0B0A1F"
+            stroke-width="2"
+          />
+          <text
+            v-if="actor.kind !== 'ball' && actor.label"
+            :x="actor.at.x"
+            :y="actor.at.y + 3.5"
+            text-anchor="middle"
+            font-size="9"
+            font-weight="700"
+            fill="#0B0A1F"
+            font-family="system-ui,sans-serif"
+          >
+            {{ actor.label }}
+          </text>
+        </g>
         <circle
-          v-if="actor.kind !== 'ball'"
+          v-for="actor in actors.filter((a) => a.kind === 'ball')"
+          :key="`b${actor.id}`"
           :cx="actor.at.x"
           :cy="actor.at.y"
-          r="9.5"
-          :fill="FILL[actor.kind]"
+          r="5.5"
+          fill="#F8FAFC"
           stroke="#0B0A1F"
-          stroke-width="2"
+          stroke-width="1.5"
         />
-        <text
-          v-if="actor.kind !== 'ball' && actor.label"
-          :x="actor.at.x"
-          :y="actor.at.y + 3.5"
-          text-anchor="middle"
-          font-size="9"
-          font-weight="700"
-          fill="#0B0A1F"
-          font-family="system-ui,sans-serif"
-        >
-          {{ actor.label }}
-        </text>
-      </g>
-      <circle
-        v-for="actor in actors.filter((a) => a.kind === 'ball')"
-        :key="`b${actor.id}`"
-        :cx="actor.at.x"
-        :cy="actor.at.y"
-        r="5.5"
-        fill="#F8FAFC"
-        stroke="#0B0A1F"
-        stroke-width="1.5"
-      />
+      </template>
 
+      <!-- Notlar iki görünümde de izdüşümsüz: verilen yer ekrandaki yerdir -->
       <template v-for="(mark, i) in visibleMarks" :key="`n${i}`">
         <text
           v-if="mark.kind === 'note'"
@@ -214,6 +392,9 @@ const total = computed(() => (props.scene.durationMs / 1000).toFixed(1))
       </button>
       <button type="button" @click="replay">↻ Baştan</button>
       <button type="button" @click="toggleSpeed">{{ speed === 1 ? '1×' : '0.5×' }}</button>
+      <button type="button" @click="toggleView">
+        {{ view === 'field' ? '⬓ Kuşbakışı' : '⬔ Saha içi' }}
+      </button>
       <span class="time">{{ seconds }} / {{ total }} sn</span>
     </div>
 

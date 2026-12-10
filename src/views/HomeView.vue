@@ -68,7 +68,7 @@ onMounted(() => {
     <RouterLink class="card flex flex-col gap-1 p-5" :to="{ name: 'positions' }">
       <span class="accent-text font-display text-lg font-semibold">Animasyonlu Pozisyonlar →</span>
       <span class="text-sm text-secondary">
-        Animasyonlu pozisyonu izle, kararını ver, gerekçesini oku.
+        Pozisyonu saha içinden izle, kararını ver, gerekçesini oku.
       </span>
     </RouterLink>
 

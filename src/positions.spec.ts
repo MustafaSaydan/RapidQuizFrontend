@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest'
 
-import { POSITIONS, positionAt, type Actor } from '@/positions'
+import {
+  dailyPosition,
+  PERSPECTIVE,
+  POSITIONS,
+  positionAt,
+  project,
+  type Actor,
+} from '@/positions'
 
 const actor = (path: Actor['path']): Actor => ({ id: 'x', kind: 'ball', path })
 
@@ -143,5 +150,111 @@ describe('pozisyon verisi', () => {
         expect(pattern.test(text), `${scene.id}: "${correct}" kullanılmalı`).toBe(false)
       }
     }
+  })
+})
+
+describe('perspektif izdüşümü', () => {
+  it('yakın yan çizgi tam ölçekte, uzak yan çizgi küçülür', () => {
+    expect(project(160, 200).s).toBeCloseTo(1)
+    expect(project(160, 0).s).toBeCloseTo(1 - PERSPECTIVE.taper)
+    expect(project(160, 0).s).toBeLessThan(project(160, 200).s)
+  })
+
+  it('derinlik ekranda doğrusal yayılır', () => {
+    expect(project(0, 200).y).toBeCloseTo(PERSPECTIVE.groundNear)
+    expect(project(0, 0).y).toBeCloseTo(PERSPECTIVE.groundFar)
+    // Ortadaki y, iki uç arasının tam ortasına düşer.
+    expect(project(0, 100).y).toBeCloseTo((PERSPECTIVE.groundNear + PERSPECTIVE.groundFar) / 2)
+  })
+
+  it('saha ortası ekranın ortasında kalır', () => {
+    for (const y of [0, 50, 100, 150, 200]) {
+      expect(project(160, y).x).toBeCloseTo(PERSPECTIVE.centerX)
+    }
+  })
+
+  it('her sahnenin her karesi görüntü çerçevesinde kalır', () => {
+    // Çerçeve 320×232. Perspektifte oyuncu gövdesi yerden yukarı uzanır;
+    // çerçeveyi taşarsa baş kesilir ve kimse fark etmez.
+    for (const scene of POSITIONS) {
+      for (const a of scene.actors) {
+        for (const k of a.path) {
+          const p = project(k.x, k.y)
+          const head = p.y - PERSPECTIVE.playerLift * p.s - 9.5 * p.s
+          expect(p.x, `${scene.id}/${a.id}`).toBeGreaterThanOrEqual(0)
+          expect(p.x, `${scene.id}/${a.id}`).toBeLessThanOrEqual(320)
+          expect(head, `${scene.id}/${a.id}`).toBeGreaterThanOrEqual(0)
+          expect(p.y, `${scene.id}/${a.id}`).toBeLessThanOrEqual(200)
+        }
+      }
+    }
+  })
+})
+
+describe('perspektifte oyuncular görünür kalır', () => {
+  it('hiçbir oyuncu bir başkasının altında tamamen kaybolmaz', () => {
+    // Kuşbakışındaki 19 birim kuralı perspektifte YETMEZ: derinlik ekseni
+    // 200 birimi ~152 piksele sıkıştırır, üstüne ölçek de küçültür, yani
+    // aradaki mesafe yaklaşık 0,6 ile çarpılır.
+    //
+    // Ama perspektifte kısmi örtüşme hata değil, beklenen görüntüdür:
+    // yakındaki oyuncu uzaktakinin önünde durur ve çizim sırası bunu
+    // doğru gösterir. Kabul edilemez olan TAM kaybolmadır — uzaktaki
+    // dairenin bütünüyle yakındakinin içinde kalması. Ölçüt bu:
+    // merkezler arası mesafe, büyük yarıçaptan küçük olmamalı.
+    const violations: string[] = []
+    for (const scene of POSITIONS) {
+      const players = scene.actors.filter((a) => a.kind !== 'ball')
+      const times = new Set<number>([0, scene.durationMs])
+      for (const a of scene.actors) for (const k of a.path) times.add(k.t)
+
+      for (const t of times) {
+        for (let i = 0; i < players.length; i++) {
+          for (let j = i + 1; j < players.length; j++) {
+            const a = positionAt(players[i], t)
+            const b = positionAt(players[j], t)
+            const pa = project(a.x, a.y)
+            const pb = project(b.x, b.y)
+            const ha = { x: pa.x, y: pa.y - PERSPECTIVE.playerLift * pa.s }
+            const hb = { x: pb.x, y: pb.y - PERSPECTIVE.playerLift * pb.s }
+            const d = Math.hypot(ha.x - hb.x, ha.y - hb.y)
+            const bigger = Math.max(9.5 * pa.s, 9.5 * pb.s)
+            if (d < bigger) {
+              violations.push(
+                `${scene.id}: ${players[i].id}/${players[j].id} ${t} ms → ${d.toFixed(1)} < ${bigger.toFixed(1)}`,
+              )
+            }
+          }
+        }
+      }
+    }
+    expect(violations).toEqual([])
+  })
+})
+
+describe('günün animasyonlu pozisyonu', () => {
+  it('aynı gün aynı sahneyi verir', () => {
+    expect(dailyPosition('2026-12-10')?.id).toBe(dailyPosition('2026-12-10')?.id)
+  })
+
+  it('ardışık günler farklı sahne verir', () => {
+    expect(dailyPosition('2026-12-10')?.id).not.toBe(dailyPosition('2026-12-11')?.id)
+  })
+
+  it('havuz boyu kadar günde bütün sahneler dolaşılır', () => {
+    // Sunucudaki günlük seçimle aynı yöntem: sıra numarasının kalanı.
+    // Bir sahne atlanırsa hiç gösterilmeyen sahne olurdu.
+    const seen = new Set<string>()
+    const start = new Date(Date.UTC(2026, 0, 1))
+    for (let i = 0; i < POSITIONS.length; i++) {
+      const day = new Date(start.getTime() + i * 86_400_000)
+      seen.add(dailyPosition(day.toISOString().slice(0, 10))!.id)
+    }
+    expect(seen.size).toBe(POSITIONS.length)
+  })
+
+  it('bozuk tarihte çökmez', () => {
+    expect(dailyPosition('')).toBeUndefined()
+    expect(dailyPosition('bugün')).toBeUndefined()
   })
 })

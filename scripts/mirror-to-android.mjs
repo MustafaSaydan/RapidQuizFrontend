@@ -8,9 +8,12 @@
  * önce bu iş elle yapılıyordu ve iki platform bir kez ayrıştı (arama
  * motorundaki durak kelimesi listesi), bu yüzden üretim betiğe bağlandı.
  *
- * TS dosyaları kendi içinde kapalıdır (import yok), bu yüzden tip
- * bildirimlerini soyup Node'a gerçekten çalıştırmak yeterli: düzenli ifadeyle
- * JSON'a çevirmek, metin içinde geçen `{`, `:` ve tırnaklarda kırılırdı.
+ * Dosyanın tamamı değil, yalnızca dışa aktarılan dizi okunur: diziyi
+ * parantez sayarak kesip Node'a veri olarak veriyoruz. Önce tip bildirimleri
+ * düzenli ifadeyle soyulup modül çalıştırılıyordu; dosyaya her yeni tipli
+ * fonksiyon eklendiğinde betik kırılıyordu. Dizinin içinde tip yoktur, bu
+ * yüzden kesilen parça olduğu gibi çalışır. Parantez sayımı metin içindeki
+ * `[`, `]` ve tırnakları atlar.
  *
  * --check hiçbir şey yazmaz, yalnızca JSON'un güncel olup olmadığını söyler;
  * CI'da ya da gözden geçirmede kullanılır.
@@ -24,17 +27,44 @@ const HERE = dirname(fileURLToPath(import.meta.url))
 const WEB = join(HERE, '..', 'src')
 const ANDROID = join(HERE, '..', '..', '..', 'AndroidStudioProjects', 'RapidQuiz', 'app', 'src', 'main', 'assets')
 
-/** Dışa aktarılan diziyi, tipleri soyup modülü çalıştırarak okur. */
+/**
+ * Dizi değişmezini metinden keser: `export const AD ... = [` ile başlayan
+ * bloğun kapanış parantezine kadar. Tırnak içindeki parantezler sayılmaz,
+ * yoksa metinde geçen bir `]` diziyi erken bitirirdi.
+ */
+function sliceArray(src, exportName) {
+  const header = new RegExp(`^export const ${exportName}\\b[^=]*=\\s*\\[`, 'm')
+  const match = header.exec(src)
+  if (!match) throw new Error(`${exportName} bulunamadı`)
+
+  const open = match.index + match[0].length - 1
+  let depth = 0
+  let quote = null
+  for (let i = open; i < src.length; i++) {
+    const ch = src[i]
+    if (quote) {
+      if (ch === '\\') i++
+      else if (ch === quote) quote = null
+      continue
+    }
+    if (ch === "'" || ch === '"' || ch === '`') quote = ch
+    else if (ch === '[' || ch === '{') depth++
+    else if (ch === ']' || ch === '}') {
+      depth--
+      if (depth === 0) return src.slice(open, i + 1)
+    }
+  }
+  throw new Error(`${exportName} kapanmıyor`)
+}
+
+/** Diziyi veri olarak okur; dosyanın geri kalanı hiç çalıştırılmaz. */
 async function readExport(tsFile, exportName) {
-  const src = readFileSync(tsFile, 'utf8')
-    .replace(/export interface \w+ \{[\s\S]*?\n\}\n/g, '')
-    .replace(/export const (\w+): \w+\[\] =/g, 'export const $1 =')
-    .replace(/export function positionAt\([^)]*\): \{[^}]*\} \{/, 'export function positionAt(actor, t) {')
+  const literal = sliceArray(readFileSync(tsFile, 'utf8'), exportName)
   const dir = mkdtempSync(join(tmpdir(), 'nq-mirror-'))
   const file = join(dir, 'mod.mjs')
-  writeFileSync(file, src, 'utf8')
+  writeFileSync(file, `export default ${literal}\n`, 'utf8')
   const mod = await import(pathToFileURL(file).href)
-  return mod[exportName]
+  return mod.default
 }
 
 const MIRRORS = [

@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { AnswerResponse, ServedQuestion, SessionStartResponse } from '@/api/types'
 
 const createSession = vi.fn()
+const createExamSession = vi.fn()
 const submitAnswer = vi.fn()
 const fetchSession = vi.fn()
 const finishSession = vi.fn()
@@ -11,6 +12,7 @@ const submitScore = vi.fn()
 
 vi.mock('@/api/endpoints', () => ({
   createSession: (...args: unknown[]) => createSession(...args),
+  createExamSession: (...args: unknown[]) => createExamSession(...args),
   submitAnswer: (...args: unknown[]) => submitAnswer(...args),
   fetchSession: (...args: unknown[]) => fetchSession(...args),
   finishSession: (...args: unknown[]) => finishSession(...args),
@@ -107,6 +109,7 @@ beforeEach(() => {
   setActivePinia(createPinia())
   sessionStorage.clear()
   createSession.mockReset()
+  createExamSession.mockReset()
   submitAnswer.mockReset()
   fetchSession.mockReset()
   finishSession.mockReset()
@@ -119,6 +122,19 @@ afterEach(() => {
 })
 
 describe('game store', () => {
+  it('sınav verilince sınav uç noktası çağrılır', async () => {
+    // Sınav uzunluğu ve süresi sunucudan gelir; istemci yalnızca formatın
+    // slug'ını iletir. Yanlış uç nokta çağrılırsa normal oyun açılırdı.
+    createExamSession.mockResolvedValue(startResponse)
+    const game = useGameStore()
+
+    await game.start('hakem-kurallari', undefined, 'uzun')
+
+    expect(createExamSession).toHaveBeenCalledWith('hakem-kurallari', 'uzun')
+    expect(createSession).not.toHaveBeenCalled()
+    expect(game.phase).toBe('question')
+  })
+
   it('oyunu başlatır ve ilk soruyu kurar', async () => {
     createSession.mockResolvedValue(startResponse)
     const game = useGameStore()

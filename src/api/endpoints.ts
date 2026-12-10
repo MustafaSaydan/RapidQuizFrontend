@@ -6,6 +6,7 @@ import type {
   CategoryListResponse,
   DailyAnswer,
   DailyResponse,
+  ExamFormat,
   Leaderboard,
   LeaderboardPeriod,
   ResultResponse,
@@ -34,6 +35,19 @@ export function createSession(category: string, law?: number): Promise<SessionSt
   return request<SessionStartResponse>('/sessions', {
     method: 'POST',
     body: law === undefined ? { category } : { category, law },
+  })
+}
+
+/** Sınav formatları (API §2.11). Sunucuda bir saat önbelleklenir. */
+export function fetchExams(): Promise<{ results: ExamFormat[] }> {
+  return request<{ results: ExamFormat[] }>('/exams')
+}
+
+/** Sınav oturumu — uzunluk, süre ve geçme notu formattan gelir (API §2.11). */
+export function createExamSession(category: string, exam: string): Promise<SessionStartResponse> {
+  return request<SessionStartResponse>('/sessions', {
+    method: 'POST',
+    body: { category, exam },
   })
 }
 

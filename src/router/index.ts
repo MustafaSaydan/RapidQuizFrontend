@@ -53,6 +53,11 @@ const router = createRouter({
       component: () => import('@/views/daily/DailyView.vue'),
     },
     {
+      path: '/sinav',
+      name: 'exams',
+      component: () => import('@/views/exam/ExamListView.vue'),
+    },
+    {
       path: '/yarisma',
       name: 'compete',
       component: () => import('@/views/CompeteTopicsView.vue'),

@@ -44,9 +44,21 @@ export interface ServedQuestion {
   remaining_ms: number
 }
 
+/** Sınav formatı (API §2.11). İçerik koddadır, listelenerek alınır. */
+export interface ExamFormat {
+  slug: string
+  name: string
+  description: string
+  question_count: number
+  time_limit_ms: number
+  pass_mark: number
+}
+
 export interface SessionStart {
   id: string
   law?: number | null
+  /** Sınav oturumuysa formatın slug'ı; değilse alan hiç gelmez. */
+  exam?: string
   token: string
   category: CategoryBrief
   total_questions: number
@@ -117,6 +129,10 @@ export interface SessionResult {
   finished_at: string | null
   score_submitted: boolean
   provisional_rank: number | null
+  /** Sınav alanları yalnızca sınav oturumlarında gelir (API §2.11). */
+  exam?: string
+  pass_mark?: number
+  passed?: boolean
   breakdown: BreakdownRow[]
 }
 

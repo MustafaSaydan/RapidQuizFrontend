@@ -10,6 +10,7 @@ describe('sayfa başlıkları ve site haritası', () => {
   it('kural sayfası kendi adını taşır', () => {
     expect(pageTitle('law', { no: '11' })).toBe('Kural 11: Ofsayt — NextQuiz')
     expect(pageTitle('privacy')).toBe('Gizlilik Politikası — NextQuiz')
+    expect(pageTitle('exams')).toBe('Sınav: kısa, orta ve uzun deneme — NextQuiz')
   })
 
   it('bilinmeyen sayfa ana başlığa düşer', () => {

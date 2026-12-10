@@ -26,7 +26,11 @@ onMounted(async () => {
   }, STEP_MS)
 
   const [outcome] = await Promise.allSettled([
-    game.start(category, parseLaw(route.query.law)),
+    game.start(
+      category,
+      parseLaw(route.query.law),
+      typeof route.query.exam === 'string' ? route.query.exam : undefined,
+    ),
     new Promise((resolve) => setTimeout(resolve, STEP_MS * steps.length)),
   ])
 

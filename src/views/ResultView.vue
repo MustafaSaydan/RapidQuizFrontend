@@ -19,6 +19,15 @@ const showBreakdown = ref(false)
 
 const result = computed(() => game.result)
 
+/** Geçme kararı doğruluk oranına bakar; ekranda da aynı sayı gösterilir.
+ *  Sonuç yükünde toplam soru alanı yok, üç sayaçtan toplanır. */
+const accuracyPercent = computed(() => {
+  const r = game.result
+  if (!r) return 0
+  const total = r.correct_count + r.wrong_count + r.timeout_count
+  return total ? Math.round((100 * r.correct_count) / total) : 0
+})
+
 const seconds = (ms: number | null) =>
   ms === null ? '—' : `${(ms / 1000).toFixed(ms < 1000 ? 2 : 1)} sn`
 
@@ -48,6 +57,16 @@ function replay(): void {
       <p class="flex items-baseline gap-2">
         <ScoreCounter class="accent-text text-6xl" :value="result.score" />
         <span class="tabular text-lg text-muted">/ {{ result.max_score }}</span>
+      </p>
+      <p
+        v-if="result.passed !== undefined"
+        class="font-display text-lg font-bold"
+        :style="{ color: result.passed ? 'var(--success)' : 'var(--danger)' }"
+      >
+        {{ result.passed ? 'Geçtin' : 'Kaldın' }}
+        <span class="font-body text-sm font-normal text-secondary">
+          · %{{ accuracyPercent }} doğru, geçme notu %{{ result.pass_mark }}
+        </span>
       </p>
       <p v-if="result.provisional_rank && !result.score_submitted" class="text-sm text-secondary">
         Şu an {{ result.provisional_rank }}. sıradasın

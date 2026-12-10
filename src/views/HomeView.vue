@@ -58,6 +58,13 @@ onMounted(() => {
       </RouterLink>
     </section>
 
+    <RouterLink class="card flex flex-col gap-1 p-5" :to="{ name: 'exams' }">
+      <span class="accent-text font-display text-lg font-semibold">Sınav →</span>
+      <span class="text-sm text-secondary">
+        Uzunluğu ve geçme notu belli bir deneme çöz: kısa, orta ya da uzun.
+      </span>
+    </RouterLink>
+
     <RouterLink class="card flex flex-col gap-1 p-5" :to="{ name: 'studyTopics' }">
       <span class="accent-text font-display text-lg font-semibold">Çalışma modu →</span>
       <span class="text-sm text-secondary">

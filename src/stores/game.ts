@@ -13,6 +13,7 @@ import { defineStore } from 'pinia'
 
 import { ApiError } from '@/api/client'
 import {
+  createExamSession,
   createSession,
   fetchSession,
   finishSession,
@@ -120,13 +121,16 @@ export const useGameStore = defineStore('game', () => {
     throw apiError
   }
 
-  async function start(categorySlug: string, lawNo?: number): Promise<void> {
+  /** `exam` verilirse sınav oturumu açılır; uzunluk ve süre formattan gelir. */
+  async function start(categorySlug: string, lawNo?: number, exam?: string): Promise<void> {
     reset()
     phase.value = 'loading'
     try {
-      const body = await (lawNo === undefined
-        ? createSession(categorySlug)
-        : createSession(categorySlug, lawNo))
+      const body = await (exam !== undefined
+        ? createExamSession(categorySlug, exam)
+        : lawNo === undefined
+          ? createSession(categorySlug)
+          : createSession(categorySlug, lawNo))
       law.value = body.session.law ?? null
       sessionId.value = body.session.id
       token.value = body.session.token

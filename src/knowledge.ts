@@ -139,6 +139,20 @@ export const CARDS: KnowledgeCard[] = [
     "id": "k1-9"
   },
   {
+    "law": 1,
+    "section": "Terimler sözlüğü",
+    "pages": "195",
+    "question": "Oyun Kurallarını kim değiştirir?",
+    "answer": "**IFAB** — dört Britanya futbol federasyonu ile FIFA'dan oluşur. Kural değişiklikleri prensip olarak yalnızca **şubat ya da mart** aylarındaki Yıllık Genel Kurul Toplantısında onaylanır.",
+    "keywords": [
+      "IFAB",
+      "kural değişikliği",
+      "genel kurul",
+      "terim"
+    ],
+    "id": "k1-10"
+  },
+  {
     "law": 2,
     "section": "Topun nitelikleri",
     "pages": "55",
@@ -442,6 +456,20 @@ export const CARDS: KnowledgeCard[] = [
       "protokol"
     ],
     "id": "k3-18"
+  },
+  {
+    "law": 3,
+    "section": "Terimler sözlüğü",
+    "pages": "203",
+    "question": "'Saha dışı kişi' kimdir?",
+    "answer": "Maç görevlisi olmayan ve takım listesinde bulunmayan **herkes** — ayrıca **hayvan, nesne, yapı** gibi şeyler de bu kapsamdadır. Müdahalesi hâlinde oyun hakem atışıyla başlar.",
+    "keywords": [
+      "saha dışı kişi",
+      "outside agent",
+      "hayvan",
+      "terim"
+    ],
+    "id": "k3-19"
   },
   {
     "law": 4,
@@ -1059,6 +1087,64 @@ export const CARDS: KnowledgeCard[] = [
     "id": "k5-37"
   },
   {
+    "law": 5,
+    "section": "Terimler sözlüğü",
+    "pages": "200",
+    "question": "'İhtar' ve 'ihraç' ne anlama gelir?",
+    "answer": "**İhtar**, sarı kartla gösterilen ve disiplin merciine raporlanan cezadır; aynı maçta iki ihtar ihraca yol açar. **İhraç**, kırmızı kartla gösterilir; oyuncu maçın kalanında sahayı terk eder ve maç başladıysa **yerine kimse giremez**. Takım görevlisi de ihraç edilebilir.",
+    "keywords": [
+      "ihtar",
+      "ihraç",
+      "sarı kart",
+      "kırmızı kart",
+      "terim"
+    ],
+    "id": "k5-38"
+  },
+  {
+    "law": 5,
+    "section": "Terimler sözlüğü",
+    "pages": "201",
+    "question": "'Kanaat' nedir?",
+    "answer": "Hakemin ya da diğer görevlilerin karar verirken kullandığı **yargı**. Oyun Kuralları birçok yerde ölçü değil, kanaat ister — bu yüzden iki hakemin aynı pozisyonda farklı karar vermesi kural ihlali değildir.",
+    "keywords": [
+      "kanaat",
+      "takdir",
+      "discretion",
+      "terim"
+    ],
+    "id": "k5-39"
+  },
+  {
+    "law": 5,
+    "section": "Terimler sözlüğü",
+    "pages": "202 ve 209",
+    "question": "'Oyun ruhu' pratikte ne demektir?",
+    "answer": "Futbolun temel değerleri ve o maçın kendi bağlamı. Hakemden sağduyu beklenir: güvenlik sorunu yoksa **eksik köşe bayrağı**, saha işaretlerindeki **küçük hatalar** ya da **beyaz olmayan kale direkleri** yüzünden maç durdurulmaz — takımlar da anlaşıyorsa oynanır ve durum rapor edilir.",
+    "keywords": [
+      "oyun ruhu",
+      "sağduyu",
+      "eksik bayrak",
+      "terim"
+    ],
+    "id": "k5-40"
+  },
+  {
+    "law": 5,
+    "section": "Terimler sözlüğü",
+    "pages": "199 ve 205",
+    "question": "GLT ile SAOT ne işe yarar?",
+    "answer": "**GLT (gol çizgisi teknolojisi)** topun kale çizgisini tamamen geçtiğini hakeme **anında** bildirir. **SAOT (yarı otomatik ofsayt teknolojisi)** ofsayt bilgisini doğrudan VAR'a — gelişmiş sürümünde yardımcı hakemlere de — iletir.",
+    "keywords": [
+      "GLT",
+      "SAOT",
+      "gol çizgisi",
+      "ofsayt teknolojisi",
+      "terim"
+    ],
+    "id": "k5-41"
+  },
+  {
     "law": 6,
     "section": "Görevliler",
     "pages": "85",
@@ -1137,6 +1223,34 @@ export const CARDS: KnowledgeCard[] = [
       "yardımcı"
     ],
     "id": "k6-6"
+  },
+  {
+    "law": 6,
+    "section": "Terimler sözlüğü",
+    "pages": "206",
+    "question": "İlave yardımcı hakem nerede durur?",
+    "answer": "**Kale çizgisinde.** Görevi hakeme özellikle **ceza alanı içinde ve çevresinde**, gol/gol değil kararlarında yardımcı olmaktır. Yardımcı hakem ise taç çizgisinde durur.",
+    "keywords": [
+      "ilave yardımcı hakem",
+      "AAR",
+      "kale çizgisi",
+      "terim"
+    ],
+    "id": "k6-7"
+  },
+  {
+    "law": 6,
+    "section": "Terimler sözlüğü",
+    "pages": "204 ve 206",
+    "question": "'Takım görevlisi' ile 'teknik ekip' kimdir?",
+    "answer": "**Takım görevlisi**, resmî takım listesinde yer alan ve oyuncu olmayan herkestir — antrenör, fizyoterapist, doktor. **Teknik ekip** de aynı kişileri anlatır. Hepsi hakemin disiplin yetkisi altındadır.",
+    "keywords": [
+      "takım görevlisi",
+      "teknik ekip",
+      "antrenör",
+      "terim"
+    ],
+    "id": "k6-8"
   },
   {
     "law": 7,
@@ -1228,6 +1342,34 @@ export const CARDS: KnowledgeCard[] = [
       "maç tekrarı"
     ],
     "id": "k7-7"
+  },
+  {
+    "law": 7,
+    "section": "Terimler sözlüğü",
+    "pages": "199 ve 204",
+    "question": "'Tatil etmek' ile 'geçici olarak ertelemek' arasındaki fark nedir?",
+    "answer": "**Geçici erteleme**, maçı sonradan **sürdürmek niyetiyle** bir süre durdurmaktır (sis, fırtına, ciddi sakatlık). **Tatil**, maçı belirlenen zamandan **önce bitirmektir** — talimat aksini demedikçe maç yeniden oynanır.",
+    "keywords": [
+      "tatil",
+      "erteleme",
+      "fark",
+      "terim"
+    ],
+    "id": "k7-8"
+  },
+  {
+    "law": 7,
+    "section": "Terimler sözlüğü",
+    "pages": "203",
+    "question": "'Su molası' ile 'serinleme molası' aynı şey mi?",
+    "answer": "Değil. **Su molası** sıvı kaybını gidermek içindir ve **bir dakikayı** geçmez. **Serinleme molası** yüksek nem ve sıcakta vücut sıcaklığını düşürmek içindir, **90 saniye ile 3 dakika** arasıdır. İkisi de ilave süreye eklenir.",
+    "keywords": [
+      "su molası",
+      "serinleme molası",
+      "fark",
+      "terim"
+    ],
+    "id": "k7-9"
   },
   {
     "law": 8,
@@ -1745,6 +1887,34 @@ export const CARDS: KnowledgeCard[] = [
     "id": "k11-14"
   },
   {
+    "law": 11,
+    "section": "Terimler sözlüğü",
+    "pages": "205",
+    "question": "'Tekrar başlatma yeri' nasıl belirlenir?",
+    "answer": "Oyuncunun **yere değen** ayağının ya da vücudunun konumuna göre. Oyuncu havadaysa, ayakları yere değseydi bulunacağı **varsayımsal** konum esas alınır. Ofsaytta ayrı kurallar geçerlidir.",
+    "keywords": [
+      "tekrar başlatma yeri",
+      "havada",
+      "konum",
+      "terim"
+    ],
+    "id": "k11-15"
+  },
+  {
+    "law": 11,
+    "section": "Terimler sözlüğü",
+    "pages": "201-202",
+    "question": "'Oynamak' ve 'kesme' ne demektir?",
+    "answer": "**Oynamak**, oyuncunun topa temas etmesidir. **Kesme**, topun gitmek istediği yere **ulaşmasını önlemektir**. Ofsayt değerlendirmesinde bu ayrım önemlidir.",
+    "keywords": [
+      "oynamak",
+      "kesme",
+      "intercept",
+      "terim"
+    ],
+    "id": "k11-16"
+  },
+  {
     "id": "k12-1",
     "law": 12,
     "section": "Fauller",
@@ -2179,6 +2349,186 @@ export const CARDS: KnowledgeCard[] = [
     "id": "k12-34"
   },
   {
+    "law": 12,
+    "section": "Terimler sözlüğü",
+    "pages": "196",
+    "question": "'Acımasızlık' ne demektir?",
+    "answer": "Vahşice, zalimce ya da **bilerek** şiddetli olan hareket. Aşırı güçten bir adım ötesidir ve her zaman **kırmızı kart** gerektirir.",
+    "keywords": [
+      "acımasızlık",
+      "brutality",
+      "terim"
+    ],
+    "id": "k12-35"
+  },
+  {
+    "law": 12,
+    "section": "Terimler sözlüğü",
+    "pages": "196",
+    "question": "'Aldatma' (simülasyon) nedir?",
+    "answer": "Oyuncunun haksız bir üstünlük sağlamak için **olmamış bir şeyi olmuş gibi göstermesi**. Sportmenlik dışı davranıştır: **ihtar** verilir.",
+    "keywords": [
+      "aldatma",
+      "simülasyon",
+      "dalış",
+      "terim"
+    ],
+    "id": "k12-36"
+  },
+  {
+    "law": 12,
+    "section": "Terimler sözlüğü",
+    "pages": "204",
+    "question": "'Şiddetli hareket' tam olarak neyi kapsar?",
+    "answer": "**Top için mücadele yokken** rakibe aşırı güç kullanmak, buna teşebbüs etmek ya da acımasızca davranmak. Ayrıca kullanılan kuvvet göz ardı edilebilir düzeyde değilse, birinin **başına ya da yüzüne bilerek vurmak** da şiddetli harekettir.",
+    "keywords": [
+      "şiddetli hareket",
+      "violent conduct",
+      "kafaya vurma",
+      "terim"
+    ],
+    "id": "k12-37"
+  },
+  {
+    "law": 12,
+    "section": "Terimler sözlüğü",
+    "pages": "197",
+    "question": "'Ciddi faullü oyun' nedir, şiddetli hareketten farkı ne?",
+    "answer": "**Top için mücadele sırasında** rakibin güvenliğini tehlikeye atacak biçimde, aşırı güçle ya da acımasızca yapılan ayak müdahalesi. Ayrım şudur: ciddi faullü oyun **top için** mücadelede olur, şiddetli hareket **mücadele yokken**. İkisi de kırmızı karttır.",
+    "keywords": [
+      "ciddi faullü oyun",
+      "fark",
+      "şiddetli hareket",
+      "terim"
+    ],
+    "id": "k12-38"
+  },
+  {
+    "law": 12,
+    "section": "Terimler sözlüğü",
+    "pages": "203",
+    "question": "'Şarj' nedir?",
+    "answer": "Genellikle **omuz ve üst kolla**, kol vücuda yakın tutularak rakiple girilen fiziksel mücadele. Kurallara uygun şarj faul değildir; dikkatsiz, kontrolsüz ya da aşırı güçle yapılırsa cezalandırılır.",
+    "keywords": [
+      "şarj",
+      "omuz",
+      "charge",
+      "terim"
+    ],
+    "id": "k12-39"
+  },
+  {
+    "law": 12,
+    "section": "Terimler sözlüğü",
+    "pages": "205",
+    "question": "Tutma ihlali ne zaman oluşur?",
+    "answer": "Rakibin vücuduna ya da ekipmanına temas, **yalnızca onun hareketini engellediğinde** tutma ihlali olur. Temas tek başına yetmez — engelleme olmalıdır.",
+    "keywords": [
+      "tutma ihlali",
+      "forma çekme",
+      "engelleme",
+      "terim"
+    ],
+    "id": "k12-40"
+  },
+  {
+    "law": 12,
+    "section": "Terimler sözlüğü",
+    "pages": "198",
+    "question": "'Engellemek' ne demektir?",
+    "answer": "Rakibin hareketini **geciktirmek, bloke etmek ya da önlemek**. Temas varsa direkt serbest vuruş, temassız engellemede endirekt serbest vuruş verilir.",
+    "keywords": [
+      "engelleme",
+      "impede",
+      "blok",
+      "terim"
+    ],
+    "id": "k12-41"
+  },
+  {
+    "law": 12,
+    "section": "Terimler sözlüğü",
+    "pages": "196 ve 201",
+    "question": "'Mücadele' ile 'ayakla müdahale' arasındaki fark nedir?",
+    "answer": "**Mücadele**, oyuncunun top için rakibiyle çekişmeye girmesidir. **Ayakla müdahale (tackle)** ise topa ayakla, yerden ya da havadan yapılan mücadeledir. Tackle, mücadelenin ayakla yapılan biçimidir.",
+    "keywords": [
+      "mücadele",
+      "ayakla müdahale",
+      "tackle",
+      "terim"
+    ],
+    "id": "k12-42"
+  },
+  {
+    "law": 12,
+    "section": "Terimler sözlüğü",
+    "pages": "201",
+    "question": "'Kasıtlı' bir hareket nedir?",
+    "answer": "Oyuncunun **yapmayı amaçlayarak** gerçekleştirdiği harekettir; **refleks ya da istemsiz** tepki kasıtlı sayılmaz. Elle oynamada ve geri pas değerlendirmesinde belirleyici olan budur.",
+    "keywords": [
+      "kasıtlı",
+      "deliberate",
+      "refleks",
+      "terim"
+    ],
+    "id": "k12-43"
+  },
+  {
+    "law": 12,
+    "section": "Terimler sözlüğü",
+    "pages": "201",
+    "question": "'Kandırma' nedir?",
+    "answer": "Hakemi, kendi ya da takımı lehine **yanlış karar verdirmek** için yanıltmak. Aldatmadan farkı, doğrudan hakemin kararını hedef almasıdır.",
+    "keywords": [
+      "kandırma",
+      "deceive",
+      "hakemi yanıltma",
+      "terim"
+    ],
+    "id": "k12-44"
+  },
+  {
+    "law": 12,
+    "section": "Terimler sözlüğü",
+    "pages": "200 ve 203",
+    "question": "'Sportmenlik dışı davranış' ile 'itiraz' nasıl ayrılır?",
+    "answer": "**Sportmenlik dışı davranış** genel bir haksız hareket/davranıştır. **İtiraz**, maç görevlisinin kararına söz ya da hareketle açıkça karşı çıkmak veya uymamaktır. İkisi de **ihtar** gerektirir.",
+    "keywords": [
+      "sportmenlik dışı",
+      "itiraz",
+      "dissent",
+      "terim"
+    ],
+    "id": "k12-45"
+  },
+  {
+    "law": 12,
+    "section": "Terimler sözlüğü",
+    "pages": "203",
+    "question": "'Saldırgan, aşağılayıcı veya küfürlü' davranış nasıl cezalandırılır?",
+    "answer": "Kaba, kırıcı, saygısız **sözlü ya da fiziksel** davranıştır ve **kırmızı kartla** cezalandırılır.",
+    "keywords": [
+      "küfür",
+      "saldırgan dil",
+      "hakaret",
+      "terim"
+    ],
+    "id": "k12-46"
+  },
+  {
+    "law": 12,
+    "section": "Terimler sözlüğü",
+    "pages": "202",
+    "question": "'Oynama mesafesi' nedir?",
+    "answer": "Oyuncunun ayağını/bacağını uzatarak ya da zıplayarak — kaleci için kollar açık zıplayarak — topa **ulaşabileceği** mesafe. Sabit bir ölçü değildir: **oyuncunun fiziksel boyutuna göre değişir**.",
+    "keywords": [
+      "oynama mesafesi",
+      "playing distance",
+      "terim"
+    ],
+    "id": "k12-47"
+  },
+  {
     "law": 13,
     "section": "Direkt mi, endirekt mi?",
     "pages": "131",
@@ -2319,6 +2669,19 @@ export const CARDS: KnowledgeCard[] = [
       "vuruş tekrarı"
     ],
     "id": "k13-11"
+  },
+  {
+    "law": 13,
+    "section": "Terimler sözlüğü",
+    "pages": "199",
+    "question": "'Hızlı serbest vuruş' nedir?",
+    "answer": "Oyun durduktan sonra serbest vuruşun **çok hızlı** kullanılmasıdır. Hakem mesafeyi ayarlamak için araya girmişse, vuruş ancak **hakemin izniyle** çabuk kullanılabilir.",
+    "keywords": [
+      "hızlı serbest vuruş",
+      "çabuk kullanma",
+      "terim"
+    ],
+    "id": "k13-12"
   },
   {
     "law": 14,

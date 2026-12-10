@@ -84,6 +84,18 @@ describe('bilgi bankası', () => {
     expect(new Set(protokol.map((card) => card.section)).size).toBeGreaterThanOrEqual(5)
   })
 
+  it('terimler sözlüğü kapsanır ve aranabilir', () => {
+    const sozluk = CARDS.filter((card) => card.section === 'Terimler sözlüğü')
+    expect(sozluk.length).toBeGreaterThanOrEqual(25)
+    // Sözlük maddeleri kesişen nitelikte; her biri en çok ilgilendirdiği
+    // kurala bağlanır, bu yüzden tek bir kurala yığılmamalıdır.
+    expect(new Set(sozluk.map((card) => card.law)).size).toBeGreaterThanOrEqual(8)
+    expect(ids('acımasızlık')).not.toEqual([])
+    expect(ids('oynama mesafesi')).not.toEqual([])
+    expect(ids('su molası serinleme')).not.toEqual([])
+    expect(ids('tatil erteleme farkı')).not.toEqual([])
+  })
+
   it('protokol konuları aranabilir', () => {
     expect(ids('sahada inceleme OFR')).not.toEqual([])
     expect(ids('TV işareti ceza')).not.toEqual([])

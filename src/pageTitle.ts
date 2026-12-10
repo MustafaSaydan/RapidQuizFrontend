@@ -12,6 +12,8 @@ const TITLES: Record<string, string> = {
   laws: '17 Oyun Kuralı',
   knowledge: 'Bilgi Bankası: kural ara',
   exams: 'Sınav: kısa, orta ve uzun deneme',
+  positions: 'Animasyonlu pozisyonlar: karar çalışması',
+  position: 'Pozisyon',
   leaderboard: 'Skor Tablosu',
   about: 'Hakkında',
   contact: 'İletişim',

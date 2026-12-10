@@ -15,6 +15,19 @@ const APP_VERSION: string = import.meta.env.VITE_APP_VERSION ?? '1.0.0'
 const TIMEOUT_MS = 8000
 const RETRY_DELAYS_MS = [300, 900]
 
+/** Oturum açmak gibi "ilk istek" sayılan çağrılar için daha uzun süre.
+ *
+ *  Ölçüm (10.12.2026, canlı): uzunca bir boşluktan sonra ilk `POST /sessions`
+ *  8 saniyeyi aştı ve kullanıcı "Sunucu yanıt vermedi." gördü; hemen ardından
+ *  aynı istek 0,5 saniyede döndü. Ana sayfanın GET'leri CDN'den karşılandığı
+ *  için sunucuya ulaşan ilk istek çoğu zaman tam da oyunu başlatan istek
+ *  oluyor. `warmUp()` bunu öne çeker, bu süre de ısınma yapılamadığı durumu
+ *  (doğrudan /hazir/... bağlantısıyla gelmek) kurtarır.
+ *
+ *  Burada yeniden deneme YOK: `POST /sessions` idempotent değildir, tekrar
+ *  göndermek ikinci bir oturum açar ve saatlik sınırı tüketir. */
+export const COLD_START_TIMEOUT_MS = 15000
+
 export class ApiError extends Error {
   readonly code: string
   readonly status: number
@@ -83,12 +96,14 @@ export interface RequestOptions {
   token?: string | null
   /** GET dışında yeniden denemeyi açmak için (yalnızca idempotent uç noktalar). */
   retry?: boolean
+  /** Varsayılan 8 sn yerine bu süre beklenir (bkz. COLD_START_TIMEOUT_MS). */
+  timeoutMs?: number
   signal?: AbortSignal
 }
 
 async function once<T>(path: string, options: RequestOptions): Promise<T> {
   const controller = new AbortController()
-  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS)
+  const timer = setTimeout(() => controller.abort(), options.timeoutMs ?? TIMEOUT_MS)
   if (options.signal) {
     options.signal.addEventListener('abort', () => controller.abort(), { once: true })
   }
@@ -168,4 +183,13 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
   }
 
   throw lastError ?? networkError('Bilinmeyen ağ hatası.')
+}
+
+/** Sunucuyu ve veritabanı bağlantısını ısıtır; sonucu kimseyi ilgilendirmez.
+ *
+ *  `/health` yolunu KULLANMA: kök dizindeki `/health` statik sitenin catchall'ına
+ *  düşer ve index.html döner. Gerçek uç nokta `/api/v1/health`'tir, `Cache-Control:
+ *  private` ile gelir (CDN'e takılmaz) ve veritabanına da dokunur. */
+export function warmUp(): void {
+  void request('/health', { timeoutMs: COLD_START_TIMEOUT_MS }).catch(() => undefined)
 }

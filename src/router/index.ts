@@ -106,8 +106,15 @@ const router = createRouter({
   scrollBehavior: () => ({ top: 0 }),
 })
 
+const SITE_ORIGIN = 'https://nextquiz.online'
+
 router.afterEach((to) => {
   document.title = pageTitle(to.name, to.params)
+  // Canonical'i yol basina guncelle: index.html'deki sabit deger her yolu ana
+  // sayfanin kopyasi gibi gosterirdi. Oyun ici yollar robots.txt'de zaten
+  // disarida, onlar icin de dogru adresi yazmak zararsiz.
+  const link = document.querySelector<HTMLLinkElement>('link[rel="canonical"]')
+  if (link) link.href = `${SITE_ORIGIN}${to.path}`
 })
 
 export default router

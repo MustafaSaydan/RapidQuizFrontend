@@ -18,9 +18,12 @@ const failed = ref<string | null>(null)
 
 let timer: ReturnType<typeof setInterval> | undefined
 
-onMounted(async () => {
+async function begin() {
   const category = String(route.params.category)
 
+  failed.value = null
+  stepIndex.value = 0
+  clearInterval(timer)
   timer = setInterval(() => {
     if (stepIndex.value < steps.length - 1) stepIndex.value += 1
   }, STEP_MS)
@@ -40,16 +43,21 @@ onMounted(async () => {
   }
 
   void router.replace({ name: 'quiz', params: { sessionId: game.sessionId! } })
-})
+}
+
+onMounted(begin)
 
 onBeforeUnmount(() => clearInterval(timer))
 </script>
 
 <template>
   <main class="app-shell items-center justify-center">
+    <!-- Hata çoğunlukla geçicidir (uyanmakta olan sunucu), bu yüzden ilk
+         düğme tekrar denemek: ana ekrana dönüp baştan başlamak gerekmesin. -->
     <template v-if="failed">
       <p class="card p-5 text-center text-sm">{{ failed }}</p>
-      <RouterLink class="btn btn-primary mt-4" :to="{ name: 'home' }">Ana ekrana dön</RouterLink>
+      <button class="btn btn-primary mt-4" type="button" @click="begin">Tekrar dene</button>
+      <RouterLink class="btn btn-text mt-2" :to="{ name: 'home' }">Ana ekrana dön</RouterLink>
     </template>
 
     <p

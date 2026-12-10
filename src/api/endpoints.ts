@@ -1,6 +1,6 @@
 /** Uç nokta sarmalayıcıları — yollar docs/02-api-sozlesmesi.md ile birebir. */
 
-import { request } from './client'
+import { COLD_START_TIMEOUT_MS, request } from './client'
 import type {
   AnswerResponse,
   CategoryListResponse,
@@ -35,6 +35,7 @@ export function createSession(category: string, law?: number): Promise<SessionSt
   return request<SessionStartResponse>('/sessions', {
     method: 'POST',
     body: law === undefined ? { category } : { category, law },
+    timeoutMs: COLD_START_TIMEOUT_MS,
   })
 }
 
@@ -48,6 +49,7 @@ export function createExamSession(category: string, exam: string): Promise<Sessi
   return request<SessionStartResponse>('/sessions', {
     method: 'POST',
     body: { category, exam },
+    timeoutMs: COLD_START_TIMEOUT_MS,
   })
 }
 
@@ -59,6 +61,7 @@ export function createStudySession(
   return request<SessionStartResponse>('/sessions', {
     method: 'POST',
     body: { category, mode: 'study', ...(law === null ? {} : { law }) },
+    timeoutMs: COLD_START_TIMEOUT_MS,
   })
 }
 

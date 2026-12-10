@@ -63,7 +63,7 @@ function replay(): void {
         class="font-display text-lg font-bold"
         :style="{ color: result.passed ? 'var(--success)' : 'var(--danger)' }"
       >
-        {{ result.passed ? 'Geçtin' : 'Kaldın' }}
+        {{ result.passed ? 'Başarılı' : 'Başarısız' }}
         <span class="font-body text-sm font-normal text-secondary">
           · %{{ accuracyPercent }} doğru, geçme notu %{{ result.pass_mark }}
         </span>

@@ -9,6 +9,7 @@ import { DISCLAIMER } from '@/legal'
       <RouterLink class="underline" :to="{ name: 'about' }">Hakkında</RouterLink>
       <RouterLink class="underline" :to="{ name: 'contact' }">İletişim</RouterLink>
       <RouterLink class="underline" :to="{ name: 'privacy' }">Gizlilik Politikası</RouterLink>
+      <RouterLink class="underline" :to="{ name: 'dataDeletion' }">Veri silme</RouterLink>
     </nav>
     <p>{{ DISCLAIMER }}</p>
   </div>

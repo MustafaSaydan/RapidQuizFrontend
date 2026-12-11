@@ -18,6 +18,7 @@ const TITLES: Record<string, string> = {
   about: 'Hakkında',
   contact: 'İletişim',
   privacy: 'Gizlilik Politikası',
+  dataDeletion: 'Verilerinin silinmesini isteme',
 }
 
 export function pageTitle(name: unknown, params: Record<string, unknown> = {}): string {

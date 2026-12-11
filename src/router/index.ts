@@ -98,6 +98,12 @@ const router = createRouter({
       component: () => import('@/views/legal/PrivacyView.vue'),
     },
     {
+      // Play Console'un "Veri silme URL'si" alanına verilen adres.
+      path: '/veri-silme',
+      name: 'dataDeletion',
+      component: () => import('@/views/legal/DataDeletionView.vue'),
+    },
+    {
       path: '/:pathMatch(.*)*',
       name: 'notFound',
       component: () => import('@/views/ErrorView.vue'),

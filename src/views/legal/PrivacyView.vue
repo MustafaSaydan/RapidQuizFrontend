@@ -81,7 +81,9 @@ import { CONTACT_EMAIL, LAST_UPDATED, OPERATOR_NAME } from '@/legal'
       <a v-if="CONTACT_EMAIL" :href="`mailto:${CONTACT_EMAIL}`">{{ CONTACT_EMAIL }}</a>
       <RouterLink v-else :to="{ name: 'contact' }">iletişim sayfasındaki</RouterLink>
       adrese iletebilirsin. Kaydını bulabilmemiz için takma adını, kategoriyi ve yaklaşık tarihi
-      yaz.
+      yaz. Silme talebinin adımları ve neyin silinip neyin kaldığı
+      <RouterLink :to="{ name: 'dataDeletion' }">Verilerinin silinmesini isteme</RouterLink>
+      sayfasında ayrıntılı yazılıdır.
     </p>
 
     <h2>Değişiklikler</h2>

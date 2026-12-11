@@ -9,6 +9,7 @@ const submitAnswer = vi.fn()
 const fetchSession = vi.fn()
 const finishSession = vi.fn()
 const submitScore = vi.fn()
+const startNextQuestion = vi.fn()
 
 vi.mock('@/api/endpoints', () => ({
   createSession: (...args: unknown[]) => createSession(...args),
@@ -17,6 +18,7 @@ vi.mock('@/api/endpoints', () => ({
   fetchSession: (...args: unknown[]) => fetchSession(...args),
   finishSession: (...args: unknown[]) => finishSession(...args),
   submitScore: (...args: unknown[]) => submitScore(...args),
+  startNextQuestion: (...args: unknown[]) => startNextQuestion(...args),
   fetchCategories: vi.fn(),
   fetchLeaderboard: vi.fn(),
 }))
@@ -105,6 +107,33 @@ function answerResponse(index: number, options: { last?: boolean } = {}): Answer
   }
 }
 
+/** Yanlış cevap: sunucu `defer_next: "on_wrong"` yüzünden soruyu göndermez. */
+function wrongAnswerResponse(index: number): AnswerResponse {
+  return {
+    answer: {
+      question_id: `q_${index}`,
+      is_correct: false,
+      status: 'answered',
+      correct_choice_id: `c_${index}_1`,
+      selected_choice_id: `c_${index}_2`,
+      explanation: 'Kural 12: ihraç gerektirir.',
+      effective_elapsed_ms: 1200,
+      points: 0,
+      base_points: 0,
+      speed_bonus: 0,
+    },
+    session: {
+      status: 'in_progress',
+      answered_count: index,
+      score: 0,
+      correct_count: 0,
+      wrong_count: index,
+      timeout_count: 0,
+    },
+    next_question: null,
+  }
+}
+
 beforeEach(() => {
   setActivePinia(createPinia())
   sessionStorage.clear()
@@ -114,6 +143,7 @@ beforeEach(() => {
   fetchSession.mockReset()
   finishSession.mockReset()
   submitScore.mockReset()
+  startNextQuestion.mockReset()
   vi.useFakeTimers()
 })
 
@@ -196,7 +226,64 @@ describe('game store', () => {
       question_id: 'q_1',
       selected_choice_id: null,
       client_elapsed_ms: 5000,
+      defer_next: 'on_wrong',
     })
+  })
+
+  it('yanlış cevapta soru gelmez, açıklama ekranda kalır', async () => {
+    createSession.mockResolvedValue(startResponse)
+    submitAnswer.mockResolvedValue(wrongAnswerResponse(1))
+    const game = useGameStore()
+    await game.start('yazilim')
+
+    const pending = game.answer('c_1_2')
+    await vi.advanceTimersByTimeAsync(FEEDBACK_MS * 10)
+    await pending
+
+    // 600 ms'de de 6 saniyede de geçmez: beklemeyi oyuncu bitirir (API §2.12).
+    expect(game.phase).toBe('review')
+    expect(game.question?.index).toBe(1)
+    expect(game.lastAnswer?.explanation).toBe('Kural 12: ihraç gerektirir.')
+    expect(startNextQuestion).not.toHaveBeenCalled()
+  })
+
+  it('"Devam" bekletilen soruyu başlatır', async () => {
+    createSession.mockResolvedValue(startResponse)
+    submitAnswer.mockResolvedValue(wrongAnswerResponse(1))
+    startNextQuestion.mockResolvedValue({
+      question: question(2),
+      session: {
+        status: 'in_progress',
+        answered_count: 1,
+        score: 0,
+        correct_count: 0,
+        wrong_count: 1,
+        timeout_count: 0,
+      },
+    })
+    const game = useGameStore()
+    await game.start('yazilim')
+    const pending = game.answer('c_1_2')
+    await vi.advanceTimersByTimeAsync(FEEDBACK_MS)
+    await pending
+
+    await game.continueToNext()
+
+    expect(startNextQuestion).toHaveBeenCalledWith('sess-1', 'sess_token')
+    expect(game.phase).toBe('question')
+    expect(game.question?.index).toBe(2)
+    expect(game.lastAnswer).toBeNull()
+  })
+
+  it('"Devam" yalnızca inceleme sırasında iş yapar', async () => {
+    createSession.mockResolvedValue(startResponse)
+    const game = useGameStore()
+    await game.start('yazilim')
+
+    await game.continueToNext()
+
+    expect(startNextQuestion).not.toHaveBeenCalled()
+    expect(game.phase).toBe('question')
   })
 
   it('son cevapta oyun biter ve sonuç gelir', async () => {

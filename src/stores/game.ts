@@ -17,6 +17,7 @@ import {
   createSession,
   fetchSession,
   finishSession,
+  startNextQuestion,
   submitAnswer,
   submitScore,
 } from '@/api/endpoints'
@@ -27,9 +28,21 @@ import type {
   SessionResult,
 } from '@/api/types'
 
-export type GamePhase = 'idle' | 'loading' | 'question' | 'feedback' | 'finished' | 'error'
+/** `review`: yanlış cevabın açıklaması ekranda, oyuncu "Devam"ı bekliyor. */
+export type GamePhase =
+  | 'idle'
+  | 'loading'
+  | 'question'
+  | 'feedback'
+  | 'review'
+  | 'finished'
+  | 'error'
 
 const STORAGE_KEY = 'rq_session'
+/** Doğru cevapta geri bildirim bu kadar görünür, sonra sıradaki soruya geçilir.
+ *  Sunucu sıradaki sorunun süresini aynı kadar ileri kaydırır, böylece bu
+ *  bekleme oyuncunun süresinden yenmez (API §2.5). Değer sunucudaki
+ *  `QUIZ_FEEDBACK_DELAY_MS` ile aynı olmalıdır. */
 export const FEEDBACK_MS = 600
 
 interface StoredSession {
@@ -171,6 +184,16 @@ export const useGameStore = defineStore('game', () => {
         return true
       }
 
+      // Bekletilen soru: oturum sürüyor ama soru damgalanmamış (§2.12).
+      // Sayfa yenilendiğinde açıklama elimizde olmadığı için soruyu hemen
+      // başlatıyoruz; "Devam"ı bekletmenin gösterecek bir şeyi olmazdı.
+      if (!body.current_question) {
+        const started = await startNextQuestion(body.session.id, targetToken)
+        applyQuestion(started.question)
+        phase.value = 'question'
+        return true
+      }
+
       applyQuestion(body.current_question)
       phase.value = 'question'
       return true
@@ -197,6 +220,10 @@ export const useGameStore = defineStore('game', () => {
         selected_choice_id: choiceId,
         // Sunucu bu değeri kendi ölçümüyle sınırlar; sınır oturumun süresi + ağ toleransı.
         client_elapsed_ms: Math.min(Math.max(Math.round(elapsedMs), 0), timeLimitMs.value + 700),
+        // Yanlışta sıradaki soru damgalanmaz: oyuncu açıklamayı okur, süre
+        // "Devam"a basınca başlar (API §2.12). Kararı sunucu verir çünkü
+        // doğruluk burada bilinmez.
+        defer_next: 'on_wrong',
       })
 
       lastAnswer.value = body.answer
@@ -207,6 +234,13 @@ export const useGameStore = defineStore('game', () => {
       answeredCount.value = body.session.answered_count
 
       if (body.result) result.value = body.result
+
+      // Yanlış cevap: soru gelmedi ve damgalanmadı. Açıklama ekranda kalır,
+      // beklemeyi oyuncu bitirir. 600 ms'de açıklama okunamıyordu.
+      if (!body.next_question && body.session.status !== 'finished') {
+        phase.value = 'review'
+        return
+      }
 
       // Geri bildirim 600 ms gösterilir; sıradaki sorunun süresi sunucuda bu kadar
       // ileriye kaydırıldığı için bu bekleme oyuncunun süresinden yenmez.
@@ -239,6 +273,28 @@ export const useGameStore = defineStore('game', () => {
   async function timeout(): Promise<void> {
     if (!isAnswerable.value) return
     await send(null, timeLimitMs.value)
+  }
+
+  /** "Devam": bekletilen sorunun süresi bu çağrıda başlar (API §2.12). */
+  async function continueToNext(): Promise<void> {
+    if (phase.value !== 'review' || !sessionId.value || !token.value) return
+    const previous = phase.value
+    phase.value = 'loading'
+    try {
+      const body = await startNextQuestion(sessionId.value, token.value)
+      lastAnswer.value = null
+      applyQuestion(body.question)
+      phase.value = 'question'
+    } catch (caught) {
+      if (caught instanceof ApiError && caught.code === 'SESSION_ALREADY_FINISHED') {
+        // Oyun bu arada bittiyse (erken bitirme, başka sekme) sonucu çek.
+        await resume(sessionId.value)
+        return
+      }
+      // Ağ hatası açıklamayı kaybetmesin: oyuncu yeniden basabilir.
+      phase.value = previous
+      throw caught
+    }
   }
 
   async function finishEarly(): Promise<void> {
@@ -292,6 +348,7 @@ export const useGameStore = defineStore('game', () => {
     resume,
     answer,
     timeout,
+    continueToNext,
     finishEarly,
     saveScore,
     reset,

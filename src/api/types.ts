@@ -108,6 +108,8 @@ export interface BreakdownRow {
   selected_choice_id: string | null
   correct_choice_id: string | null
   correct_choice_text: string | null
+  /** Sonuç ekranındaki inceleme için (API §2.12). Eski sunucuda alan yoktur. */
+  explanation?: string | null
   is_correct: boolean
   status: ItemStatus
   elapsed_ms: number | null
@@ -237,6 +239,15 @@ export interface DailyAnswer {
   selected_choice_id: string
   explanation: string | null
   law: number | null
+}
+
+/** Sıradaki soru ne zaman damgalanacak (API §2.12). */
+export type DeferNext = 'never' | 'on_wrong' | 'always'
+
+/** POST /sessions/{id}/next — bekletilen soruyu başlatır (API §2.12). */
+export interface NextQuestionResponse {
+  question: ServedQuestion
+  session: SessionCounters
 }
 
 export interface ApiErrorBody {

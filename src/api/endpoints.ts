@@ -6,9 +6,11 @@ import type {
   CategoryListResponse,
   DailyAnswer,
   DailyResponse,
+  DeferNext,
   ExamFormat,
   Leaderboard,
   LeaderboardPeriod,
+  NextQuestionResponse,
   ResultResponse,
   ScoreSubmitResponse,
   SessionStartResponse,
@@ -76,6 +78,7 @@ export function submitAnswer(
     question_id: string
     selected_choice_id: string | null
     client_elapsed_ms: number
+    defer_next?: DeferNext
   },
 ): Promise<AnswerResponse> {
   return request<AnswerResponse>(`/sessions/${sessionId}/answer`, {
@@ -83,6 +86,22 @@ export function submitAnswer(
     body: payload,
     token,
     // Sunucu idempotent olduğu için ağ hatasında güvenle yeniden gönderilir.
+    retry: true,
+  })
+}
+
+/** Bekletilen soruyu başlatır: süre bu çağrıda damgalanır (API §2.12).
+ *
+ *  Yeniden gönderilmesi güvenlidir — sunucu zaten damgalanmış soruyu yeniden
+ *  damgalamaz, kalan süresiyle döner.
+ */
+export function startNextQuestion(
+  sessionId: string,
+  token: string,
+): Promise<NextQuestionResponse> {
+  return request<NextQuestionResponse>(`/sessions/${sessionId}/next`, {
+    method: 'POST',
+    token,
     retry: true,
   })
 }

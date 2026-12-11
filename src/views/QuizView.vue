@@ -54,6 +54,12 @@ function stateFor(choiceId: string): ChoiceState {
 }
 
 function onKey(event: KeyboardEvent): void {
+  // Açıklama okunuyorken Enter ve boşluk "Devam" demektir.
+  if (game.phase === 'review' && (event.key === 'Enter' || event.key === ' ')) {
+    event.preventDefault()
+    void game.continueToNext()
+    return
+  }
   if (!game.isAnswerable || !game.question) return
   const keys = ['1', '2', '3', '4']
   const letters = ['a', 'b', 'c', 'd']
@@ -138,7 +144,7 @@ watch(
         />
       </section>
 
-      <div class="min-h-12" aria-live="polite">
+      <div class="min-h-12 flex flex-col gap-3" aria-live="polite">
         <p v-if="game.lastAnswer" class="feedback">
           <template v-if="game.lastAnswer.is_correct">
             <span class="font-display font-semibold" style="color: var(--success)">
@@ -157,6 +163,18 @@ watch(
             {{ game.lastAnswer.explanation }}
           </span>
         </p>
+
+        <!-- Yanlışta süre durur: sıradaki sorunun saati "Devam"a basınca
+             sunucuda başlar (API §2.12). Bu yüzden acele ettirmiyoruz. -->
+        <button
+          v-if="game.phase === 'review'"
+          type="button"
+          class="btn btn-primary feedback self-stretch"
+          autofocus
+          @click="game.continueToNext()"
+        >
+          Devam
+        </button>
       </div>
 
       <button

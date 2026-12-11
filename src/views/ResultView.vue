@@ -139,6 +139,11 @@ function replay(): void {
               <p class="mt-1 text-xs text-secondary">
                 Doğru cevap: <strong class="text-primary">{{ row.correct_choice_text }}</strong>
               </p>
+              <!-- Oyun içinde geri bildirim kısa; inceleme acelesiz (API §2.12).
+                   Eski sunucu bu alanı göndermiyordu, o yüzden koşullu. -->
+              <p v-if="row.explanation" class="mt-1 text-xs text-secondary">
+                {{ row.explanation }}
+              </p>
               <p class="tabular mt-0.5 text-xs text-muted">
                 {{ row.status === 'timeout' ? 'boş geçildi' : seconds(row.elapsed_ms) }} ·
                 {{ row.points }} puan

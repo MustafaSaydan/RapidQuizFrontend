@@ -10,6 +10,8 @@ const props = defineProps<{
   text: string
   hotkey: number
   state: ChoiceState
+  /** Uzun seçenek metni: punto ve iç boşluk küçülür, dördü ekrana sığsın. */
+  compact?: boolean
 }>()
 
 const emit = defineEmits<{ pick: [] }>()
@@ -45,7 +47,7 @@ const icon = computed(() => {
   <button
     type="button"
     class="choice"
-    :class="{ shake: props.state === 'wrong' }"
+    :class="{ shake: props.state === 'wrong', compact: props.compact }"
     :style="styles"
     :disabled="disabled"
     :aria-pressed="props.state === 'selected'"
@@ -89,6 +91,21 @@ const icon = computed(() => {
 
 .choice:not(:disabled):active {
   transform: scale(0.99);
+}
+
+/* Senaryo seçenekleri kararın tamamını yazar (130 karaktere kadar). 17 px'te
+   her biri 120-145 px yer kaplıyor ve dördüncüsü katlanın altında kalıyordu. */
+.choice.compact {
+  min-height: 48px;
+  gap: 10px;
+  padding: 10px 12px;
+  font-size: 15px;
+  line-height: 1.35;
+  align-items: flex-start;
+}
+
+.choice.compact .hotkey {
+  margin-top: 1px;
 }
 
 .hotkey {

@@ -67,6 +67,15 @@ export function createStudySession(
   })
 }
 
+/** Senaryo modu — uzun pozisyon soruları, soru başına 75 sn (API §2.13). */
+export function createScenarioSession(category: string): Promise<SessionStartResponse> {
+  return request<SessionStartResponse>('/sessions', {
+    method: 'POST',
+    body: { category, mode: 'scenario' },
+    timeoutMs: COLD_START_TIMEOUT_MS,
+  })
+}
+
 export function fetchSession(sessionId: string, token: string): Promise<SessionStateResponse> {
   return request<SessionStateResponse>(`/sessions/${sessionId}`, { token })
 }

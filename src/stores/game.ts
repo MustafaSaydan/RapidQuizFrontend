@@ -14,6 +14,7 @@ import { defineStore } from 'pinia'
 import { ApiError } from '@/api/client'
 import {
   createExamSession,
+  createScenarioSession,
   createSession,
   fetchSession,
   finishSession,
@@ -26,6 +27,7 @@ import type {
   CategoryBrief,
   ServedQuestion,
   SessionResult,
+  SessionStartResponse,
 } from '@/api/types'
 
 /** `review`: yanlış cevabın açıklaması ekranda, oyuncu "Devam"ı bekliyor. */
@@ -149,15 +151,12 @@ export const useGameStore = defineStore('game', () => {
   }
 
   /** `exam` verilirse sınav oturumu açılır; uzunluk ve süre formattan gelir. */
-  async function start(categorySlug: string, lawNo?: number, exam?: string): Promise<void> {
+  /** Oturum başlatmanın ortak gövdesi; modları yalnızca istek ayırır. */
+  async function begin(istek: () => Promise<SessionStartResponse>): Promise<void> {
     reset()
     phase.value = 'loading'
     try {
-      const body = await (exam !== undefined
-        ? createExamSession(categorySlug, exam)
-        : lawNo === undefined
-          ? createSession(categorySlug)
-          : createSession(categorySlug, lawNo))
+      const body = await istek()
       law.value = body.session.law ?? null
       sessionId.value = body.session.id
       token.value = body.session.token
@@ -171,6 +170,22 @@ export const useGameStore = defineStore('game', () => {
     } catch (caught) {
       fail(caught)
     }
+  }
+
+  function start(categorySlug: string, lawNo?: number, exam?: string): Promise<void> {
+    return begin(() =>
+      exam !== undefined
+        ? createExamSession(categorySlug, exam)
+        : lawNo === undefined
+          ? createSession(categorySlug)
+          : createSession(categorySlug, lawNo),
+    )
+  }
+
+  /** Senaryo modu: uzun pozisyon soruları, soru başına 75 sn (API §2.13).
+   *  Havuz sunucuda ayrıdır; kısa sorular bu modda hiç gelmez. */
+  function startScenario(categorySlug: string): Promise<void> {
+    return begin(() => createScenarioSession(categorySlug))
   }
 
   /** Sayfa yenilendiğinde ya da uygulama yeniden açıldığında oyunu sürdürür. */
@@ -371,6 +386,7 @@ export const useGameStore = defineStore('game', () => {
     hasSession,
     // aksiyonlar
     start,
+    startScenario,
     resume,
     answer,
     timeout,

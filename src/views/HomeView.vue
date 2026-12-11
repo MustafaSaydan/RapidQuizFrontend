@@ -73,6 +73,13 @@ onMounted(() => {
       </span>
     </RouterLink>
 
+    <RouterLink class="card flex flex-col gap-1 p-5" :to="{ name: 'scenario' }">
+      <span class="accent-text font-display text-lg font-semibold">Senaryo →</span>
+      <span class="text-sm text-secondary">
+        Sınav tarzı pozisyonlar: dört şıkkın her biri kararın tamamını yazar. Soru başına 75 sn.
+      </span>
+    </RouterLink>
+
     <RouterLink class="card flex flex-col gap-1 p-5" :to="{ name: 'positions' }">
       <span class="accent-text font-display text-lg font-semibold">Animasyonlu Pozisyonlar →</span>
       <span class="text-sm text-secondary">

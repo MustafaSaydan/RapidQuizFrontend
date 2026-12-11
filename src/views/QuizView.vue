@@ -37,10 +37,23 @@ const { progress, seconds, remainingMs } = useQuestionTimer({
 
 const questionTextClass = computed(() => {
   const length = game.question?.text.length ?? 0
+  // Senaryo soruları 250 karaktere çıkıyor; 18 px'te gövde tek başına ekranın
+  // yarısını yiyor ve 4. seçenek katlanın altında kalıyordu (ölçüldü: 375x812
+  // ekranda sayfa 948 px). 16 px bunu toparlıyor.
+  //
+  // `text-base` YAZILMAZ: tailwind.config'de `base` bir RENK adıdır
+  // (var(--bg-base)), punto değil. `text-base` soruyu sayfa arka planıyla aynı
+  // renge boyar ve metin görünmez olur — ölçülmüş bir hata (12.12.2026).
+  if (length > 200) return 'text-[16px]'
   if (length > 120) return 'text-lg'
   if (length > 80) return 'text-xl'
   return 'text-[22px]'
 })
+
+/** Seçenekler uzunsa hepsi birden küçülür: dördü farklı puntoda durmasın. */
+const compactChoices = computed(() =>
+  (game.question?.choices ?? []).some((choice) => choice.text.length > 70),
+)
 
 function stateFor(choiceId: string): ChoiceState {
   if (game.phase === 'question') return 'idle'
@@ -138,6 +151,7 @@ watch(
           :text="choice.text"
           :hotkey="position + 1"
           :state="stateFor(choice.id)"
+          :compact="compactChoices"
           @pick="game.answer(choice.id)"
         />
       </section>

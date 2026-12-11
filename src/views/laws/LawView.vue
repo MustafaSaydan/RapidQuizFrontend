@@ -45,7 +45,7 @@ watchEffect(() => {
     </div>
 
     <article class="card flex flex-col gap-3 p-5 text-sm leading-relaxed text-secondary">
-      <p class="text-base text-primary">{{ law.summary }}</p>
+      <p class="text-[16px] text-primary">{{ law.summary }}</p>
 
       <h2 class="accent-text font-semibold">Bilmen gerekenler</h2>
       <ul class="list-disc pl-5">

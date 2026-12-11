@@ -42,7 +42,7 @@ const explanationParts = computed(() =>
 
     <PitchPlayer :scene="scene" />
 
-    <h3 class="font-display text-base font-semibold">{{ scene.question }}</h3>
+    <h3 class="font-display text-[16px] font-semibold">{{ scene.question }}</h3>
     <button
       v-for="(choice, i) in scene.choices"
       :key="i"

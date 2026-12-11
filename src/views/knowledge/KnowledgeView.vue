@@ -54,7 +54,7 @@ const heading = (index: number) => {
       <input
         v-model="query"
         type="search"
-        class="card w-full p-4 text-base text-primary"
+        class="card w-full p-4 text-[16px] text-primary"
         placeholder="Örn. kaleci geri pas, 8 saniye, elle gol"
         autocomplete="off"
         enterkeyhint="search"
@@ -70,7 +70,7 @@ const heading = (index: number) => {
         {{ heading(index) }}
       </h2>
       <article class="card flex flex-col gap-2 p-4 text-sm leading-relaxed text-secondary">
-        <h3 class="text-base font-semibold text-primary">{{ card.question }}</h3>
+        <h3 class="text-[16px] font-semibold text-primary">{{ card.question }}</h3>
         <p><RichText :text="card.answer" /></p>
         <p class="flex flex-wrap items-center justify-between gap-2 text-xs">
           <span>Kural {{ card.law }} · sayfa {{ card.pages }}</span>

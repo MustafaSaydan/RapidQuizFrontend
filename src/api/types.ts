@@ -131,10 +131,12 @@ export interface SessionResult {
   finished_at: string | null
   score_submitted: boolean
   provisional_rank: number | null
-  /** Sınav alanları yalnızca sınav oturumlarında gelir (API §2.11). */
+  /** Sınav formatı — yalnızca sınav oturumlarında gelir (API §2.11). */
   exam?: string
-  pass_mark?: number
-  passed?: boolean
+  /** Geçme notu (%). Artık her modda gelir (API §2.14). */
+  pass_mark: number
+  /** null: karar verilemedi — oturum, geçme notu sınavlara özelken açılmış. */
+  passed: boolean | null
   breakdown: BreakdownRow[]
 }
 

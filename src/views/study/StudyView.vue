@@ -4,7 +4,7 @@ import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import { ApiError } from '@/api/client'
-import { createStudySession, submitAnswer } from '@/api/endpoints'
+import { createStudySession, fetchSession, submitAnswer } from '@/api/endpoints'
 import type { AnswerResult, ServedQuestion, SessionCounters } from '@/api/types'
 import AppSpinner from '@/components/AppSpinner.vue'
 import ChoiceButton from '@/components/ChoiceButton.vue'
@@ -27,6 +27,9 @@ const picked = ref<string | null>(null)
 const total = ref(0)
 const busy = ref(false)
 const done = ref(false)
+/** Geçti/kaldı. Sunucudan alınır: eşik ürün kuralıdır, istemci hesaplamaz. */
+const passed = ref<boolean | null>(null)
+const passMark = ref(0)
 const error = ref('')
 let sessionId = ''
 let token = ''
@@ -34,6 +37,7 @@ let token = ''
 async function start(): Promise<void> {
   error.value = ''
   done.value = false
+  passed.value = null
   question.value = null
   answer.value = null
   counters.value = null
@@ -71,9 +75,26 @@ async function pick(choiceId: string): Promise<void> {
   }
 }
 
+/** Oturum bitince sonucu sorar; geçme kararı sunucuda verilir (API §2.14).
+ *  Sessizce başarısız olur: çalışma ekranı damga olmadan da tamdır. */
+async function loadVerdict(): Promise<void> {
+  try {
+    const body = await fetchSession(sessionId, token)
+    // `?? null`: alan hiç gelmezse (sunucu bu kodun öncesindeyse) undefined
+    // gelir ve damga "Başarısız" diye çizilirdi — sıfır doğruyla bile yanlış.
+    if (body.result) {
+      passed.value = body.result.passed ?? null
+      passMark.value = body.result.pass_mark
+    }
+  } catch {
+    passed.value = null
+  }
+}
+
 function next(): void {
   if (!upcoming.value) {
     done.value = true
+    void loadVerdict()
     return
   }
   question.value = upcoming.value
@@ -123,6 +144,16 @@ onMounted(() => {
       <p class="tabular">
         <strong>{{ counters.correct_count }}</strong> doğru ·
         <strong>{{ counters.wrong_count }}</strong> yanlış
+      </p>
+      <p
+        v-if="passed === true || passed === false"
+        class="font-display text-lg font-bold"
+        :style="{ color: passed ? 'var(--success)' : 'var(--danger)' }"
+      >
+        {{ passed ? 'Başarılı' : 'Başarısız' }}
+        <span class="font-body text-sm font-normal text-secondary">
+          · geçme notu %{{ passMark }}
+        </span>
       </p>
       <button type="button" class="btn btn-primary" @click="start">Yeniden çalış</button>
       <RouterLink class="btn btn-secondary" :to="{ name: 'studyTopics' }">Konular</RouterLink>

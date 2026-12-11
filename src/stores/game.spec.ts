@@ -100,6 +100,8 @@ function answerResponse(index: number, options: { last?: boolean } = {}): Answer
             finished_at: '2026-11-28T10:00:20Z',
             score_submitted: false,
             provisional_rank: 1,
+            pass_mark: 70,
+            passed: true,
             breakdown: [],
           },
         }

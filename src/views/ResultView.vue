@@ -59,7 +59,7 @@ function replay(): void {
         <span class="tabular text-lg text-muted">/ {{ result.max_score }}</span>
       </p>
       <p
-        v-if="result.passed !== undefined"
+        v-if="result.passed !== null && result.passed !== undefined"
         class="font-display text-lg font-bold"
         :style="{ color: result.passed ? 'var(--success)' : 'var(--danger)' }"
       >

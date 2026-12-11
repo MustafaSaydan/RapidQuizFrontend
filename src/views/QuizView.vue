@@ -113,9 +113,7 @@ watch(
           <ProgressDots
             :total="game.totalQuestions"
             :current="game.question.index"
-            :correct="game.correctCount"
-            :wrong="game.wrongCount"
-            :timeout="game.timeoutCount"
+            :outcomes="game.outcomes"
           />
           <span class="tabular font-display text-sm font-semibold text-secondary">
             {{ game.score }} puan

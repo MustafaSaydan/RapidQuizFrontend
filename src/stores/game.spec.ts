@@ -286,6 +286,54 @@ describe('game store', () => {
     expect(game.phase).toBe('question')
   })
 
+  it('yeni soru gelince önceki geri bildirim silinir', async () => {
+    // Ekranda 2. soru dururken 1. sorunun "Doğru · +185" satırı ve açıklaması
+    // altta kalıyordu.
+    createSession.mockResolvedValue(startResponse)
+    submitAnswer.mockResolvedValue(answerResponse(1))
+    const game = useGameStore()
+    await game.start('yazilim')
+
+    const pending = game.answer('c_1_1')
+    await vi.advanceTimersByTimeAsync(FEEDBACK_MS)
+    await pending
+
+    expect(game.question?.index).toBe(2)
+    expect(game.lastAnswer).toBeNull()
+  })
+
+  it('sonuçlar soru sırasına göre tutulur', async () => {
+    // Sayaçlardan türetilince (önce doğrular, sonra yanlışlar) 1. soru yanlış
+    // 2. soru doğru olduğunda doğru cevap kırmızı görünüyordu.
+    createSession.mockResolvedValue(startResponse)
+    submitAnswer.mockResolvedValue(wrongAnswerResponse(1))
+    startNextQuestion.mockResolvedValue({
+      question: question(2),
+      session: {
+        status: 'in_progress',
+        answered_count: 1,
+        score: 0,
+        correct_count: 0,
+        wrong_count: 1,
+        timeout_count: 0,
+      },
+    })
+    const game = useGameStore()
+    await game.start('yazilim')
+
+    const wrong = game.answer('c_1_2')
+    await vi.advanceTimersByTimeAsync(FEEDBACK_MS)
+    await wrong
+    await game.continueToNext()
+
+    submitAnswer.mockResolvedValue(answerResponse(2))
+    const right = game.answer('c_2_1')
+    await vi.advanceTimersByTimeAsync(FEEDBACK_MS)
+    await right
+
+    expect(game.outcomes).toEqual(['wrong', 'correct'])
+  })
+
   it('son cevapta oyun biter ve sonuç gelir', async () => {
     createSession.mockResolvedValue(startResponse)
     const game = useGameStore()

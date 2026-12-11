@@ -38,6 +38,9 @@ export type GamePhase =
   | 'finished'
   | 'error'
 
+/** Tek bir sorunun sonucu. `unknown`: sayfa yenilendi, sıra bilinmiyor. */
+export type QuestionOutcome = 'correct' | 'wrong' | 'timeout' | 'unknown'
+
 const STORAGE_KEY = 'rq_session'
 /** Doğru cevapta geri bildirim bu kadar görünür, sonra sıradaki soruya geçilir.
  *  Sunucu sıradaki sorunun süresini aynı kadar ileri kaydırır, böylece bu
@@ -93,6 +96,13 @@ export const useGameStore = defineStore('game', () => {
   const error = ref<ApiError | null>(null)
   const selectedChoiceId = ref<string | null>(null)
   const lastEntryRank = ref<number | null>(null)
+  /** Soru sırasına göre sonuçlar; `outcomes[0]` 1. sorunundur.
+   *
+   *  Sayaçlardan (correct/wrong/timeout) türetilemez: sayaçlar hangi sorunun
+   *  ne olduğunu söylemez. Türetilince ilerleme noktaları önce bütün
+   *  doğruları, sonra yanlışları boyuyordu — 1. soru yanlış, 2. doğru
+   *  olduğunda doğru cevap kırmızı görünüyordu. */
+  const outcomes = ref<QuestionOutcome[]>([])
 
   const index = computed(() => question.value?.index ?? 0)
   const isAnswerable = computed(() => phase.value === 'question' && question.value !== null)
@@ -115,12 +125,16 @@ export const useGameStore = defineStore('game', () => {
     result.value = null
     error.value = null
     selectedChoiceId.value = null
+    outcomes.value = []
     writeStored(null)
   }
 
   function applyQuestion(next: ServedQuestion | null): void {
     question.value = next
     selectedChoiceId.value = null
+    // Önceki sorunun geri bildirimi yeni sorunun altında kalmasın: ekranda
+    // "Doğru · +185" ile başka bir sorunun açıklaması duruyordu.
+    lastAnswer.value = null
     deadlineAt.value = next ? Date.now() + next.remaining_ms : null
   }
 
@@ -176,6 +190,11 @@ export const useGameStore = defineStore('game', () => {
       totalQuestions.value = body.session.total_questions
       score.value = body.session.score
       answeredCount.value = body.session.answered_count
+      // Sunucu devam yanıtında soru soru sonuç vermez, yalnızca sayaç verir.
+      // Hangi sorunun ne olduğunu uydurmak yerine bilinmiyor diyoruz.
+      outcomes.value = Array.from<QuestionOutcome>({
+        length: body.session.answered_count,
+      }).fill('unknown')
 
       if (body.session.status === 'finished') {
         result.value = body.result ?? null
@@ -227,6 +246,13 @@ export const useGameStore = defineStore('game', () => {
       })
 
       lastAnswer.value = body.answer
+      // Noktalar soru sırasına göre boyanır; dizine yazmak tekrar gönderimde
+      // de aynı yere denk gelir.
+      outcomes.value[currentQuestion.index - 1] = body.answer.status === 'timeout'
+        ? 'timeout'
+        : body.answer.is_correct
+          ? 'correct'
+          : 'wrong'
       score.value = body.session.score
       correctCount.value = body.session.correct_count
       wrongCount.value = body.session.wrong_count
@@ -282,7 +308,6 @@ export const useGameStore = defineStore('game', () => {
     phase.value = 'loading'
     try {
       const body = await startNextQuestion(sessionId.value, token.value)
-      lastAnswer.value = null
       applyQuestion(body.question)
       phase.value = 'question'
     } catch (caught) {
@@ -339,6 +364,7 @@ export const useGameStore = defineStore('game', () => {
     error,
     selectedChoiceId,
     lastEntryRank,
+    outcomes,
     // türetilmiş
     index,
     isAnswerable,

@@ -1,20 +1,33 @@
 <script setup lang="ts">
-/** İlerleme noktaları — docs/05-tasarim-sistemi.md §4.3. */
+/** İlerleme noktaları — docs/05-tasarim-sistemi.md §4.3.
+ *
+ *  Her nokta kendi sorusunun sonucunu gösterir. Eskiden sayaçlardan
+ *  türetiliyordu (önce bütün doğrular, sonra yanlışlar boyanıyordu); sayaçlar
+ *  hangi sorunun ne olduğunu söylemediği için 1. soru yanlış, 2. soru doğru
+ *  olduğunda doğru cevap kırmızı görünüyordu.
+ */
+import type { QuestionOutcome } from '@/stores/game'
+
 const props = defineProps<{
   total: number
   current: number
-  correct: number
-  wrong: number
-  timeout: number
+  /** Soru sırasına göre sonuçlar; eksik dizin = henüz cevaplanmadı. */
+  outcomes: QuestionOutcome[]
 }>()
 
 function toneFor(position: number): string {
-  // Cevaplananlar sırayla boyanır: doğrular, sonra yanlışlar, sonra boşlar.
-  if (position <= props.correct) return 'var(--success)'
-  if (position <= props.correct + props.wrong) return 'var(--danger)'
-  if (position <= props.correct + props.wrong + props.timeout) return 'var(--text-muted)'
-  if (position === props.current) return 'var(--accent)'
-  return 'var(--border-subtle)'
+  switch (props.outcomes[position - 1]) {
+    case 'correct':
+      return 'var(--success)'
+    case 'wrong':
+      return 'var(--danger)'
+    // Sayfa yenilendiğinde sunucu soru soru sonuç vermiyor; boş geçilenle aynı
+    // sönük renk, yanlış bir iddiada bulunmamak için.
+    case 'timeout':
+    case 'unknown':
+      return 'var(--text-muted)'
+  }
+  return position === props.current ? 'var(--accent)' : 'var(--border-subtle)'
 }
 </script>
 

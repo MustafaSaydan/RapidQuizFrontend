@@ -71,10 +71,6 @@ import { CONTACT_EMAIL, LAST_UPDATED, OPERATOR_NAME } from '@/legal'
     <ul>
       <li>DigitalOcean: sunucu ve veritabanı barındırma (Frankfurt, Almanya).</li>
       <li>Cloudflare: barındırma altyapısının önündeki ağ ve güvenlik katmanı.</li>
-      <li>
-        Google Fonts: web sitesi yazı tiplerini Google sunucularından yükler; bu sırada IP adresin
-        Google’a iletilir.
-      </li>
     </ul>
     <p>Verileri satmıyoruz.</p>
 

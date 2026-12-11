@@ -30,6 +30,14 @@ onMounted(() => {
 
     <p class="font-display text-xl font-semibold">Futbol Oyun Kuralları ve Hakemlik</p>
 
+    <!-- İlk gelen kişi iki saniyede ne olduğunu anlasın: üstteki satır bir
+         başlık, bu bir vaat. Kart sayısı gibi değişen bir sayı YAZILMAZ —
+         bilgi bankası ayrı bir parçada, onu ana sayfaya çekmek paketi büyütür. -->
+    <p class="text-sm text-secondary">
+      Hakemler, hakem adayları ve futbolseverler için 2026/27 Oyun Kuralları. Yarışma, sınav,
+      animasyonlu pozisyonlar ve bilgi bankası — kayıt yok, ücretsiz.
+    </p>
+
     <p v-if="showHelp" class="card p-4 text-sm text-secondary">
       <strong class="text-primary">Yarışma: 20 soru, soru başına 15 saniye.</strong><br />
       Ne kadar çabuk doğru cevap verirsen o kadar çok puan. Kayıt gerekmez; oyun sonunda

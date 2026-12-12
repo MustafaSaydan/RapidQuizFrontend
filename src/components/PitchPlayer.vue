@@ -98,13 +98,158 @@ const FILL: Record<string, string> = {
  */
 const actors = computed(() =>
   props.scene.actors
-    .map((actor) => ({ ...actor, at: positionAt(actor, t.value) }))
+    .map((actor) => ({
+      ...actor,
+      at: positionAt(actor, t.value),
+      fig: figureFor(actor, t.value),
+    }))
     .sort((a, b) => {
       if (a.kind === 'ball') return 1
       if (b.kind === 'ball') return -1
       return a.at.y - b.at.y
     }),
 )
+
+/**
+ * İnsan figürü — "saha içi" görünümünde oyuncu çizimi.
+ *
+ * Eskiden oyuncu bir sap ve üstünde numaralı büyük bir daireydi; harita
+ * iğnesi gibi okunuyordu. Baş küçülüp gövde uzayınca insan siluetine
+ * benziyor, ama numara başa sığmaz oluyor — bu yüzden numara **formaya**
+ * taşındı. Futbolda zaten orada durur, dolayısıyla kayıp değil kazanç.
+ *
+ * Yön VERİDEN GELMEZ, hareketten türetilir: oyuncu nereye gidiyorsa oraya
+ * bakar; duruyorsa topa döner. Böylece 127 sahnenin hiçbirine dokunmadan
+ * yön bilgisi kazanılıyor. Hakemlik açısından yön figürden bile önemlidir:
+ * oyuncunun nereye baktığı, omzunun ve kolunun duruşu kararın kendisidir.
+ *
+ * Kamera yan çizginin arkasında olduğu için ekranın yatay ekseni sahanın
+ * uzunluğu, derinlik ekseni genişliğidir: x yönüne bakan oyuncu PROFİLDEN,
+ * y yönüne bakan KARŞIDAN görünür. Gövde genişliği buna göre değişir.
+ */
+const FIGURE = {
+  /** Toplam boy (plan birimi). 20'den 34'e çıktı: 20'de figür cüce kalıyor,
+   * 30'da forma numarası okunmuyordu (ölçüldü, 12.12.2026). */
+  height: 34,
+  hip: 0.46,
+  shoulder: 0.78,
+  head: 0.9,
+  headR: 0.085,
+} as const
+
+/** Aktörün o andaki bakış yönü (plan koordinatında birim vektör). */
+function facingAt(actor: Position['actors'][number], time: number): { dx: number; dy: number } {
+  const DT = 90
+  const a = positionAt(actor, Math.max(0, time - DT))
+  const b = positionAt(actor, Math.min(props.scene.durationMs, time + DT))
+  const dx = b.x - a.x
+  const dy = b.y - a.y
+  const hiz = Math.hypot(dx, dy)
+  if (hiz > 0.6) return { dx: dx / hiz, dy: dy / hiz }
+  // Duruyor: topa dönsün. Top da yoksa hücum yönüne baksın.
+  const ball = props.scene.actors.find((x) => x.kind === 'ball')
+  if (ball) {
+    const bp = positionAt(ball, time)
+    const me = positionAt(actor, time)
+    const ux = bp.x - me.x
+    const uy = bp.y - me.y
+    const u = Math.hypot(ux, uy)
+    if (u > 0.01) return { dx: ux / u, dy: uy / u }
+  }
+  return { dx: 1, dy: 0 }
+}
+
+/** Adım uzunluğu hıza bağlı: koşan oyuncunun bacakları açılsın. */
+function speedAt(actor: Position['actors'][number], time: number): number {
+  const DT = 90
+  const a = positionAt(actor, Math.max(0, time - DT))
+  const b = positionAt(actor, Math.min(props.scene.durationMs, time + DT))
+  return Math.min(1, Math.hypot(b.x - a.x, b.y - a.y) / 9)
+}
+
+interface Figure {
+  govde: string
+  uzuvlar: string
+  bashX: number
+  bashY: number
+  bashR: number
+  etiketX: number
+  etiketY: number
+  etiketPunto: number
+  rozetX: number
+  rozetY: number
+  rozetR: number
+  halkaY: number
+  halkaR: number
+}
+
+function figureFor(actor: Position['actors'][number], time: number): Figure {
+  const at = positionAt(actor, time)
+  const pr = proj(at.x, at.y)
+  const s = pr.s
+  const F = FIGURE
+  const H = F.height * s
+  const yon = facingAt(actor, time)
+  const hiz = speedAt(actor, time)
+
+  // Karşıdan bakınca gövde geniş, profilden bakınca dar.
+  const karsi = Math.abs(yon.dy)
+  const en = 0.45 + 0.55 * karsi
+  // Ekranda öne doğru kayma: x yönü ekranda yatay kaldığı için doğrudan dx.
+  const one = yon.dx
+
+  const yer = pr.y
+  const kalca = yer - F.hip * H
+  const omuz = yer - F.shoulder * H
+  const bas = yer - F.head * H
+
+  const omuzYari = 4.6 * s * en
+  const kalcaYari = 3.5 * s * en
+  const merkez = pr.x
+
+  const govde = [
+    `M ${(merkez - omuzYari).toFixed(1)} ${omuz.toFixed(1)}`,
+    `L ${(merkez + omuzYari).toFixed(1)} ${omuz.toFixed(1)}`,
+    `L ${(merkez + kalcaYari).toFixed(1)} ${kalca.toFixed(1)}`,
+    `L ${(merkez - kalcaYari).toFixed(1)} ${kalca.toFixed(1)}`,
+    'Z',
+  ].join(' ')
+
+  // Bacaklar: adım hıza göre açılır, öne giden ayak bakış yönünde.
+  const adim = (1.2 + 3.2 * hiz) * s
+  const bacakArka = merkez - adim * (one >= 0 ? 1 : -1) * 0.8
+  const bacakOn = merkez + adim * (one >= 0 ? 1 : -1)
+  // Kollar: omuzdan aşağı, öne giden kol bakış yönünde.
+  const kolY = kalca + 1.2 * s
+  const kolSol = merkez - omuzYari - (1.4 + 1.6 * hiz) * s + one * 1.6 * s
+  const kolSag = merkez + omuzYari + (1.4 + 1.6 * hiz) * s + one * 1.6 * s
+
+  const uzuvlar = [
+    `M ${merkez.toFixed(1)} ${kalca.toFixed(1)} L ${bacakOn.toFixed(1)} ${yer.toFixed(1)}`,
+    `M ${merkez.toFixed(1)} ${kalca.toFixed(1)} L ${bacakArka.toFixed(1)} ${yer.toFixed(1)}`,
+    `M ${(merkez - omuzYari * 0.8).toFixed(1)} ${(omuz + 0.6 * s).toFixed(1)} L ${kolSol.toFixed(1)} ${kolY.toFixed(1)}`,
+    `M ${(merkez + omuzYari * 0.8).toFixed(1)} ${(omuz + 0.6 * s).toFixed(1)} L ${kolSag.toFixed(1)} ${kolY.toFixed(1)}`,
+  ].join(' ')
+
+  return {
+    govde,
+    uzuvlar,
+    // Baş bakış yönüne doğru hafif kayar: profilden bakan oyuncu belli olsun.
+    bashX: merkez + one * 1.7 * s,
+    bashY: bas,
+    bashR: F.headR * H,
+    // Numara formada DEĞİL, başın üstünde rozette: 488 px'lik gerçek boyutta
+    // forma numarası okunmuyordu (ölçüldü). Yayın grafikleri de böyle yapar.
+    etiketX: merkez,
+    etiketY: bas - 6.5 * s + 3.2 * s,
+    etiketPunto: 9 * s,
+    rozetX: merkez,
+    rozetY: bas - 6.5 * s,
+    rozetR: 8.6 * s,
+    halkaY: yer - 0.55 * H,
+    halkaR: 0.62 * H,
+  }
+}
 
 const visibleMarks = computed(() =>
   props.scene.marks.filter((mark) => t.value >= mark.from && t.value <= mark.to),
@@ -212,46 +357,60 @@ const total = computed(() => (props.scene.durationMs / 1000).toFixed(1))
           <line :x1="goal.frontA.top.x" :y1="goal.frontA.top.y" :x2="goal.frontB.top.x" :y2="goal.frontB.top.y" />
         </g>
 
-        <!-- Aktörler: gölge, gövde, baş -->
+        <!-- Aktörler: gölge, bacak/kol, gövde, baş. Numara formada. -->
         <g v-for="actor in actors" :key="`f${actor.id}`">
           <ellipse
             :cx="proj(actor.at.x, actor.at.y).x"
             :cy="proj(actor.at.x, actor.at.y).y"
-            :rx="(actor.kind === 'ball' ? 4.5 : 8.5) * proj(actor.at.x, actor.at.y).s"
-            :ry="(actor.kind === 'ball' ? 1.8 : 3.4) * proj(actor.at.x, actor.at.y).s"
+            :rx="(actor.kind === 'ball' ? 4.5 : 7) * proj(actor.at.x, actor.at.y).s"
+            :ry="(actor.kind === 'ball' ? 1.8 : 2.6) * proj(actor.at.x, actor.at.y).s"
             fill="#040D08"
             fill-opacity="0.5"
           />
           <template v-if="actor.kind !== 'ball'">
-            <line
-              :x1="proj(actor.at.x, actor.at.y).x"
-              :y1="proj(actor.at.x, actor.at.y).y"
-              :x2="proj(actor.at.x, actor.at.y).x"
-              :y2="proj(actor.at.x, actor.at.y).y - PERSPECTIVE.playerLift * proj(actor.at.x, actor.at.y).s"
+            <path
+              :d="actor.fig.uzuvlar"
               :stroke="FILL[actor.kind]"
-              :stroke-width="3.4 * proj(actor.at.x, actor.at.y).s"
+              :stroke-width="2.1 * proj(actor.at.x, actor.at.y).s"
               stroke-linecap="round"
+              fill="none"
             />
-            <circle
-              :cx="proj(actor.at.x, actor.at.y).x"
-              :cy="proj(actor.at.x, actor.at.y).y - PERSPECTIVE.playerLift * proj(actor.at.x, actor.at.y).s"
-              :r="9.5 * proj(actor.at.x, actor.at.y).s"
+            <path
+              :d="actor.fig.govde"
               :fill="FILL[actor.kind]"
               stroke="#0B0A1F"
-              :stroke-width="1.8 * proj(actor.at.x, actor.at.y).s"
+              :stroke-width="0.8 * proj(actor.at.x, actor.at.y).s"
+              stroke-linejoin="round"
             />
-            <text
-              v-if="actor.label"
-              :x="proj(actor.at.x, actor.at.y).x"
-              :y="proj(actor.at.x, actor.at.y).y - PERSPECTIVE.playerLift * proj(actor.at.x, actor.at.y).s + 3.4 * proj(actor.at.x, actor.at.y).s"
-              text-anchor="middle"
-              :font-size="9.5 * proj(actor.at.x, actor.at.y).s"
-              font-weight="700"
-              fill="#0B0A1F"
-              font-family="system-ui,sans-serif"
-            >
-              {{ actor.label }}
-            </text>
+            <circle
+              :cx="actor.fig.bashX"
+              :cy="actor.fig.bashY"
+              :r="actor.fig.bashR"
+              :fill="FILL[actor.kind]"
+              stroke="#0B0A1F"
+              :stroke-width="0.7 * proj(actor.at.x, actor.at.y).s"
+            />
+            <template v-if="actor.label">
+              <circle
+                :cx="actor.fig.rozetX"
+                :cy="actor.fig.rozetY"
+                :r="actor.fig.rozetR"
+                :fill="FILL[actor.kind]"
+                stroke="#0B0A1F"
+                :stroke-width="1.6 * proj(actor.at.x, actor.at.y).s"
+              />
+              <text
+                :x="actor.fig.etiketX"
+                :y="actor.fig.etiketY"
+                text-anchor="middle"
+                :font-size="actor.fig.etiketPunto"
+                font-weight="700"
+                fill="#0B0A1F"
+                font-family="system-ui,sans-serif"
+              >
+                {{ actor.label }}
+              </text>
+            </template>
           </template>
           <circle
             v-else

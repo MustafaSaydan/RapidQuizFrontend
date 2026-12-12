@@ -478,27 +478,50 @@ const total = computed(() => (props.scene.durationMs / 1000).toFixed(1))
 
         <!-- Aktörler: top en üstte kalsın diye sona bırakılıyor -->
         <g v-for="actor in actors" :key="actor.id">
-          <circle
-            v-if="actor.kind !== 'ball'"
-            :cx="actor.at.x"
-            :cy="actor.at.y"
-            r="9.5"
-            :fill="FILL[actor.kind]"
-            stroke="#0B0A1F"
-            stroke-width="2"
-          />
-          <text
-            v-if="actor.kind !== 'ball' && actor.label"
-            :x="actor.at.x"
-            :y="actor.at.y + 3.5"
-            text-anchor="middle"
-            font-size="9"
-            font-weight="700"
-            fill="#0B0A1F"
-            font-family="system-ui,sans-serif"
-          >
-            {{ actor.label }}
-          </text>
+          <!--
+            Kuşbakışı oyuncu da insan figürüdür: yukarıdan bakınca görünen
+            şey omuzlar ve baştır. Soru bankasındaki statik şemalarla
+            BİREBİR aynı ölçüler kullanılır (6.5 x 10 gövde, 3.2 baş) —
+            aynı sayfada iki ayrı çizim dili olmasın diye.
+
+            Gövde bilerek dikeydir: oyuncular kalelere doğru bakar ve
+            yatay ayak izi dar kalır. Ofsayt çizgisi dikey olduğu için
+            hiza ancak böyle okunur; yatay bir gövde onu bulanıklaştırır.
+          -->
+          <template v-if="actor.kind !== 'ball'">
+            <ellipse
+              :cx="actor.at.x"
+              :cy="actor.at.y"
+              rx="6.5"
+              ry="10"
+              :fill="FILL[actor.kind]"
+              stroke="#0B0A1F"
+              stroke-width="1.6"
+            />
+            <circle :cx="actor.at.x" :cy="actor.at.y" r="3.2" fill="#15132B" />
+          </template>
+          <!-- Numara artık gövdenin içine sığmaz: başın üstünde rozete taşındı -->
+          <template v-if="actor.kind !== 'ball' && actor.label">
+            <circle
+              :cx="actor.at.x"
+              :cy="actor.at.y - 15"
+              r="6.5"
+              fill="#0B0A1F"
+              :stroke="FILL[actor.kind]"
+              stroke-width="1.5"
+            />
+            <text
+              :x="actor.at.x"
+              :y="actor.at.y - 12"
+              text-anchor="middle"
+              font-size="8.5"
+              font-weight="700"
+              fill="#F8FAFC"
+              font-family="system-ui,sans-serif"
+            >
+              {{ actor.label }}
+            </text>
+          </template>
         </g>
         <circle
           v-for="actor in actors.filter((a) => a.kind === 'ball')"

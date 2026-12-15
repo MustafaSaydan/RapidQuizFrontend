@@ -1,0 +1,74 @@
+# Animasyonlu pozisyonları videoya çevirir.
+#
+# Elle başlatılır: Actions sekmesi -> "Sahne videosu" -> Run workflow.
+# Çıktı, işin "Artifacts" bölümünde zip olarak iner.
+#
+# Burada çalışmasının sebebi ffmpeg'dir: koşucuda apt ile tek satırda
+# kurulur, geliştirme makinesine hiçbir şey kurmak gerekmez.
+
+name: Sahne videosu
+
+on:
+  workflow_dispatch:
+    inputs:
+      scene:
+        description: 'Tek sahne (örn. poz-11-1). Boş bırakılırsa hepsi.'
+        required: false
+        default: ''
+      fps:
+        description: 'Saniyedeki kare. Kaydırıcı adımı 20 ms olduğu için 25 veya 50 önerilir.'
+        required: false
+        default: '25'
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Bağımlılıklar
+        run: npm ci
+
+      - name: ffmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          ffmpeg -version | head -1
+
+      - name: Chrome'u doğrula
+        # Koşucu görüntüsünde Google Chrome kurulu gelir; yoksa iş burada
+        # anlaşılır bir hatayla dursun, kare döngüsünde değil.
+        run: |
+          which google-chrome || which chromium-browser || which chromium
+          google-chrome --version
+
+      - name: Siteyi derle
+        run: npm run build
+
+      - name: Sahneleri çiz
+        env:
+          CHROME_BIN: /usr/bin/google-chrome
+        run: |
+          node tools/scene-video.mjs \
+            --fps "${{ inputs.fps }}" \
+            ${{ inputs.scene && format('--scene {0}', inputs.scene) || '' }}
+
+      - name: Özet
+        run: |
+          ls -la video/*.mp4
+          for f in video/*.mp4; do
+            echo "$f -> $(ffprobe -v error -show_entries format=duration -of csv=p=0 "$f") sn"
+          done
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sahne-videolari
+          path: video/*.mp4
+          retention-days: 14

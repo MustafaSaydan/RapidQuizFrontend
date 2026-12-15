@@ -15,3 +15,6 @@ npm-debug.log*
 .idea/
 .vscode/
 .DS_Store
+
+# Sahne videosu ciktilari (tools/scene-video.mjs)
+video/

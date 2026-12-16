@@ -13,6 +13,18 @@ const router = createRouter({
       component: () => import('@/views/CountdownView.vue'),
     },
     {
+      // Meydan okuma bağlantısı: WhatsApp'tan gelen kişi buraya düşer (API §2.15).
+      path: '/meydan/:code',
+      name: 'challenge',
+      component: () => import('@/views/ChallengeView.vue'),
+    },
+    {
+      // Aynı geri sayım ekranı; oturumu meydan okumadan açar.
+      path: '/meydan/:code/basla',
+      name: 'challengeCountdown',
+      component: () => import('@/views/CountdownView.vue'),
+    },
+    {
       path: '/oyun/:sessionId',
       name: 'quiz',
       component: () => import('@/views/QuizView.vue'),

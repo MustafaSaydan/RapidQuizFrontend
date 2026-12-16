@@ -4,6 +4,8 @@ import { COLD_START_TIMEOUT_MS, request } from './client'
 import type {
   AnswerResponse,
   CategoryListResponse,
+  Challenge,
+  ChallengeDetail,
   DailyAnswer,
   DailyResponse,
   DeferNext,
@@ -149,4 +151,38 @@ export function fetchLeaderboard(params: {
   if (params.law) query.set('law', String(params.law))
   const suffix = query.toString()
   return request<Leaderboard>(`/leaderboard${suffix ? `?${suffix}` : ''}`)
+}
+
+
+// --- meydan okuma (API §2.15) ---------------------------------------------
+
+/** Biten yarışmadan meydan okuma üretir.
+ *
+ *  Takma ad skoru da kaydeder: skor henüz girilmemişse sunucu bu uçta
+ *  `ScoreEntry` oluşturur, ayrıca `submitScore` çağırmak gerekmez.
+ *  Sunucuda idempotenttir — ikinci çağrı aynı kodu döner.
+ */
+export function createChallenge(
+  sessionId: string,
+  token: string,
+  nickname: string,
+): Promise<{ challenge: Challenge }> {
+  return request<{ challenge: Challenge }>(`/sessions/${sessionId}/challenge`, {
+    method: 'POST',
+    body: { nickname },
+    token,
+  })
+}
+
+/** Meydan okumanın bilgisi ve tablosu. Soru İÇERMEZ. */
+export function fetchChallenge(code: string): Promise<ChallengeDetail> {
+  return request<ChallengeDetail>(`/challenges/${encodeURIComponent(code)}`)
+}
+
+/** Meydan okumanın sorularıyla oyun açar; yanıt POST /sessions ile aynı. */
+export function createChallengeSession(code: string): Promise<SessionStartResponse> {
+  return request<SessionStartResponse>(`/challenges/${encodeURIComponent(code)}/sessions`, {
+    method: 'POST',
+    timeoutMs: COLD_START_TIMEOUT_MS,
+  })
 }

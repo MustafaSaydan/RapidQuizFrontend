@@ -14,6 +14,8 @@ import { defineStore } from 'pinia'
 import { ApiError } from '@/api/client'
 import {
   createExamSession,
+  createChallenge,
+  createChallengeSession,
   createScenarioSession,
   createSession,
   fetchSession,
@@ -79,6 +81,9 @@ export const useGameStore = defineStore('game', () => {
   const category = ref<CategoryBrief | null>(null)
   /** Tek kurallık yarışmada kural no; genel yarışmada null. */
   const law = ref<number | null>(null)
+  /** Meydan okumadan açılan oyunda kod; genel yarışmada null (API §2.15).
+   *  Sonuç ekranı buna bakıp "tabloya dön" bağlantısını gösterir. */
+  const challengeCode = ref<string | null>(null)
   const totalQuestions = ref(20)
   const timeLimitMs = ref(5000)
   const maxScore = ref(4000)
@@ -115,6 +120,7 @@ export const useGameStore = defineStore('game', () => {
     token.value = null
     category.value = null
     law.value = null
+    challengeCode.value = null
     question.value = null
     deadlineAt.value = null
     score.value = 0
@@ -158,6 +164,7 @@ export const useGameStore = defineStore('game', () => {
     try {
       const body = await istek()
       law.value = body.session.law ?? null
+      challengeCode.value = body.session.challenge ?? null
       sessionId.value = body.session.id
       token.value = body.session.token
       category.value = body.session.category
@@ -182,6 +189,12 @@ export const useGameStore = defineStore('game', () => {
     )
   }
 
+  /** Meydan okuma: kodun sorularını aynı sırayla oynatır (API §2.15).
+   *  Soru seçimi sunucuda yapılmaz, kaynak oturumdan kopyalanır. */
+  function startChallenge(code: string): Promise<void> {
+    return begin(() => createChallengeSession(code))
+  }
+
   /** Senaryo modu: uzun pozisyon soruları, soru başına 75 sn (API §2.13).
    *  Havuz sunucuda ayrıdır; kısa sorular bu modda hiç gelmez. */
   function startScenario(categorySlug: string): Promise<void> {
@@ -202,6 +215,9 @@ export const useGameStore = defineStore('game', () => {
       token.value = targetToken
       category.value = body.session.category
       law.value = body.session.law ?? null
+      // Sayfa yenilenince de bilinmeli: sonuç ekranı buna bakıp oyuncuyu
+      // genel tabloya değil meydan okumanın tablosuna gönderiyor (API §2.15).
+      challengeCode.value = body.session.challenge ?? null
       totalQuestions.value = body.session.total_questions
       score.value = body.session.score
       answeredCount.value = body.session.answered_count
@@ -350,6 +366,17 @@ export const useGameStore = defineStore('game', () => {
     }
   }
 
+  /** Biten oyundan meydan okuma üretir ve kodunu döner (API §2.15).
+   *
+   *  Skoru da kaydeder: sunucu aynı uçta `ScoreEntry` oluşturuyor, bu yüzden
+   *  ayrıca `saveScore` çağrılmaz — çağrılsaydı ikincisi 409 alırdı. */
+  async function shareChallenge(nickname: string): Promise<string> {
+    if (!sessionId.value || !token.value) throw new Error('Oturum yok')
+    const body = await createChallenge(sessionId.value, token.value, nickname)
+    if (result.value) result.value.score_submitted = true
+    return body.challenge.code
+  }
+
   async function saveScore(nickname: string): Promise<void> {
     if (!sessionId.value || !token.value) return
     const body = await submitScore(sessionId.value, token.value, nickname)
@@ -363,6 +390,7 @@ export const useGameStore = defineStore('game', () => {
     token,
     category,
     law,
+    challengeCode,
     totalQuestions,
     timeLimitMs,
     maxScore,
@@ -386,6 +414,7 @@ export const useGameStore = defineStore('game', () => {
     hasSession,
     // aksiyonlar
     start,
+    startChallenge,
     startScenario,
     resume,
     answer,
@@ -393,6 +422,7 @@ export const useGameStore = defineStore('game', () => {
     continueToNext,
     finishEarly,
     saveScore,
+    shareChallenge,
     reset,
   }
 })

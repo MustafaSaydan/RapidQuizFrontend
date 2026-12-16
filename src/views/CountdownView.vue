@@ -20,6 +20,9 @@ let timer: ReturnType<typeof setInterval> | undefined
 
 async function begin() {
   const category = String(route.params.category)
+  // Meydan okuma yolunda kategori yerine kod gelir: sorular sunucuda
+  // seçilmez, kaynak oturumdan kopyalanır (API §2.15).
+  const challengeCode = typeof route.params.code === 'string' ? route.params.code : ''
 
   failed.value = null
   stepIndex.value = 0
@@ -29,11 +32,13 @@ async function begin() {
   }, STEP_MS)
 
   const [outcome] = await Promise.allSettled([
-    game.start(
-      category,
-      parseLaw(route.query.law),
-      typeof route.query.exam === 'string' ? route.query.exam : undefined,
-    ),
+    challengeCode
+      ? game.startChallenge(challengeCode)
+      : game.start(
+          category,
+          parseLaw(route.query.law),
+          typeof route.query.exam === 'string' ? route.query.exam : undefined,
+        ),
     new Promise((resolve) => setTimeout(resolve, STEP_MS * steps.length)),
   ])
 

@@ -17,6 +17,14 @@ const MAX = 16
 const STORAGE_KEY = 'rq_nickname'
 
 const sessionId = String(route.params.sessionId)
+/** `?meydan=1` ile gelindiyse ad hem skoru kaydeder hem meydan okumayı üretir.
+ *  Tek akış: 16.12.2026'da ölçüldü, boş bir tabloya kimse ad yazmıyor ama
+ *  arkadaşına meydan okumak için yazıyor (PRD "Ek: Meydan okuma"). */
+const challengeMode = route.query.meydan === '1'
+/** `?tablo=KOD` ile gelindiyse oyuncu bir meydan okumayı oynamıştır: adı
+ *  kaydedilir ve o meydan okumanın tablosuna dönülür. Genel skor tablosuna
+ *  gönderilseydi kendi satırını bulamazdı, kayıt orada görünmüyor. */
+const boardCode = typeof route.query.tablo === 'string' ? route.query.tablo : ''
 const nickname = ref('')
 const saving = ref(false)
 const problem = ref<string | null>(null)
@@ -38,17 +46,24 @@ async function save(): Promise<void> {
   saving.value = true
   problem.value = null
   try {
-    await game.saveScore(trimmed.value)
+    const code = challengeMode ? await game.shareChallenge(trimmed.value) : null
+    if (!challengeMode) await game.saveScore(trimmed.value)
     try {
       localStorage.setItem(STORAGE_KEY, trimmed.value)
     } catch {
       // önemsiz
     }
-    void router.replace({
-      name: 'leaderboard',
-      params: { category: game.category?.slug ?? '' },
-      query: { session: sessionId, ...lawQuery(game.law) },
-    })
+    void router.replace(
+      code
+        ? { name: 'challenge', params: { code }, query: { yeni: '1' } }
+        : boardCode
+          ? { name: 'challenge', params: { code: boardCode } }
+          : {
+              name: 'leaderboard',
+              params: { category: game.category?.slug ?? '' },
+              query: { session: sessionId, ...lawQuery(game.law) },
+            },
+    )
   } catch (error) {
     problem.value =
       error instanceof ApiError ? error.message : 'Skor kaydedilemedi, tekrar dene.'
@@ -61,11 +76,21 @@ async function save(): Promise<void> {
 <template>
   <main class="app-shell justify-center gap-6">
     <header class="flex flex-col items-center gap-2 text-center">
-      <h2 class="font-display text-2xl font-semibold">Skorun hazır</h2>
+      <h2 class="font-display text-2xl font-semibold">
+        {{ challengeMode ? 'Arkadaşına meydan oku' : 'Skorun hazır' }}
+      </h2>
       <p class="accent-text font-display text-5xl font-bold tabular">
         {{ game.result?.score ?? game.score }}
       </p>
-      <p class="text-sm text-secondary">Skor tablosunda görünecek adını yaz.</p>
+      <p class="text-sm text-secondary">
+        {{
+          challengeMode
+            ? 'Rakibinin göreceği adını yaz; skorun da tabloya girer.'
+            : boardCode
+              ? 'Meydan okuma tablosunda görünecek adını yaz.'
+              : 'Skor tablosunda görünecek adını yaz.'
+        }}
+      </p>
     </header>
 
     <form class="flex flex-col gap-3" @submit.prevent="save">
@@ -92,17 +117,23 @@ async function save(): Promise<void> {
 
       <button type="submit" class="btn btn-primary" :disabled="!valid || saving">
         <AppSpinner v-if="saving" :size="20" />
-        <span v-else>Kaydet ve sıralamayı gör</span>
+        <span v-else>
+          {{ challengeMode ? 'Bağlantıyı oluştur' : 'Kaydet ve sıralamayı gör' }}
+        </span>
       </button>
     </form>
 
     <RouterLink
       class="btn btn-text self-center"
-      :to="{
-          name: 'leaderboard',
-          params: { category: game.category?.slug ?? '' },
-          query: lawQuery(game.law),
-        }"
+      :to="
+        boardCode
+          ? { name: 'challenge', params: { code: boardCode } }
+          : {
+              name: 'leaderboard',
+              params: { category: game.category?.slug ?? '' },
+              query: lawQuery(game.law),
+            }
+      "
     >
       Şimdilik geç
     </RouterLink>

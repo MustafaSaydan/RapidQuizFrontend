@@ -85,8 +85,30 @@ function replay(): void {
     </section>
 
     <div class="flex flex-col gap-3">
+      <!-- Meydan okuma oyununda skor genel tabloya girmez: oyuncu kendi
+           satırını orada bulamazdı. Adı meydan okumanın tablosuna yazılır. -->
       <RouterLink
-        v-if="!result.score_submitted"
+        v-if="game.challengeCode && !result.score_submitted"
+        class="btn btn-primary"
+        :to="{
+          name: 'nickname',
+          params: { sessionId },
+          query: { tablo: game.challengeCode },
+        }"
+      >
+        <AppIcon name="users" :size="20" />
+        Meydan okuma tablosuna gir
+      </RouterLink>
+      <RouterLink
+        v-else-if="game.challengeCode"
+        class="btn btn-primary"
+        :to="{ name: 'challenge', params: { code: game.challengeCode } }"
+      >
+        <AppIcon name="users" :size="20" />
+        Meydan okuma tablosu
+      </RouterLink>
+      <RouterLink
+        v-else-if="!result.score_submitted"
         class="btn btn-primary"
         :to="{ name: 'nickname', params: { sessionId } }"
       >
@@ -106,6 +128,16 @@ function replay(): void {
         Skor tablosunu gör
       </RouterLink>
 
+      <!-- Meydan okuma: oyun zaten meydan okumadan açıldıysa gösterilmez,
+           o oturumdan yeni meydan okuma üretilemiyor (API §2.15). -->
+      <RouterLink
+        v-if="!game.challengeCode"
+        class="btn btn-secondary"
+        :to="{ name: 'nickname', params: { sessionId }, query: { meydan: '1' } }"
+      >
+        <AppIcon name="users" :size="20" />
+        Arkadaşına meydan oku
+      </RouterLink>
       <button type="button" class="btn btn-secondary" @click="replay">
         <AppIcon name="refresh" :size="20" />
         Tekrar oyna

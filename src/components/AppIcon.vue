@@ -15,6 +15,9 @@ const paths: Record<string, string> = {
   refresh: 'M3 12a9 9 0 0115.3-6.4M21 12a9 9 0 01-15.3 6.4M18 3v4h-4M6 21v-4h4',
   arrow: 'M5 12h14M13 6l6 6-6 6',
   back: 'M19 12H5M11 6l-6 6 6 6',
+  share: 'M4 13v6a1 1 0 001 1h14a1 1 0 001-1v-6M12 3v13M8 7l4-4 4 4',
+  users: 'M16 19v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2M9 9a3 3 0 100-6 3 3 0 000 6M22 19v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75',
+  copy: 'M9 9h10v12H9zM5 15H3V3h12v2',
 }
 
 const props = withDefaults(

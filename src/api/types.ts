@@ -57,6 +57,8 @@ export interface ExamFormat {
 export interface SessionStart {
   id: string
   law?: number | null
+  /** Meydan okumadan açıldıysa kodu; genel oyunda null (API §2.15). */
+  challenge?: string | null
   /** Sınav oturumuysa formatın slug'ı; değilse alan hiç gelmez. */
   exam?: string
   token: string
@@ -71,6 +73,8 @@ export interface SessionStart {
 export interface SessionState {
   id: string
   law?: number | null
+  /** Meydan okumadan açıldıysa kodu; genel oyunda null (API §2.15). */
+  challenge?: string | null
   category: CategoryBrief
   status: SessionStatus
   total_questions: number
@@ -259,4 +263,33 @@ export interface ApiErrorBody {
     i18n_key: string
     details: Record<string, unknown>
   }
+}
+
+
+// --- meydan okuma (API §2.15) ---------------------------------------------
+
+export interface Challenge {
+  code: string
+  creator_nickname: string
+  creator_score: number
+  creator_correct_count: number
+  category: CategoryBrief
+  law: number | null
+  total_questions: number
+  time_limit_ms: number
+  expires_at: string
+}
+
+export interface ChallengeBoardRow {
+  rank: number
+  nickname: string
+  score: number
+  correct_count: number
+  total_time_ms: number
+  is_creator: boolean
+}
+
+export interface ChallengeDetail {
+  challenge: Challenge
+  board: { total: number; entries: ChallengeBoardRow[] }
 }

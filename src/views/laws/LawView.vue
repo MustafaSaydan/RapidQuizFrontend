@@ -3,6 +3,7 @@
 import { computed, onMounted, watchEffect } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
+import ListenButton from '@/components/ListenButton.vue'
 import QuestionDiagram from '@/components/QuestionDiagram.vue'
 import RichText from '@/components/RichText.vue'
 import SiteFooter from '@/components/SiteFooter.vue'
@@ -25,6 +26,23 @@ const hasCards = computed(() => CARDS.some((card) => card.law === law.value?.no)
 const previous = computed(() => LAWS.find((item) => item.no === (law.value?.no ?? 0) - 1))
 const next = computed(() => LAWS.find((item) => item.no === (law.value?.no ?? 0) + 1))
 
+/** Sesli okunacak metin: sayfadaki kendi özetimiz, sırasıyla.
+ *  Resmî kural metni burada yok, olmayacak da (bkz. `src/speech.ts`). */
+const spokenText = computed(() => {
+  const item = law.value
+  if (!item) return ''
+  return [
+    `Kural ${item.no}. ${item.title}.`,
+    item.summary,
+    'Bilmen gerekenler.',
+    ...item.points,
+    'Sık karıştırılanlar.',
+    ...item.mixups,
+    'Örnek pozisyon.',
+    item.example.text,
+  ].join(' ')
+})
+
 watchEffect(() => {
   if (route.name === 'law' && !law.value) void router.replace({ name: 'laws' })
 })
@@ -39,9 +57,12 @@ watchEffect(() => {
       <RouterLink class="btn btn-text" :to="{ name: 'laws' }">Tüm kurallar</RouterLink>
     </header>
 
-    <div>
-      <p class="text-xs text-secondary">Kural {{ law.no }} · sezon {{ SEASON }}</p>
-      <h1 class="font-display text-2xl font-bold">{{ law.title }}</h1>
+    <div class="flex items-start justify-between gap-3">
+      <div>
+        <p class="text-xs text-secondary">Kural {{ law.no }} · sezon {{ SEASON }}</p>
+        <h1 class="font-display text-2xl font-bold">{{ law.title }}</h1>
+      </div>
+      <ListenButton :text="spokenText" />
     </div>
 
     <article class="card flex flex-col gap-3 p-5 text-sm leading-relaxed text-secondary">

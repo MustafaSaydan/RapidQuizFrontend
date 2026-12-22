@@ -3,6 +3,7 @@
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
+import ListenButton from '@/components/ListenButton.vue'
 import RichText from '@/components/RichText.vue'
 import SiteFooter from '@/components/SiteFooter.vue'
 import { CARDS } from '@/knowledge'
@@ -72,6 +73,7 @@ const heading = (index: number) => {
       <article class="card flex flex-col gap-2 p-4 text-sm leading-relaxed text-secondary">
         <h3 class="text-[16px] font-semibold text-primary">{{ card.question }}</h3>
         <p><RichText :text="card.answer" /></p>
+        <ListenButton small :text="`${card.question} ${card.answer}`" />
         <p class="flex flex-wrap items-center justify-between gap-2 text-xs">
           <span>Kural {{ card.law }} · sayfa {{ card.pages }}</span>
           <RouterLink class="accent-text font-semibold" :to="{ name: 'law', params: { no: card.law } }">

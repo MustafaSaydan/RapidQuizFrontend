@@ -5,6 +5,7 @@ import { useRoute, useRouter } from 'vue-router'
 
 import AppIcon from '@/components/AppIcon.vue'
 import AppSpinner from '@/components/AppSpinner.vue'
+import NicknameCard from '@/components/NicknameCard.vue'
 import ScoreCounter from '@/components/ScoreCounter.vue'
 import StatTile from '@/components/StatTile.vue'
 import { lawQuery } from '@/lawQuery'
@@ -37,6 +38,23 @@ onMounted(async () => {
     if (!resumed || !game.result) void router.replace({ name: 'home' })
   }
 })
+
+/** Ad kaydedilince gidilecek tablo: meydan okuma oyunuysa onun tablosu,
+ *  değilse genel skor tablosu (meydan okuma skoru oraya girmez, oyuncu
+ *  kendi satırını bulamazdı — API §2.15). */
+async function saveAndGo(nickname: string): Promise<void> {
+  await game.saveScore(nickname)
+  const code = game.challengeCode
+  void router.push(
+    code
+      ? { name: 'challenge', params: { code } }
+      : {
+          name: 'leaderboard',
+          params: { category: result.value?.category.slug ?? '' },
+          query: { session: sessionId, ...lawQuery(game.law) },
+        },
+  )
+}
 
 function replay(): void {
   const slug = game.category?.slug
@@ -84,23 +102,24 @@ function replay(): void {
       <StatTile label="en hızlı doğru" :value="seconds(result.fastest_correct_ms)" />
     </section>
 
+    <!-- Ad alanı burada duruyor; ayrı ekrana geçince insanlar yazmıyordu
+         (16-22.12.2026 ölçümü, bkz. NicknameCard.vue). -->
+    <NicknameCard
+      v-if="!result.score_submitted"
+      :title="game.challengeCode ? 'Meydan okuma tablosuna gir' : 'Skorunu kaydet'"
+      :hint="
+        game.challengeCode
+          ? 'Meydan okuma tablosunda görünecek adın.'
+          : 'Skor tablosunda görünecek adın.'
+      "
+      :action="game.challengeCode ? 'Kaydet ve tabloya gir' : 'Kaydet ve sıralamayı gör'"
+      :save="saveAndGo"
+    />
+
     <div class="flex flex-col gap-3">
-      <!-- Meydan okuma oyununda skor genel tabloya girmez: oyuncu kendi
-           satırını orada bulamazdı. Adı meydan okumanın tablosuna yazılır. -->
+      <!-- Kayıttan sonra tek birincil iş kalır: tabloyu görmek. -->
       <RouterLink
-        v-if="game.challengeCode && !result.score_submitted"
-        class="btn btn-primary"
-        :to="{
-          name: 'nickname',
-          params: { sessionId },
-          query: { tablo: game.challengeCode },
-        }"
-      >
-        <AppIcon name="users" :size="20" />
-        Meydan okuma tablosuna gir
-      </RouterLink>
-      <RouterLink
-        v-else-if="game.challengeCode"
+        v-if="result.score_submitted && game.challengeCode"
         class="btn btn-primary"
         :to="{ name: 'challenge', params: { code: game.challengeCode } }"
       >
@@ -108,15 +127,7 @@ function replay(): void {
         Meydan okuma tablosu
       </RouterLink>
       <RouterLink
-        v-else-if="!result.score_submitted"
-        class="btn btn-primary"
-        :to="{ name: 'nickname', params: { sessionId } }"
-      >
-        <AppIcon name="trophy" :size="20" />
-        Skor tablosuna gir
-      </RouterLink>
-      <RouterLink
-        v-else
+        v-else-if="result.score_submitted"
         class="btn btn-primary"
         :to="{
           name: 'leaderboard',
@@ -142,6 +153,22 @@ function replay(): void {
         <AppIcon name="refresh" :size="20" />
         Tekrar oyna
       </button>
+      <!-- Kaydetmek istemeyen de tabloyu görebilsin, ama ikincil kalsın. -->
+      <RouterLink
+        v-if="!result.score_submitted"
+        class="btn btn-text self-center"
+        :to="
+          game.challengeCode
+            ? { name: 'challenge', params: { code: game.challengeCode } }
+            : {
+                name: 'leaderboard',
+                params: { category: result.category.slug },
+                query: lawQuery(game.law),
+              }
+        "
+      >
+        Kaydetmeden tabloyu gör
+      </RouterLink>
       <RouterLink class="btn btn-text self-center" :to="{ name: 'home' }">
         Ana sayfa
       </RouterLink>

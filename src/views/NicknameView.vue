@@ -6,15 +6,19 @@ import { useRoute, useRouter } from 'vue-router'
 import { ApiError } from '@/api/client'
 import AppSpinner from '@/components/AppSpinner.vue'
 import { lawQuery } from '@/lawQuery'
+import {
+  MAX_LENGTH,
+  MIN_LENGTH,
+  isValidNickname,
+  normalizeNickname,
+  rememberNickname,
+  storedNickname,
+} from '@/nickname'
 import { useGameStore } from '@/stores/game'
 
 const route = useRoute()
 const router = useRouter()
 const game = useGameStore()
-
-const MIN = 2
-const MAX = 16
-const STORAGE_KEY = 'rq_nickname'
 
 const sessionId = String(route.params.sessionId)
 /** `?meydan=1` ile gelindiyse ad hem skoru kaydeder hem meydan okumayı üretir.
@@ -29,15 +33,11 @@ const nickname = ref('')
 const saving = ref(false)
 const problem = ref<string | null>(null)
 
-const trimmed = computed(() => nickname.value.trim().replace(/\s+/g, ' '))
-const valid = computed(() => trimmed.value.length >= MIN && trimmed.value.length <= MAX)
+const trimmed = computed(() => normalizeNickname(nickname.value))
+const valid = computed(() => isValidNickname(nickname.value))
 
 onMounted(async () => {
-  try {
-    nickname.value = localStorage.getItem(STORAGE_KEY) ?? ''
-  } catch {
-    // Depolama kapalı olabilir; alan boş başlar.
-  }
+  nickname.value = storedNickname()
   if (game.sessionId !== sessionId) await game.resume(sessionId)
 })
 
@@ -48,11 +48,7 @@ async function save(): Promise<void> {
   try {
     const code = challengeMode ? await game.shareChallenge(trimmed.value) : null
     if (!challengeMode) await game.saveScore(trimmed.value)
-    try {
-      localStorage.setItem(STORAGE_KEY, trimmed.value)
-    } catch {
-      // önemsiz
-    }
+    rememberNickname(trimmed.value)
     void router.replace(
       code
         ? { name: 'challenge', params: { code }, query: { yeni: '1' } }
@@ -101,7 +97,7 @@ async function save(): Promise<void> {
         class="nickname-input"
         :class="{ invalid: problem }"
         type="text"
-        :maxlength="MAX"
+        :maxlength="MAX_LENGTH"
         autocomplete="nickname"
         autocapitalize="none"
         spellcheck="false"
@@ -110,9 +106,9 @@ async function save(): Promise<void> {
       />
       <div class="flex items-center justify-between text-xs">
         <span :style="{ color: problem ? 'var(--danger)' : 'var(--text-muted)' }">
-          {{ problem ?? `En az ${MIN}, en fazla ${MAX} karakter` }}
+          {{ problem ?? `En az ${MIN_LENGTH}, en fazla ${MAX_LENGTH} karakter` }}
         </span>
-        <span class="tabular text-muted">{{ trimmed.length }}/{{ MAX }}</span>
+        <span class="tabular text-muted">{{ trimmed.length }}/{{ MAX_LENGTH }}</span>
       </div>
 
       <button type="submit" class="btn btn-primary" :disabled="!valid || saving">

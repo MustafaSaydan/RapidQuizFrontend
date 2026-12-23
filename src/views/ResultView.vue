@@ -9,6 +9,7 @@ import NicknameCard from '@/components/NicknameCard.vue'
 import ScoreCounter from '@/components/ScoreCounter.vue'
 import StatTile from '@/components/StatTile.vue'
 import { lawQuery } from '@/lawQuery'
+import { toneFor } from '@/resultTone'
 import { useGameStore } from '@/stores/game'
 
 const route = useRoute()
@@ -189,7 +190,7 @@ function replay(): void {
           <div class="flex items-start gap-2">
             <span
               class="tabular mt-0.5 text-xs font-semibold"
-              :style="{ color: row.is_correct ? 'var(--success)' : 'var(--danger)' }"
+              :style="{ color: toneFor(row).color }"
             >
               {{ row.index }}.
             </span>
@@ -203,15 +204,24 @@ function replay(): void {
               <p v-if="row.explanation" class="mt-1 text-xs text-secondary">
                 {{ row.explanation }}
               </p>
-              <p class="tabular mt-0.5 text-xs text-muted">
-                {{ row.status === 'timeout' ? 'boş geçildi' : seconds(row.elapsed_ms) }} ·
-                {{ row.points }} puan
+              <p
+                v-if="row.status === 'timeout'"
+                class="tabular mt-0.5 text-xs font-semibold"
+                :style="{ color: 'var(--warning)' }"
+              >
+                Boş bıraktın · {{ row.points }} puan
+              </p>
+              <p v-else class="tabular mt-0.5 text-xs text-muted">
+                {{ seconds(row.elapsed_ms) }} · {{ row.points }} puan
               </p>
             </div>
+            <!-- Renk tek başına anlam taşımasın: simge de üç durumu ayırır,
+                 metin de ("Boş bıraktın"). -->
             <AppIcon
-              :name="row.is_correct ? 'check' : 'x'"
+              :name="toneFor(row).icon"
               :size="18"
-              :style="{ color: row.is_correct ? 'var(--success)' : 'var(--danger)' }"
+              :aria-label="toneFor(row).label"
+              :style="{ color: toneFor(row).color }"
             />
           </div>
         </li>

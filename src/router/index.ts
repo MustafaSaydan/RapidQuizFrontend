@@ -85,11 +85,6 @@ const router = createRouter({
       component: () => import('@/views/positions/PositionView.vue'),
     },
     {
-      path: '/hiza',
-      name: 'parallax',
-      component: () => import('@/views/positions/ParallaxView.vue'),
-    },
-    {
       path: '/yan-hakem',
       name: 'assistant',
       component: () => import('@/views/positions/AssistantView.vue'),
@@ -148,6 +143,43 @@ router.afterEach((to) => {
   // disarida, onlar icin de dogru adresi yazmak zararsiz.
   const link = document.querySelector<HTMLLinkElement>('link[rel="canonical"]')
   if (link) link.href = `${SITE_ORIGIN}${to.path}`
+})
+
+/**
+ * Yeni sürüm yayınlandığında AÇIK KALAN sekmeleri kurtarır.
+ *
+ * Ölçülmüş hata (01.01.2027): sayfalar tembel yükleniyor, parça adları
+ * içeriğe göre damgalı (`AssistantView-<damga>.js`). Dağıtım olunca eski
+ * damgalı parça sunucudan siliniyor. O sırada sekmesi açık olan kullanıcı
+ * bir bağlantıya bastığında tarayıcı ESKİ adı istiyor; statik site
+ * bulamadığı yola **200 ve index.html** döndürdüğü için istek hata bile
+ * vermiyor, JavaScript yerine HTML geliyor ve modül yüklenemiyor.
+ * Sonuç: bağlantıya basılıyor, hiçbir şey olmuyor.
+ *
+ * Çözüm: bu hatayı yakalayıp sayfayı hedef yola yeniden yükletmek —
+ * tarayıcı o zaman yeni index.html'i ve yeni parça adlarını alıyor.
+ *
+ * `sessionStorage` kilidi döngüye karşı: yeniden yükleme de başarısız
+ * olursa (gerçekten bozuk bir sürüm) ikinci kez denenmiyor, yoksa sayfa
+ * sonsuza kadar kendini yeniler.
+ */
+const RELOAD_KEY = 'nq-chunk-reload'
+
+router.onError((error, to) => {
+  const mesaj = String((error as Error)?.message ?? error)
+  const parcaHatasi =
+    /dynamically imported module|Importing a module script failed|Failed to fetch/i.test(
+      mesaj,
+    )
+  if (!parcaHatasi) return
+  if (sessionStorage.getItem(RELOAD_KEY) === to.fullPath) return
+  sessionStorage.setItem(RELOAD_KEY, to.fullPath)
+  window.location.assign(to.fullPath)
+})
+
+router.afterEach(() => {
+  // Yükleme başarılıysa kilidi bırak: sonraki dağıtımda yeniden kurtarabilsin.
+  sessionStorage.removeItem(RELOAD_KEY)
 })
 
 export default router

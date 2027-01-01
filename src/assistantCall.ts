@@ -27,6 +27,12 @@ export const ASSISTANT_CALLS: Readonly<Record<string, Call>> = {
   'poz-11-4': 'play', // taç atışından gelen top — ihlal yok
   'poz-11-5': 'flag', // görüş açısını kapatmak — ofsayt
   'poz-11-7': 'play', // konum pas anına göre — ofsayt değil
+  'poz-11-8': 'play', // hizada olmak — ofsayt konumu değil
+  'poz-11-9': 'play', // pas anında toptan geride — ofsayt konumu değil
+  'poz-11-10': 'flag', // savunmacının bilinçli KURTARIŞI ofsaytı silmez
+  'poz-11-11': 'flag', // rakipten sekme bilinçli oynama değil
+  'poz-11-12': 'play', // ofsayt konumunda ama oyuna karışmıyor
+  'poz-11-13': 'flag', // konum ofsayt, topu oynayan da o
 }
 
 export const ROUND_SIZE = 3

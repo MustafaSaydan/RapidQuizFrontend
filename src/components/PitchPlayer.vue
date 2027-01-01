@@ -34,22 +34,19 @@ const props = defineProps<{
    * kadar gizlenir, sonra açılır — kullanıcı aynı sahneyi bu sefer
    * yazılarıyla bir daha izleyebilsin.
    */
-  hideNotes?: boolean
+  /**
+   * Saha üstündeki BÜTÜN ipuçlarını gizler: yazılar, ofsayt çizgisi ve
+   * vurgular. Yardımcı hakem alıştırmasında kararı tamamen izleyen
+   * vermeli — çizilmiş çizgi de yazı kadar ele veriyor: "şuraya bak"
+   * diyor. Gerçek yardımcı hakemin de çizilmiş çizgisi yok.
+   */
+  hideHints?: boolean
   /**
    * Yardımcı hakem bayrağı kaldırsın mı. Yalnızca KARAR VERİLDİKTEN sonra
    * true olur: karar öncesinde kalkan bayrak cevabı söylerdi.
    */
   flagUp?: boolean
-  /**
-   * Kamerayı bu açıya sabitler ve çevirmeyi kapatır. Paralaks sayfası
-   * aynı anı iki farklı açıdan gösterirken kullanıyor.
-   */
-  lockYaw?: number
-  /**
-   * Sahneyi bu ana dondurur ve oynatıcı denetimlerini gizler. Donmuş kare
-   * bir karşılaştırma görseli; oynatılacak bir şey yok.
-   */
-  freezeAt?: number
+
 }>()
 
 const t = ref(0)
@@ -113,10 +110,6 @@ watch(
   () => props.scene.id,
   () => {
     pause()
-    if (props.freezeAt !== undefined) {
-      t.value = props.freezeAt
-      return
-    }
     t.value = 0
     // autoplay'de ilk sahne de kendiliğinden oynamalı (immediate), yoksa
     // kullanıcı ilk pozisyonu elle başlatır, sonrakiler kendi oynar.
@@ -423,7 +416,7 @@ const trails = computed<Trail[]>(() => {
  * Uzak kenar çizgisinde: yakın kenarda olsaydı kameranın arkasında kalırdı.
  *
  * Bayrak karar VERİLDİKTEN sonra kalkar (`flagUp`). Karar öncesinde asla:
- * kalkan bayrak cevabı söylerdi — `hideNotes` ile aynı gerekçe.
+ * kalkan bayrak cevabı söylerdi — `hideHints` ile aynı gerekçe.
  */
 const AR_Y = -5
 
@@ -488,10 +481,7 @@ const assistant = computed(() => {
 
 const visibleMarks = computed(() =>
   props.scene.marks.filter(
-    (mark) =>
-      t.value >= mark.from &&
-      t.value <= mark.to &&
-      !(props.hideNotes && mark.kind === 'note'),
+    (mark) => t.value >= mark.from && t.value <= mark.to && !props.hideHints,
   ),
 )
 
@@ -513,9 +503,7 @@ function poly(corners: { x: number; y: number }[]): string {
  * figürler tek bir değişkenle birlikte dönüyor. Geometri `computed`;
  * modül yüklenirken bir kere hesaplansaydı kamera dönmezdi.
  */
-const yawUser = ref(0)
-/** Sabitlenmişse kameranın açısı kilitli; değilse kullanıcının çevirdiği. */
-const yaw = computed(() => props.lockYaw ?? yawUser.value)
+const yaw = ref(0)
 
 function project(x: number, y: number) {
   return projectWith(x, y, yaw.value)
@@ -720,11 +708,11 @@ let dragStartYaw = 0
 let dragWidth = 1
 
 function yawBasla(e: PointerEvent) {
-  if (view.value !== 'field' || props.lockYaw !== undefined) return
+  if (view.value !== 'field') return
   const el = e.currentTarget as SVGSVGElement
   dragWidth = el.getBoundingClientRect().width || 1
   dragStartX = e.clientX
-  dragStartYaw = yawUser.value
+  dragStartYaw = yaw.value
   dragging.value = true
   el.setPointerCapture(e.pointerId)
 }
@@ -732,7 +720,7 @@ function yawBasla(e: PointerEvent) {
 function yawSurukle(e: PointerEvent) {
   if (!dragging.value) return
   const oran = (e.clientX - dragStartX) / dragWidth
-  yawUser.value = Math.max(
+  yaw.value = Math.max(
     -CAMERA_MAX_YAW,
     Math.min(CAMERA_MAX_YAW, dragStartYaw + oran * 2 * CAMERA_MAX_YAW),
   )
@@ -746,20 +734,17 @@ function yawBitir(e: PointerEvent) {
 
 /** Klavyeyle çevirme: sürükleyemeyen de kamerayı oynatabilsin. */
 function yawTus(e: KeyboardEvent) {
-  if (view.value !== 'field' || props.lockYaw !== undefined) return
+  if (view.value !== 'field') return
   const adim = CAMERA_MAX_YAW / 7
-  if (e.key === 'ArrowLeft')
-    yawUser.value = Math.max(-CAMERA_MAX_YAW, yawUser.value - adim)
+  if (e.key === 'ArrowLeft') yaw.value = Math.max(-CAMERA_MAX_YAW, yaw.value - adim)
   else if (e.key === 'ArrowRight')
-    yawUser.value = Math.min(CAMERA_MAX_YAW, yawUser.value + adim)
+    yaw.value = Math.min(CAMERA_MAX_YAW, yaw.value + adim)
   else return
   e.preventDefault()
 }
 
-/** Çevirme yalnızca saha içi görünümde ve kamera sabitlenmemişken. */
-const cevrilebilir = computed(
-  () => view.value === 'field' && props.lockYaw === undefined,
-)
+/** Çevirme yalnızca saha içi görünümde. */
+const cevrilebilir = computed(() => view.value === 'field')
 
 const yawDerece = computed(() => Math.round((yaw.value * 180) / Math.PI))
 
@@ -1226,7 +1211,7 @@ const total = computed(() => (props.scene.durationMs / 1000).toFixed(1))
       Sahayı sürükleyerek açıyı değiştirebilirsin.
     </p>
 
-    <div v-if="freezeAt === undefined" class="controls">
+    <div class="controls">
       <button type="button" class="main" @click="playing ? pause() : play()">
         {{ playing ? '❚❚ Duraklat' : '▶ Oynat' }}
       </button>
@@ -1237,14 +1222,13 @@ const total = computed(() => (props.scene.durationMs / 1000).toFixed(1))
       </button>
       <!-- Yalnızca kamera çevrildiğinde görünür: çevirmeyen kullanıcının
            anlamadığı bir düğme durmasın. -->
-      <button v-if="cevrilebilir && yaw !== 0" type="button" @click="yawUser = 0">
+      <button v-if="cevrilebilir && yaw !== 0" type="button" @click="yaw = 0">
         ⟲ Hizaya dön{{ yawDerece !== 0 ? ` (${yawDerece > 0 ? '+' : ''}${yawDerece}°)` : '' }}
       </button>
       <span class="time">{{ seconds }} / {{ total }} sn</span>
     </div>
 
     <input
-      v-if="freezeAt === undefined"
       class="scrub"
       type="range"
       min="0"

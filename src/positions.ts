@@ -230,37 +230,6 @@ export function project(x: number, y: number): Projected {
   return projectWith(x, y, 0)
 }
 
-/**
- * Verilen ofsayt çizgisini (sabit `x`) ekranda DİK gösteren kamera açısı.
- *
- * Yardımcı hakemin "hizayı tut" kuralının karşılığı budur: hizadayken
- * çizgi üzerindeki bütün oyuncular ekranda aynı yatay noktaya düşer, yani
- * kim önde kim arkada tek bakışta bellidir. Hizadan çıkınca çizgi yatıyor
- * ve hizada duran oyuncu önde ya da arkada görünüyor — paralaks hatası.
- *
- * Çözüm kapalı biçimde yazılamıyor (ölçek derinliğe, derinlik açıya
- * bağlı), o yüzden ikiye bölerek aranıyor. Aralıkta işaret değişmiyorsa
- * o çizgi bu kamera sınırları içinde hizaya getirilemiyor demektir; 0
- * dönüyor.
- */
-export function alignedYaw(x: number): number {
-  const fark = (yaw: number) =>
-    projectWith(x, 0, yaw).x - projectWith(x, 200, yaw).x
-
-  let alt = -CAMERA_MAX_YAW
-  let ust = CAMERA_MAX_YAW
-  const fAlt = fark(alt)
-  if (fAlt === 0) return alt
-  if (fAlt * fark(ust) > 0) return 0
-
-  for (let i = 0; i < 60; i++) {
-    const orta = (alt + ust) / 2
-    if (fark(alt) * fark(orta) <= 0) ust = orta
-    else alt = orta
-  }
-  return (alt + ust) / 2
-}
-
 /** Eksenlere paralel bir dikdörtgenin perspektifteki dört köşesi. */
 export function projectRect(
   x0: number,
@@ -875,6 +844,527 @@ export const POSITIONS: Position[] = [
     explanation:
       'Ofsayt konumu, **takım arkadaşının topla oynadığı veya topa dokunduğu anda** değerlendirilir; oyuncunun topu aldığı an değil. Pas anında 9 numara toptan ve sondan ikinci rakip oyuncudan daha ileride değildir, yani ofsayt konumunda bulunmuyor. Topu sonradan daha ileride alması sonucu değiştirmez; ofsayt ihlali yoktur. (Kural 11, "Ofsayt Pozisyonu".)',
     keywords: ['ofsayt', 'pas anı', 'sondan ikinci rakip', 'konum', 'gol geçerli'],
+  },
+
+  {
+    id: 'poz-11-8',
+    law: 11,
+    title: 'Hizada olmak',
+    brief: 'Pas anında 9 numara ile 4 numaranın derinliğini karşılaştır.',
+    durationMs: 3200,
+    actors: [
+      {
+        id: 'a1',
+        kind: 'attack',
+        label: '7',
+        path: [
+          { t: 0, x: 176, y: 120 },
+          { t: 900, x: 184, y: 118 },
+          { t: 3200, x: 200, y: 114 },
+        ],
+      },
+      {
+        id: 'a2',
+        kind: 'attack',
+        label: '9',
+        path: [
+          { t: 0, x: 240, y: 70 },
+          { t: 900, x: 248, y: 72 },
+          { t: 1800, x: 266, y: 80 },
+          { t: 3200, x: 278, y: 74 },
+        ],
+      },
+      {
+        id: 'd1',
+        kind: 'defence',
+        label: '4',
+        path: [
+          { t: 0, x: 242, y: 130 },
+          { t: 900, x: 248, y: 128 },
+          { t: 1800, x: 258, y: 120 },
+          { t: 3200, x: 268, y: 112 },
+        ],
+      },
+      {
+        id: 'd2',
+        kind: 'defence',
+        label: '5',
+        path: [
+          { t: 0, x: 210, y: 40 },
+          { t: 3200, x: 230, y: 50 },
+        ],
+      },
+      {
+        id: 'gk',
+        kind: 'keeper',
+        label: 'K',
+        path: [
+          { t: 0, x: 292, y: 100 },
+          { t: 3200, x: 294, y: 98 },
+        ],
+      },
+      {
+        id: 'ball',
+        kind: 'ball',
+        path: [
+          { t: 0, x: 180, y: 122 },
+          { t: 900, x: 186, y: 120 },
+          { t: 1800, x: 266, y: 80 },
+          { t: 2600, x: 290, y: 88 },
+          { t: 3200, x: 302, y: 96 },
+        ],
+      },
+    ],
+    marks: [
+      { kind: 'offside-line', x: 248, from: 700, to: 1500 },
+      { kind: 'note', x: 96, y: 20, text: 'Pas anı: 9 numara 4 numarayla tam hizada', from: 700, to: 1600 },
+      { kind: 'note', x: 120, y: 20, text: 'Hizada olmak ofsayt değildir', from: 1900, to: 3000 },
+    ],
+    question: 'Hakemin kararı ne olmalı?',
+    choices: [
+      'Gol geçerli — hizada olmak ofsayt konumu değildir',
+      'Ofsayt; endirekt serbest vuruş',
+      'Ofsayt; 9 numara topu önde aldı',
+      'Hakem atışı',
+    ],
+    answer: 0,
+    explanation:
+      'Ofsayt konumu için oyuncunun başının, gövdesinin veya ayaklarının herhangi bir kısmı **sondan ikinci rakipten daha ileride** olmalıdır. Hizada olmak "daha ileride" değildir. Pas anında 9 numara ile 4 numara aynı derinlikte olduğuna göre ofsayt konumu yoktur, gol geçerlidir. (Kural 11, "Ofsayt Pozisyonu".)',
+    keywords: ['ofsayt', 'hiza', 'sondan ikinci rakip', 'ofsayt konumu', 'gol geçerli'],
+  },
+
+  {
+    id: 'poz-11-9',
+    law: 11,
+    title: 'Topu geriden almak',
+    brief: 'Pas anında topun nerede olduğuna bak, savunmanın nerede olduğuna değil.',
+    durationMs: 3000,
+    actors: [
+      {
+        id: 'a1',
+        kind: 'attack',
+        label: '7',
+        path: [
+          { t: 0, x: 266, y: 58 },
+          { t: 800, x: 272, y: 62 },
+          { t: 3000, x: 292, y: 56 },
+        ],
+      },
+      {
+        id: 'a2',
+        kind: 'attack',
+        label: '9',
+        path: [
+          { t: 0, x: 226, y: 112 },
+          { t: 800, x: 230, y: 110 },
+          { t: 1700, x: 252, y: 104 },
+          { t: 3000, x: 270, y: 82 },
+        ],
+      },
+      {
+        id: 'd1',
+        kind: 'defence',
+        label: '4',
+        path: [
+          { t: 0, x: 218, y: 150 },
+          { t: 3000, x: 236, y: 140 },
+        ],
+      },
+      {
+        id: 'd2',
+        kind: 'defence',
+        label: '5',
+        path: [
+          { t: 0, x: 200, y: 30 },
+          { t: 3000, x: 214, y: 44 },
+        ],
+      },
+      {
+        id: 'gk',
+        kind: 'keeper',
+        label: 'K',
+        path: [
+          { t: 0, x: 292, y: 100 },
+          { t: 3000, x: 290, y: 96 },
+        ],
+      },
+      {
+        id: 'ball',
+        kind: 'ball',
+        path: [
+          { t: 0, x: 270, y: 60 },
+          { t: 800, x: 274, y: 64 },
+          { t: 1700, x: 252, y: 104 },
+          { t: 2300, x: 268, y: 84 },
+          { t: 3000, x: 298, y: 96 },
+        ],
+      },
+    ],
+    marks: [
+      { kind: 'offside-line', x: 218, from: 600, to: 1400 },
+      { kind: 'note', x: 86, y: 20, text: 'Pas anında top 9 numaranın ÖNÜNDE', from: 600, to: 1500 },
+      { kind: 'note', x: 96, y: 20, text: 'Toptan geride olan ofsayt konumunda olamaz', from: 1800, to: 2900 },
+    ],
+    question: 'Hakemin kararı ne olmalı?',
+    choices: [
+      'Gol geçerli — 9 numara pas anında toptan geride',
+      'Ofsayt; 9 numara savunmanın önünde',
+      'Ofsayt; endirekt serbest vuruş',
+      'Gol geçerli, ama 7 numara ofsayt konumundaydı',
+    ],
+    answer: 0,
+    explanation:
+      'Ofsayt konumunda olmak için oyuncunun hem **toptan** hem de **sondan ikinci rakipten** daha ileride olması gerekir. 9 numara savunmacıların önünde olsa da pas anında topun gerisindedir; iki şart birlikte sağlanmadığı için ofsayt konumu yoktur. Geriye oynanan topta ofsayt olmaz. (Kural 11, "Ofsayt Pozisyonu".)',
+    keywords: ['ofsayt', 'geri pas', 'toptan geride', 'ofsayt konumu', 'gol geçerli'],
+  },
+
+  {
+    id: 'poz-11-10',
+    law: 11,
+    title: 'Savunmacının kurtarışından dönen top',
+    brief: 'Topu çizgiden çıkaran savunmacının ne yaptığına dikkat et: kontrol mü, kurtarış mı?',
+    durationMs: 3400,
+    actors: [
+      {
+        id: 'a1',
+        kind: 'attack',
+        label: '7',
+        path: [
+          { t: 0, x: 232, y: 118 },
+          { t: 700, x: 240, y: 116 },
+          { t: 3400, x: 252, y: 112 },
+        ],
+      },
+      {
+        id: 'a2',
+        kind: 'attack',
+        label: '9',
+        path: [
+          { t: 0, x: 284, y: 80 },
+          { t: 700, x: 286, y: 78 },
+          { t: 1600, x: 288, y: 82 },
+          { t: 2400, x: 291, y: 86 },
+          { t: 3400, x: 293, y: 88 },
+        ],
+      },
+      {
+        id: 'd1',
+        kind: 'defence',
+        label: '4',
+        path: [
+          { t: 0, x: 296, y: 122 },
+          { t: 1400, x: 296, y: 116 },
+          { t: 3400, x: 296, y: 120 },
+        ],
+      },
+      {
+        id: 'd2',
+        kind: 'defence',
+        label: '5',
+        path: [
+          { t: 0, x: 248, y: 150 },
+          { t: 3400, x: 262, y: 140 },
+        ],
+      },
+      {
+        id: 'gk',
+        kind: 'keeper',
+        label: 'K',
+        path: [
+          { t: 0, x: 270, y: 112 },
+          { t: 1400, x: 274, y: 108 },
+          { t: 3400, x: 276, y: 106 },
+        ],
+      },
+      {
+        id: 'ball',
+        kind: 'ball',
+        path: [
+          { t: 0, x: 236, y: 118 },
+          { t: 700, x: 240, y: 116 },
+          { t: 1400, x: 295, y: 116 },
+          { t: 2000, x: 291, y: 96 },
+          { t: 2400, x: 291, y: 86 },
+          { t: 3400, x: 300, y: 94 },
+        ],
+      },
+    ],
+    marks: [
+      { kind: 'offside-line', x: 274, from: 500, to: 1300 },
+      { kind: 'note', x: 96, y: 20, text: 'Şut anı: 9 numara çizginin önünde', from: 500, to: 1400 },
+      { kind: 'highlight', actor: 'd1', from: 1300, to: 2100 },
+      { kind: 'note', x: 86, y: 20, text: '4 numara bilinçli KURTARIŞ yapıyor', from: 1400, to: 2300 },
+      { kind: 'note', x: 76, y: 20, text: 'Kurtarıştan dönen top ofsaytı silmez', from: 2500, to: 3400 },
+    ],
+    question: 'Hakemin kararı ne olmalı?',
+    choices: [
+      'Ofsayt; endirekt serbest vuruş',
+      'Gol geçerli — top savunmacıdan döndü',
+      'Köşe vuruşu',
+      'Gol geçerli; 4 numara topu oynadı, ofsayt silindi',
+    ],
+    answer: 0,
+    explanation:
+      'Rakibin topu **bilinçli olarak oynaması** ofsayt konumundaki oyuncunun durumunu sıfırlar; ancak **bilinçli kurtarış** bunun dışındadır. 4 numara şutu çizgi üzerinde kurtarmıştır, topu oynamayı seçmemiştir. Dönen topu ofsayt konumundaki 9 numara oynadığı için ihlal vardır. (Kural 11, "Ofsayt İhlali".)',
+    keywords: ['ofsayt', 'bilinçli kurtarış', 'dönen top', 'endirekt serbest vuruş'],
+  },
+
+  {
+    id: 'poz-11-11',
+    law: 11,
+    title: 'Rakipten seken top',
+    brief: 'Savunmacı topu oynamayı seçti mi, yoksa top ona mı çarptı?',
+    durationMs: 3200,
+    actors: [
+      {
+        id: 'a1',
+        kind: 'attack',
+        label: '7',
+        path: [
+          { t: 0, x: 188, y: 60 },
+          { t: 800, x: 196, y: 64 },
+          { t: 3200, x: 214, y: 74 },
+        ],
+      },
+      {
+        id: 'a2',
+        kind: 'attack',
+        label: '9',
+        path: [
+          { t: 0, x: 262, y: 116 },
+          { t: 800, x: 266, y: 114 },
+          { t: 2000, x: 272, y: 110 },
+          { t: 3200, x: 278, y: 120 },
+        ],
+      },
+      {
+        id: 'd1',
+        kind: 'defence',
+        label: '4',
+        path: [
+          { t: 0, x: 236, y: 92 },
+          { t: 1500, x: 240, y: 96 },
+          { t: 3200, x: 246, y: 104 },
+        ],
+      },
+      {
+        id: 'd2',
+        kind: 'defence',
+        label: '5',
+        path: [
+          { t: 0, x: 222, y: 150 },
+          { t: 3200, x: 238, y: 142 },
+        ],
+      },
+      {
+        id: 'gk',
+        kind: 'keeper',
+        label: 'K',
+        path: [
+          { t: 0, x: 292, y: 100 },
+          { t: 3200, x: 288, y: 102 },
+        ],
+      },
+      {
+        id: 'ball',
+        kind: 'ball',
+        path: [
+          { t: 0, x: 192, y: 62 },
+          { t: 800, x: 198, y: 66 },
+          { t: 1500, x: 240, y: 94 },
+          { t: 2000, x: 272, y: 110 },
+          { t: 3200, x: 300, y: 108 },
+        ],
+      },
+    ],
+    marks: [
+      { kind: 'offside-line', x: 236, from: 600, to: 1400 },
+      { kind: 'note', x: 96, y: 20, text: 'Pas anı: 9 numara çizginin önünde', from: 600, to: 1400 },
+      { kind: 'highlight', actor: 'd1', from: 1400, to: 2000 },
+      { kind: 'note', x: 86, y: 20, text: 'Top 4 numaraya çarpıp sekiyor — kontrol yok', from: 1500, to: 2400 },
+    ],
+    question: 'Hakemin kararı ne olmalı?',
+    choices: [
+      'Ofsayt; endirekt serbest vuruş',
+      'Gol geçerli — top savunmacıya değdi, ofsayt silindi',
+      'Hakem atışı',
+      'Gol geçerli; sekme kasıtsızdı, ihlal oluşmaz',
+    ],
+    answer: 0,
+    explanation:
+      'Ofsayt konumundaki oyuncunun durumu yalnızca rakip topu **bilinçli olarak oynarsa** sıfırlanır. Topun savunmacıya çarpıp sekmesi bilinçli oynama değildir; savunmacı topu oynamayı seçmemiş, top ona gelmiştir. Sekme ofsayt konumunu silmez, ihlal vardır. (Kural 11, "Ofsayt İhlali".)',
+    keywords: ['ofsayt', 'sekme', 'bilinçli oynama', 'endirekt serbest vuruş'],
+  },
+
+  {
+    id: 'poz-11-12',
+    law: 11,
+    title: 'Ofsayt konumunda ama oyuna karışmıyor',
+    brief: '9 numara ofsayt konumunda. Topa, rakibe ya da kalecinin görüşüne karışıyor mu?',
+    durationMs: 3400,
+    actors: [
+      {
+        id: 'a1',
+        kind: 'attack',
+        label: '7',
+        path: [
+          { t: 0, x: 214, y: 150 },
+          { t: 900, x: 226, y: 148 },
+          { t: 2000, x: 262, y: 142 },
+          { t: 3400, x: 284, y: 146 },
+        ],
+      },
+      {
+        id: 'a2',
+        kind: 'attack',
+        label: '9',
+        path: [
+          { t: 0, x: 268, y: 24 },
+          { t: 3400, x: 276, y: 20 },
+        ],
+      },
+      {
+        id: 'd1',
+        kind: 'defence',
+        label: '4',
+        path: [
+          { t: 0, x: 246, y: 96 },
+          { t: 3400, x: 258, y: 104 },
+        ],
+      },
+      {
+        id: 'd2',
+        kind: 'defence',
+        label: '5',
+        path: [
+          { t: 0, x: 236, y: 172 },
+          { t: 3400, x: 256, y: 160 },
+        ],
+      },
+      {
+        id: 'gk',
+        kind: 'keeper',
+        label: 'K',
+        path: [
+          { t: 0, x: 292, y: 100 },
+          { t: 2400, x: 290, y: 112 },
+          { t: 3400, x: 288, y: 120 },
+        ],
+      },
+      {
+        id: 'ball',
+        kind: 'ball',
+        path: [
+          { t: 0, x: 218, y: 152 },
+          { t: 900, x: 230, y: 150 },
+          { t: 2000, x: 262, y: 142 },
+          { t: 3400, x: 298, y: 132 },
+        ],
+      },
+    ],
+    marks: [
+      { kind: 'offside-line', x: 246, from: 700, to: 1500 },
+      { kind: 'note', x: 96, y: 20, text: 'Pas anı: 9 numara ofsayt konumunda', from: 700, to: 1500 },
+      { kind: 'highlight', actor: 'a1', from: 1700, to: 2600 },
+      { kind: 'note', x: 76, y: 20, text: 'Topu uzak taraftaki 7 numara alıyor', from: 1700, to: 2600 },
+      { kind: 'note', x: 66, y: 20, text: '9 numara topa da kaleciye de karışmıyor', from: 2800, to: 3400 },
+    ],
+    question: 'Hakemin kararı ne olmalı?',
+    choices: [
+      'Gol geçerli — ofsayt konumu tek başına ihlal değildir',
+      'Ofsayt; 9 numara ofsayt konumundaydı',
+      'Ofsayt; endirekt serbest vuruş',
+      'Gol geçerli, ama 9 numara oyundan çıkarılır',
+    ],
+    answer: 0,
+    explanation:
+      'Ofsayt konumunda bulunmak **tek başına ihlal değildir**. İhlal ancak oyuncu aktif oyuna karışırsa oluşur: topu oynayarak, bir rakibi etkileyerek ya da o konumdan avantaj sağlayarak. 9 numara topa dokunmuyor, kalecinin görüş açısını kapatmıyor ve hiçbir rakiple mücadele etmiyor. Gol geçerlidir. (Kural 11, "Ofsayt İhlali".)',
+    keywords: ['ofsayt', 'aktif oyuna karışmak', 'ofsayt konumu', 'gol geçerli'],
+  },
+
+  {
+    id: 'poz-11-13',
+    law: 11,
+    title: 'Topu önde alıp oynamak',
+    brief: 'Pas anındaki konuma bak, sonra topa kimin dokunduğuna.',
+    durationMs: 3000,
+    actors: [
+      {
+        id: 'a1',
+        kind: 'attack',
+        label: '7',
+        path: [
+          { t: 0, x: 196, y: 130 },
+          { t: 800, x: 204, y: 128 },
+          { t: 3000, x: 222, y: 122 },
+        ],
+      },
+      {
+        id: 'a2',
+        kind: 'attack',
+        label: '9',
+        path: [
+          { t: 0, x: 256, y: 80 },
+          { t: 800, x: 262, y: 82 },
+          { t: 1800, x: 272, y: 78 },
+          { t: 3000, x: 282, y: 70 },
+        ],
+      },
+      {
+        id: 'd1',
+        kind: 'defence',
+        label: '4',
+        path: [
+          { t: 0, x: 240, y: 118 },
+          { t: 800, x: 244, y: 116 },
+          { t: 3000, x: 258, y: 110 },
+        ],
+      },
+      {
+        id: 'd2',
+        kind: 'defence',
+        label: '5',
+        path: [
+          { t: 0, x: 224, y: 46 },
+          { t: 3000, x: 240, y: 56 },
+        ],
+      },
+      {
+        id: 'gk',
+        kind: 'keeper',
+        label: 'K',
+        path: [
+          { t: 0, x: 292, y: 100 },
+          { t: 3000, x: 290, y: 102 },
+        ],
+      },
+      {
+        id: 'ball',
+        kind: 'ball',
+        path: [
+          { t: 0, x: 200, y: 132 },
+          { t: 800, x: 206, y: 130 },
+          { t: 1800, x: 272, y: 78 },
+          { t: 3000, x: 300, y: 92 },
+        ],
+      },
+    ],
+    marks: [
+      { kind: 'offside-line', x: 244, from: 600, to: 1400 },
+      { kind: 'note', x: 96, y: 20, text: 'Pas anı: 9 numara çizginin önünde', from: 600, to: 1500 },
+      { kind: 'note', x: 116, y: 20, text: 'Topu oynayan da o', from: 1900, to: 2900 },
+    ],
+    question: 'Hakemin kararı ne olmalı?',
+    choices: [
+      'Ofsayt; endirekt serbest vuruş',
+      'Gol geçerli — 9 numara topu pastan sonra aldı',
+      'Gol geçerli; 4 numara geç çıktı',
+      'Hakem atışı',
+    ],
+    answer: 0,
+    explanation:
+      'Pas anında 9 numara hem toptan hem de sondan ikinci rakipten daha ileridedir, yani **ofsayt konumundadır**. Ardından topu oynayarak aktif oyuna karışmıştır; bu, ofsayt ihlalinin en düz hâlidir. Karar, ihlalin olduğu yerden rakip takım lehine endirekt serbest vuruştur. (Kural 11, "Ofsayt İhlali".)',
+    keywords: ['ofsayt', 'ofsayt konumu', 'topu oynamak', 'endirekt serbest vuruş'],
   },
 
   {

@@ -75,16 +75,18 @@ const verdict = computed(() => {
         Pozisyonu izle ve karar ver: bayrağı kaldırır mısın?
       </p>
 
-      <!-- hideNotes: saha üstündeki yazılar cevabı ele veriyor (bkz.
-           PitchPlayer). Karar verilince açılır; sahneyi bu sefer
-           açıklamalarıyla bir daha izleyebilirsin. -->
+      <!-- hideHints: saha üstündeki YAZI, OFSAYT ÇİZGİSİ ve VURGULARIN
+           hepsi karar verilene kadar kapalı. Üçü de ele veriyor: yazı
+           doğrudan söylüyor, çizgi "şuraya bak" diyor, vurgu belirleyici
+           oyuncuyu gösteriyor. Kararı tamamen izleyen vermeli. Karardan
+           sonra hepsi açılıyor; orada öğretici, orada zararsız. -->
       <!-- Bayrak yalnızca SEN bayrak dedikten sonra kalkar: kendi kararını
            sahada görürsün. Karar öncesinde kalkık olsaydı cevabı söylerdi. -->
       <PitchPlayer
         :key="scene.id"
         :scene="scene"
         autoplay
-        :hide-notes="picked === null"
+        :hide-hints="picked === null"
         :flag-up="picked === 'flag'"
       />
 

@@ -15,9 +15,18 @@ describe('yan hakem havuzu', () => {
   })
 
   it('bayrak ve devam sayısı eşittir — tek yönlü tahmin işe yaramasın', () => {
+    // Sayı sabit yazılmıyor: havuz büyüdükçe test kendini uyarlasın ama
+    // DENGE bozulursa düşsün. Biri ağır bassaydı hep o yanıt verilir,
+    // alıştırma ölçmek istediği şeyi ölçmezdi.
     const kararlar = assistantPool().map((p) => callFor(p))
-    expect(kararlar.filter((k) => k === 'flag')).toHaveLength(3)
-    expect(kararlar.filter((k) => k === 'play')).toHaveLength(3)
+    const bayrak = kararlar.filter((k) => k === 'flag').length
+    const devam = kararlar.filter((k) => k === 'play').length
+    expect(bayrak).toBe(devam)
+    expect(bayrak + devam).toBe(assistantPool().length)
+  })
+
+  it('havuz bir turu doldurmaya yeter ve tekrara zorlamaz', () => {
+    expect(assistantPool().length).toBeGreaterThanOrEqual(ROUND_SIZE * 2)
   })
 
   it('poz-11-6 havuzda değildir: doğru karar penaltı, ikili soruya oturmaz', () => {

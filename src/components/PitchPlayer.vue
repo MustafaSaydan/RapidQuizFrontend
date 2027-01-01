@@ -315,9 +315,53 @@ const goal = (() => {
   return { frontA, frontB, backA, backB, net, roof }
 })()
 
+/**
+ * Çim bantları — gerçek sahalardaki biçme izi.
+ *
+ * Bantlar plan koordinatında x boyunca kesilir, sonra izdüşümden geçer;
+ * böylece perspektifte kendiliğinden daralırlar. Ekranda sabit genişlikte
+ * çizilseydi saha düz bir halı gibi görünür, derinlik kaybolurdu.
+ */
+const GRASS_BANDS = 10
+const grassBands = (() => {
+  const width = 320 / GRASS_BANDS
+  const out: string[] = []
+  for (let i = 0; i < GRASS_BANDS; i += 2) {
+    out.push(poly(projectRect(i * width, 0, (i + 1) * width, 200)))
+  }
+  return out
+})()
+
 /** Perspektifte ofsayt çizgisi: x sabit, saha boyunca düz. */
 function offsideLine(x: number) {
   return { far: project(x, 0), near: project(x, 200) }
+}
+
+/**
+ * Ofsayt çizgisinin dikey düzlemi — yayınlardaki VAR perdesi.
+ *
+ * Yerdeki çizgi tek başına, oyuncunun çizginin önünde mi arkasında mı
+ * olduğunu uzak kenarda okutmuyor: çizgi ince, oyuncu ondan yüksek.
+ * Perdeyi oyuncu boyunca yükseltince hiza göz hizasında okunur — yayınların
+ * bu perdeyi kullanmasının sebebi de bu.
+ *
+ * Yükseklik kale yüksekliğinin altında tutulur; kaleyi aşarsa sahne
+ * düzleminden kopuk bir duvar gibi görünür.
+ */
+const OFFSIDE_WALL = 24
+function offsideWall(x: number) {
+  const far = project(x, 0)
+  const near = project(x, 200)
+  return {
+    yuzey: poly([
+      far,
+      { x: far.x, y: far.y - OFFSIDE_WALL * far.s },
+      { x: near.x, y: near.y - OFFSIDE_WALL * near.s },
+      near,
+    ]),
+    tepeFar: { x: far.x, y: far.y - OFFSIDE_WALL * far.s },
+    tepeNear: { x: near.x, y: near.y - OFFSIDE_WALL * near.s },
+  }
 }
 
 function proj(x: number, y: number) {
@@ -335,8 +379,38 @@ const total = computed(() => (props.scene.durationMs / 1000).toFixed(1))
 
       <!-- ============== SAHA İÇİ (perspektif) ============== -->
       <template v-if="view === 'field'">
-        <rect width="320" height="200" rx="10" fill="#0A1F14" />
-        <polygon :points="fieldPitch" fill="#0E2A1B" />
+        <defs>
+          <linearGradient id="cim" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#11351F" />
+            <stop offset="1" stop-color="#0B2415" />
+          </linearGradient>
+          <!-- Stadyum ışığı: ortası aydınlık, kenarları koyu. Sahneyi
+               düz bir yeşil dikdörtgen olmaktan çıkaran şey bu. -->
+          <!-- VAR perdesi yukarı doğru seyrelir: yayınlardaki perde de
+               böyledir ve dipte koyu olması hizayı yerde okutur. Düz tek
+               opaklıkta çizilince saha üstüne yapıştırılmış bir dikdörtgen
+               gibi duruyordu. -->
+          <linearGradient id="perde" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#FBBF24" stop-opacity="0.06" />
+            <stop offset="1" stop-color="#FBBF24" stop-opacity="0.42" />
+          </linearGradient>
+          <radialGradient id="isik" cx="0.5" cy="0.28" r="0.9">
+            <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.09" />
+            <stop offset="0.55" stop-color="#000000" stop-opacity="0" />
+            <stop offset="1" stop-color="#000000" stop-opacity="0.4" />
+          </radialGradient>
+        </defs>
+
+        <rect width="320" height="200" rx="10" fill="#071A10" />
+        <polygon :points="fieldPitch" fill="url(#cim)" />
+        <polygon
+          v-for="(band, i) in grassBands"
+          :key="`cim${i}`"
+          :points="band"
+          fill="#FFFFFF"
+          fill-opacity="0.022"
+        />
+        <polygon :points="fieldPitch" fill="url(#isik)" />
         <g fill="none" stroke="#FFFFFF" stroke-opacity="0.3" stroke-width="1.6">
           <polygon :points="fieldPitch" />
           <polygon :points="fieldPenalty" />
@@ -349,19 +423,50 @@ const total = computed(() => (props.scene.durationMs / 1000).toFixed(1))
           />
         </g>
 
-        <!-- Ofsayt çizgisi sahaya yatık; oyuncuların altında kalır -->
+        <!-- Ofsayt perdesi ve çizgisi; ikisi de oyuncuların ALTINDA kalır,
+             yoksa perde oyuncunun üstünü boyar ve hiza okunmaz olur. -->
+        <template v-for="(mark, i) in visibleMarks" :key="`fw${i}`">
+          <template v-if="mark.kind === 'offside-line' && mark.x !== undefined">
+            <polygon :points="offsideWall(mark.x).yuzey" fill="url(#perde)" />
+            <line
+              :x1="offsideWall(mark.x).tepeFar.x"
+              :y1="offsideWall(mark.x).tepeFar.y"
+              :x2="offsideWall(mark.x).tepeNear.x"
+              :y2="offsideWall(mark.x).tepeNear.y"
+              stroke="#FBBF24"
+              stroke-width="1.3"
+              stroke-opacity="0.75"
+            />
+          </template>
+        </template>
+
         <template v-for="(mark, i) in visibleMarks" :key="`fm${i}`">
-          <line
-            v-if="mark.kind === 'offside-line' && mark.x !== undefined"
-            :x1="offsideLine(mark.x).far.x"
-            :y1="offsideLine(mark.x).far.y"
-            :x2="offsideLine(mark.x).near.x"
-            :y2="offsideLine(mark.x).near.y"
-            stroke="#FBBF24"
-            stroke-width="2"
-            stroke-dasharray="6 5"
-            stroke-opacity="0.9"
-          />
+          <!-- Çizgi iki kez çizilir: geniş ve sönük olanı hale, dar ve
+               parlak olanı çizginin kendisi. Tek ince kesikli çizgi çimin
+               üstünde kayboluyordu; yayınlardaki çizginin okunaklı olmasının
+               sebebi de kalınlığı ve halesi. -->
+          <template v-if="mark.kind === 'offside-line' && mark.x !== undefined">
+            <line
+              :x1="offsideLine(mark.x).far.x"
+              :y1="offsideLine(mark.x).far.y"
+              :x2="offsideLine(mark.x).near.x"
+              :y2="offsideLine(mark.x).near.y"
+              stroke="#FBBF24"
+              stroke-width="6"
+              stroke-opacity="0.18"
+              stroke-linecap="round"
+            />
+            <line
+              :x1="offsideLine(mark.x).far.x"
+              :y1="offsideLine(mark.x).far.y"
+              :x2="offsideLine(mark.x).near.x"
+              :y2="offsideLine(mark.x).near.y"
+              stroke="#FDE68A"
+              stroke-width="2.2"
+              stroke-opacity="0.95"
+              stroke-linecap="round"
+            />
+          </template>
         </template>
 
         <!-- Kale kutusu: ağ, tavan, arka çerçeve, sonra ön direkler -->

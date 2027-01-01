@@ -12,6 +12,7 @@ import { useRoute } from 'vue-router'
 import PitchPlayer from '@/components/PitchPlayer.vue'
 import SiteFooter from '@/components/SiteFooter.vue'
 import { POSITIONS } from '@/positions'
+import { seededOrder } from '@/shuffle'
 
 const route = useRoute()
 const scene = computed(() => POSITIONS.find((p) => p.id === route.params.id))
@@ -25,6 +26,15 @@ watch(
   () => {
     picked.value = null
   },
+)
+
+/**
+ * Şık sırası. Veride her sahnenin cevabı `answer: 0` — sıra karıştırılmazsa
+ * doğru cevap hep en üstteki olur ve kullanıcı sahneyi izlemeden bilir.
+ * Tohum sahnenin kimliği: geri dönünce sıra değişmesin.
+ */
+const order = computed(() =>
+  scene.value ? seededOrder(scene.value.choices.length, scene.value.id) : [],
 )
 
 const index = computed(() => POSITIONS.findIndex((p) => p.id === route.params.id))
@@ -68,7 +78,7 @@ const explanationParts = computed(() =>
       <h2 class="font-display mt-2 text-lg font-semibold">{{ scene.question }}</h2>
 
       <button
-        v-for="(choice, i) in scene.choices"
+        v-for="i in order"
         :key="i"
         type="button"
         class="card w-full p-3 text-left text-sm"
@@ -84,7 +94,7 @@ const explanationParts = computed(() =>
         :disabled="picked !== null"
         @click="pick(i)"
       >
-        {{ choice }}
+        {{ scene.choices[i] }}
       </button>
 
       <div v-if="picked !== null" class="card flex flex-col gap-2 p-4">

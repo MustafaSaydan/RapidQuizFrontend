@@ -10,6 +10,7 @@ import { computed, ref } from 'vue'
 
 import PitchPlayer from '@/components/PitchPlayer.vue'
 import { dailyPosition } from '@/positions'
+import { seededOrder } from '@/shuffle'
 import { LAWS } from '@/laws'
 import { readDailyScene, saveDailyScene } from './dailyStorage'
 
@@ -17,6 +18,14 @@ const props = defineProps<{ date: string }>()
 
 const scene = computed(() => dailyPosition(props.date))
 const picked = ref<number | null>(readDailyScene(props.date))
+
+/**
+ * Şık sırası — bkz. `shuffle.ts`. Tohum sahnenin kimliği; kayıtlı cevap
+ * ÖZGÜN dizinle tutulduğu için sıranın değişmesi kaydı bozmaz.
+ */
+const order = computed(() =>
+  scene.value ? seededOrder(scene.value.choices.length, scene.value.id) : [],
+)
 
 function pick(i: number): void {
   if (picked.value !== null) return
@@ -44,7 +53,7 @@ const explanationParts = computed(() =>
 
     <h3 class="font-display text-[16px] font-semibold">{{ scene.question }}</h3>
     <button
-      v-for="(choice, i) in scene.choices"
+      v-for="i in order"
       :key="i"
       type="button"
       class="card w-full p-3 text-left text-sm"
@@ -60,7 +69,7 @@ const explanationParts = computed(() =>
       :disabled="picked !== null"
       @click="pick(i)"
     >
-      {{ choice }}
+      {{ scene.choices[i] }}
     </button>
 
     <div v-if="picked !== null" class="card flex flex-col gap-2 p-4 text-sm" aria-live="polite">

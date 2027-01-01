@@ -15,7 +15,21 @@
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { PERSPECTIVE, positionAt, project, projectRect, type Position } from '@/positions'
 
-const props = defineProps<{ scene: Position }>()
+const props = defineProps<{
+  scene: Position
+  /** Sahne görünür olur olmaz oynasın — "Yan hakem sensin" modu (docs/04 S18). */
+  autoplay?: boolean
+  /**
+   * Saha üstündeki `note` yazılarını gizler.
+   *
+   * O yazılar normalde öğretici ("Kaleci kurtarıyor", "Taç atışı"), ama
+   * "Yan hakem sensin" modunda doğrudan CEVAP ANAHTARIDIR: havuzdaki altı
+   * sahnenin altısında da kararı tek başına ele verirler. Karar verilene
+   * kadar gizlenir, sonra açılır — kullanıcı aynı sahneyi bu sefer
+   * yazılarıyla bir daha izleyebilsin.
+   */
+  hideNotes?: boolean
+}>()
 
 const t = ref(0)
 const playing = ref(false)
@@ -79,7 +93,11 @@ watch(
   () => {
     pause()
     t.value = 0
+    // autoplay'de ilk sahne de kendiliğinden oynamalı (immediate), yoksa
+    // kullanıcı ilk pozisyonu elle başlatır, sonrakiler kendi oynar.
+    if (props.autoplay) play()
   },
+  { immediate: true },
 )
 
 onBeforeUnmount(pause)
@@ -252,7 +270,12 @@ function figureFor(actor: Position['actors'][number], time: number): Figure {
 }
 
 const visibleMarks = computed(() =>
-  props.scene.marks.filter((mark) => t.value >= mark.from && t.value <= mark.to),
+  props.scene.marks.filter(
+    (mark) =>
+      t.value >= mark.from &&
+      t.value <= mark.to &&
+      !(props.hideNotes && mark.kind === 'note'),
+  ),
 )
 
 function highlightAt(actorId: string) {

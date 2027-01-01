@@ -85,6 +85,11 @@ const router = createRouter({
       component: () => import('@/views/positions/PositionView.vue'),
     },
     {
+      path: '/yan-hakem',
+      name: 'assistant',
+      component: () => import('@/views/positions/AssistantView.vue'),
+    },
+    {
       path: '/yarisma',
       name: 'compete',
       component: () => import('@/views/CompeteTopicsView.vue'),

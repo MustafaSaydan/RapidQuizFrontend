@@ -92,6 +92,13 @@ onMounted(() => {
       </span>
     </RouterLink>
 
+    <RouterLink class="card flex flex-col gap-1 p-5" :to="{ name: 'assistant' }">
+      <span class="accent-text font-display text-lg font-semibold">Yan hakem sensin →</span>
+      <span class="text-sm text-secondary">
+        Üç pozisyon, üç saniye. Bayrağı kaldırır mısın?
+      </span>
+    </RouterLink>
+
     <RouterLink class="card flex flex-col gap-1 p-5" :to="{ name: 'positions' }">
       <span class="accent-text font-display text-lg font-semibold">Animasyonlu Pozisyonlar →</span>
       <span class="text-sm text-secondary">

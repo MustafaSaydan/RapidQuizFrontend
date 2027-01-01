@@ -1,4 +1,4 @@
-/** Android uygulamasının mağaza adresi — tek yerde tutulur (docs/04 S18).
+/** Android uygulamasının mağaza adresi — tek yerde tutulur (docs/04 S17).
  *  Uygulama 01.01.2027'de Google Play'de yayına girdi; bu adres açılmadan
  *  siteye bağlantı KONULMAZ, basan herkes 404 görürdü. */
 export const ANDROID_PACKAGE = 'com.mustafasaydan.nextquiz'

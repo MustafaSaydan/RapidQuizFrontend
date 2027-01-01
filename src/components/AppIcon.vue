@@ -19,6 +19,7 @@ const paths: Record<string, string> = {
   users: 'M16 19v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2M9 9a3 3 0 100-6 3 3 0 000 6M22 19v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75',
   copy: 'M9 9h10v12H9zM5 15H3V3h12v2',
   volume: 'M11 5L6 9H3v6h3l5 4zM16 9a4 4 0 010 6M19 6a8 8 0 010 12',
+  phone: 'M7 2h10a1 1 0 011 1v18a1 1 0 01-1 1H7a1 1 0 01-1-1V3a1 1 0 011-1zM10 18.5h4',
 }
 
 const props = withDefaults(

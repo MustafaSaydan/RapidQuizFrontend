@@ -1,6 +1,7 @@
 <script setup lang="ts">
 /** Yasal sayfa bağlantıları ve resmî olmadığı notu. */
 import { DISCLAIMER } from '@/legal'
+import { PLAY_STORE_URL } from '@/appStore'
 </script>
 
 <template>
@@ -10,6 +11,7 @@ import { DISCLAIMER } from '@/legal'
       <RouterLink class="underline" :to="{ name: 'contact' }">İletişim</RouterLink>
       <RouterLink class="underline" :to="{ name: 'privacy' }">Gizlilik Politikası</RouterLink>
       <RouterLink class="underline" :to="{ name: 'dataDeletion' }">Veri silme</RouterLink>
+      <a class="underline" :href="PLAY_STORE_URL" target="_blank" rel="noopener">Android uygulaması</a>
     </nav>
     <p>{{ DISCLAIMER }}</p>
   </div>

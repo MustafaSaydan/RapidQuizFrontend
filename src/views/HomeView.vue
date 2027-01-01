@@ -4,6 +4,7 @@ import { onMounted, ref } from 'vue'
 
 import AppIcon from '@/components/AppIcon.vue'
 import SiteFooter from '@/components/SiteFooter.vue'
+import { PLAY_STORE_URL } from '@/appStore'
 import { FOOTBALL_SLUG } from '@/football'
 import { useGameStore } from '@/stores/game'
 
@@ -43,6 +44,17 @@ onMounted(() => {
       Ne kadar çabuk doğru cevap verirsen o kadar çok puan. Kayıt gerekmez; oyun sonunda
       yalnızca takma adını sorarız. Süresiz öğrenmek için çalışma modunu kullan.
     </p>
+
+    <!-- Android uygulaması 01.01.2027'de yayına girdi. Oyun kartlarından
+         bilerek daha hafif durur: amacı sayfayı bölmek değil, bilgiyi vermek.
+         Adres tek yerde (@/appStore) — mağaza bağlantısı iki yerde geçiyor. -->
+    <a class="card flex items-center gap-3 p-4" :href="PLAY_STORE_URL" target="_blank" rel="noopener">
+      <AppIcon name="phone" :size="22" class="shrink-0" :style="{ color: 'var(--accent)' }" />
+      <span class="flex flex-col">
+        <span class="font-display font-semibold">Android uygulaması Google Play'de →</span>
+        <span class="text-sm text-secondary">Ücretsiz ve reklamsız; telefonunda aynı sorular.</span>
+      </span>
+    </a>
 
     <RouterLink class="card flex flex-col gap-1 p-5" :to="{ name: 'daily' }">
       <span class="accent-text font-display text-lg font-semibold">Günün Pozisyonları →</span>

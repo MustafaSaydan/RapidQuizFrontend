@@ -111,6 +111,9 @@ onBeforeUnmount(pause)
  * koyu ton tutmak tabloyu büyütürdü.
  */
 const SKIN = '#E7B08A'
+/** Hakem forması: iki takımın da rengine karışmayan koyu ton. */
+const REF = '#111827'
+const FLAG = '#FDE047'
 const SHORTS = '#11101F'
 
 const FILL: Record<string, string> = {
@@ -367,6 +370,59 @@ const trails = computed<Trail[]>(() => {
   return out
 })
 
+/**
+ * Yardımcı hakem: kenar çizgisinin dışında durur ve **sondan ikinci rakibi**
+ * takip eder — gerçek hayatta yaptığı işin ta kendisi. Konumu sahneden
+ * hesaplanıyor, veriye yazılmıyor: her sahnede kendiliğinden doğru yerde
+ * duruyor ve yeni sahne eklenince bir şey yapmak gerekmiyor.
+ *
+ * Sondan ikinci rakibe kaleci de dahildir (Kural 11). Savunma oyuncusu
+ * ikiden azsa hakem çizilmiyor — hangi hizada duracağı belirsiz olurdu.
+ *
+ * Uzak kenar çizgisinde: yakın kenarda olsaydı kameranın arkasında kalırdı.
+ */
+const AR_Y = -5
+
+const assistant = computed(() => {
+  const savunma = props.scene.actors.filter(
+    (a) => a.kind === 'defence' || a.kind === 'keeper',
+  )
+  if (savunma.length < 2) return null
+  const xler = savunma.map((a) => positionAt(a, t.value).x).sort((a, b) => b - a)
+  const x = xler[1]
+
+  // kind yalnızca tipi karşılamak için; figureFor ve facingAt rengi veya
+  // türü kullanmıyor, geometri aynı. Hakem kendi renkleriyle çiziliyor.
+  const sahte = {
+    id: '__ar',
+    kind: 'defence' as const,
+    path: [{ t: 0, x, y: AR_Y }],
+  }
+  const fig = figureFor(sahte, t.value)
+  const pr = proj(x, AR_Y)
+  const s = pr.s
+
+  // Bayrak elde, aşağı doğru. Karar anlatılmadığı için ASLA kalkmıyor:
+  // kalkan bayrak cevabı söylerdi.
+  const elX = pr.x + 5 * s
+  const elY = pr.y - 15 * s
+  return {
+    fig,
+    s,
+    sapX1: elX,
+    sapY1: elY,
+    sapX2: pr.x + 8.5 * s,
+    sapY2: pr.y - 2 * s,
+    kumas: [
+      `M ${elX.toFixed(1)} ${elY.toFixed(1)}`,
+      `L ${(elX + 9 * s).toFixed(1)} ${(elY - 2.5 * s).toFixed(1)}`,
+      `L ${(elX + 9 * s).toFixed(1)} ${(elY + 3.5 * s).toFixed(1)}`,
+      `L ${elX.toFixed(1)} ${(elY + 6 * s).toFixed(1)}`,
+      'Z',
+    ].join(' '),
+  }
+})
+
 const visibleMarks = computed(() =>
   props.scene.marks.filter(
     (mark) =>
@@ -387,6 +443,46 @@ function poly(corners: { x: number; y: number }[]): string {
 }
 
 const fieldPitch = poly(projectRect(0, 0, 320, 200))
+/**
+ * Kenar çizgisinin dışındaki çim şeridi. Gerçek stadyumda da var; burada
+ * ayrıca yardımcı hakemin üzerinde DURDUĞU zemin — onsuz hakem sahanın
+ * üstündeki boşlukta asılı duruyordu (ölçüldü).
+ */
+const fieldRunoff = poly(projectRect(0, -11, 320, 0))
+
+/**
+ * Çimin dışındaki reklam panoları. İşlevi süs değil: yardımcı hakemin
+ * ARKASINDA bir yüzey olmasını sağlıyor. Pano olmadan hakem koyu
+ * arka planda havada duruyordu (ölçüldü).
+ *
+ * Yükseklik 17 birim ≈ 0,9 m (figür 34 birim = 1,8 m). Gerçeğindeki gibi
+ * hakemin başı ve omzu panonun üstünde kalıyor.
+ */
+const BOARD_H = 17
+const boards = (() => {
+  const sol = project(0, -11)
+  const sag = project(320, -11)
+  const kose = [
+    { x: sol.x, y: sol.y },
+    { x: sol.x, y: sol.y - BOARD_H * sol.s },
+    { x: sag.x, y: sag.y - BOARD_H * sag.s },
+    { x: sag.x, y: sag.y },
+  ]
+  const ek: { x1: number; y1: number; x2: number; y2: number }[] = []
+  for (let i = 1; i < 9; i++) {
+    const k = i / 9
+    const alt = project(320 * k, -11)
+    ek.push({ x1: alt.x, y1: alt.y, x2: alt.x, y2: alt.y - BOARD_H * alt.s })
+  }
+  return {
+    yuzey: kose.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' '),
+    ek,
+    ustSolX: kose[1].x,
+    ustSolY: kose[1].y,
+    ustSagX: kose[2].x,
+    ustSagY: kose[2].y,
+  }
+})()
 const fieldPenalty = poly(projectRect(238, 40, 298, 160))
 const fieldGoalArea = poly(projectRect(276, 72, 298, 128))
 /**
@@ -560,6 +656,26 @@ const total = computed(() => (props.scene.durationMs / 1000).toFixed(1))
         </defs>
 
         <rect width="320" height="200" rx="10" fill="#071A10" />
+        <polygon :points="boards.yuzey" fill="#1B1C33" />
+        <g stroke="#0B0A1F" stroke-opacity="0.75" stroke-width="0.5">
+          <line
+            v-for="(e, i) in boards.ek"
+            :key="`pano${i}`"
+            :x1="e.x1"
+            :y1="e.y1"
+            :x2="e.x2"
+            :y2="e.y2"
+          />
+        </g>
+        <line
+          :x1="boards.ustSolX"
+          :y1="boards.ustSolY"
+          :x2="boards.ustSagX"
+          :y2="boards.ustSagY"
+          stroke="#2E3052"
+          stroke-width="0.7"
+        />
+        <polygon :points="fieldRunoff" fill="#0C2F1C" />
         <polygon :points="fieldPitch" fill="url(#cim)" />
         <polygon
           v-for="(band, i) in grassBands"
@@ -660,6 +776,57 @@ const total = computed(() => (props.scene.durationMs / 1000).toFixed(1))
           <line :x1="goal.frontA.foot.x" :y1="goal.frontA.foot.y" :x2="goal.frontA.top.x" :y2="goal.frontA.top.y" />
           <line :x1="goal.frontB.foot.x" :y1="goal.frontB.foot.y" :x2="goal.frontB.top.x" :y2="goal.frontB.top.y" />
           <line :x1="goal.frontA.top.x" :y1="goal.frontA.top.y" :x2="goal.frontB.top.x" :y2="goal.frontB.top.y" />
+        </g>
+
+        <!-- Yardımcı hakem oyunculardan ÖNCE: uzak kenar çizgisinin
+             dışında, yani hepsinden daha uzakta duruyor. -->
+        <g v-if="assistant">
+          <path
+            :d="assistant.fig.uzuvlar"
+            :stroke="SKIN"
+            :stroke-width="1.9 * assistant.s"
+            stroke-linecap="round"
+            fill="none"
+          />
+          <path
+            :d="assistant.fig.formaUzuv"
+            :stroke="REF"
+            :stroke-width="2.3 * assistant.s"
+            stroke-linecap="round"
+            fill="none"
+          />
+          <path :d="assistant.fig.sort" :fill="REF" />
+          <path
+            :d="assistant.fig.govde"
+            :fill="REF"
+            stroke="#0B0A1F"
+            :stroke-width="0.8 * assistant.s"
+            stroke-linejoin="round"
+          />
+          <circle
+            :cx="assistant.fig.bashX"
+            :cy="assistant.fig.bashY"
+            :r="assistant.fig.bashR"
+            :fill="SKIN"
+            stroke="#0B0A1F"
+            :stroke-width="0.7 * assistant.s"
+          />
+          <line
+            :x1="assistant.sapX1"
+            :y1="assistant.sapY1"
+            :x2="assistant.sapX2"
+            :y2="assistant.sapY2"
+            stroke="#E5E7EB"
+            :stroke-width="1 * assistant.s"
+            stroke-linecap="round"
+          />
+          <path
+            :d="assistant.kumas"
+            :fill="FLAG"
+            stroke="#0B0A1F"
+            :stroke-width="0.5 * assistant.s"
+            stroke-linejoin="round"
+          />
         </g>
 
         <!-- Hareket izi aktörlerin ALTINDA: üstte olsaydı oyuncunun

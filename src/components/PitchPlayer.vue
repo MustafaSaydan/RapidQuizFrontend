@@ -269,6 +269,47 @@ function figureFor(actor: Position['actors'][number], time: number): Figure {
   }
 }
 
+/**
+ * Hareket izi: oyuncunun/topun biraz önce bulunduğu noktalarda sönen
+ * lekeler. Hızı gösterir; duran oyuncu iz bırakmaz, yoksa saha boydan boya
+ * lekelenir ve pozisyon okunmaz olur.
+ *
+ * İz tamamen mevcut yol verisinden türer (`positionAt`), sahneye yeni alan
+ * eklenmedi — Android aynı veriden aynı izi çizebilir.
+ */
+const TRAIL_STEPS = [130, 260, 390]
+const TRAIL_MIN_MOVE = 2.5
+
+interface Trail {
+  key: string
+  kind: string
+  x: number
+  y: number
+  s: number
+  op: number
+}
+
+const trails = computed<Trail[]>(() => {
+  const out: Trail[] = []
+  for (const actor of props.scene.actors) {
+    const now = positionAt(actor, t.value)
+    for (let i = 0; i < TRAIL_STEPS.length; i++) {
+      const past = positionAt(actor, Math.max(0, t.value - TRAIL_STEPS[i]))
+      if (Math.hypot(now.x - past.x, now.y - past.y) < TRAIL_MIN_MOVE) continue
+      const p = project(past.x, past.y)
+      out.push({
+        key: `${actor.id}-${i}`,
+        kind: actor.kind,
+        x: p.x,
+        y: p.y,
+        s: p.s,
+        op: (actor.kind === 'ball' ? 0.42 : 0.3) - i * 0.09,
+      })
+    }
+  }
+  return out
+})
+
 const visibleMarks = computed(() =>
   props.scene.marks.filter(
     (mark) =>
@@ -291,6 +332,37 @@ function poly(corners: { x: number; y: number }[]): string {
 const fieldPitch = poly(projectRect(0, 0, 320, 200))
 const fieldPenalty = poly(projectRect(238, 40, 298, 160))
 const fieldGoalArea = poly(projectRect(276, 72, 298, 128))
+/**
+ * Plan koordinatındaki bir yayı izdüşümden geçirip polyline noktası yapar.
+ *
+ * Çember izdüşümde elips olmuyor (ölçek derinlikle değişiyor), bu yüzden
+ * tek bir `ellipse` ile çizilemez; yay örneklenip her nokta ayrı ayrı
+ * izdüşümden geçiriliyor.
+ */
+function planArc(cx: number, cy: number, r: number, from: number, to: number, steps = 28): string {
+  const out: string[] = []
+  for (let i = 0; i <= steps; i++) {
+    const a = from + ((to - from) * i) / steps
+    const p = project(cx + r * Math.cos(a), cy + r * Math.sin(a))
+    out.push(`${p.x.toFixed(1)},${p.y.toFixed(1)}`)
+  }
+  return out.join(' ')
+}
+
+/**
+ * Ceza sahası işaretleri. Ölçek: ceza sahası derinliği 60 birim = 16,5 m,
+ * yani 1 m ≈ 3,64 birim. Penaltı noktası kale çizgisinden 11 m (≈40 birim),
+ * yay yarıçapı 9,15 m (≈33 birim).
+ */
+const PENALTY_SPOT = { x: 258, y: 100 }
+const penaltySpot = project(PENALTY_SPOT.x, PENALTY_SPOT.y)
+/** Yayın yalnızca ceza sahası DIŞINDA kalan parçası çizilir (x < 238). */
+const penaltyArc = (() => {
+  const r = 33
+  const kesim = Math.acos((238 - PENALTY_SPOT.x) / r)
+  return planArc(PENALTY_SPOT.x, PENALTY_SPOT.y, r, kesim, 2 * Math.PI - kesim)
+})()
+
 const goalLineFar = project(298, 0)
 const goalLineNear = project(298, 200)
 
@@ -330,6 +402,35 @@ const grassBands = (() => {
     out.push(poly(projectRect(i * width, 0, (i + 1) * width, 200)))
   }
   return out
+})()
+
+/**
+ * Kale ağının telleri. Ön çerçevenin dört köşesi arasında doğrusal
+ * bölünüyor — ağ düz bir yüzey olduğu için bu yeterli, ayrıca izdüşümde
+ * doğrular doğru kaldığı için eğri hesabı gerekmiyor.
+ */
+const netMesh = (() => {
+  const { frontA, frontB } = goal
+  const lines: { x1: number; y1: number; x2: number; y2: number }[] = []
+  const karisim = (
+    a: { x: number; y: number },
+    b: { x: number; y: number },
+    k: number,
+  ) => ({ x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k })
+
+  for (let i = 1; i < 7; i++) {
+    const k = i / 7
+    const alt = karisim(frontA.foot, frontB.foot, k)
+    const ust = karisim(frontA.top, frontB.top, k)
+    lines.push({ x1: alt.x, y1: alt.y, x2: ust.x, y2: ust.y })
+  }
+  for (let j = 1; j < 4; j++) {
+    const k = j / 4
+    const sol = karisim(frontA.foot, frontA.top, k)
+    const sag = karisim(frontB.foot, frontB.top, k)
+    lines.push({ x1: sol.x, y1: sol.y, x2: sag.x, y2: sag.y })
+  }
+  return lines
 })()
 
 /** Perspektifte ofsayt çizgisi: x sabit, saha boyunca düz. */
@@ -421,7 +522,15 @@ const total = computed(() => (props.scene.durationMs / 1000).toFixed(1))
             :x2="goalLineNear.x"
             :y2="goalLineNear.y"
           />
+          <polyline :points="penaltyArc" />
         </g>
+        <circle
+          :cx="penaltySpot.x"
+          :cy="penaltySpot.y"
+          :r="1.5 * penaltySpot.s"
+          fill="#FFFFFF"
+          fill-opacity="0.45"
+        />
 
         <!-- Ofsayt perdesi ve çizgisi; ikisi de oyuncuların ALTINDA kalır,
              yoksa perde oyuncunun üstünü boyar ve hiza okunmaz olur. -->
@@ -472,6 +581,17 @@ const total = computed(() => (props.scene.durationMs / 1000).toFixed(1))
         <!-- Kale kutusu: ağ, tavan, arka çerçeve, sonra ön direkler -->
         <polygon :points="poly(goal.net)" fill="#FFFFFF" fill-opacity="0.1" />
         <polygon :points="poly(goal.roof)" fill="#FFFFFF" fill-opacity="0.07" />
+        <!-- Ağ telleri: kutunun içinde, çerçevenin altında kalır. -->
+        <g stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="0.6">
+          <line
+            v-for="(tel, i) in netMesh"
+            :key="`ag${i}`"
+            :x1="tel.x1"
+            :y1="tel.y1"
+            :x2="tel.x2"
+            :y2="tel.y2"
+          />
+        </g>
         <g stroke="#FFFFFF" stroke-opacity="0.4" stroke-width="1.4" stroke-linecap="round">
           <line :x1="goal.backA.foot.x" :y1="goal.backA.foot.y" :x2="goal.backA.top.x" :y2="goal.backA.top.y" />
           <line :x1="goal.backB.foot.x" :y1="goal.backB.foot.y" :x2="goal.backB.top.x" :y2="goal.backB.top.y" />
@@ -484,6 +604,19 @@ const total = computed(() => (props.scene.durationMs / 1000).toFixed(1))
           <line :x1="goal.frontB.foot.x" :y1="goal.frontB.foot.y" :x2="goal.frontB.top.x" :y2="goal.frontB.top.y" />
           <line :x1="goal.frontA.top.x" :y1="goal.frontA.top.y" :x2="goal.frontB.top.x" :y2="goal.frontB.top.y" />
         </g>
+
+        <!-- Hareket izi aktörlerin ALTINDA: üstte olsaydı oyuncunun
+             üzerini boyar ve forma rengi bulanırdı. -->
+        <ellipse
+          v-for="iz in trails"
+          :key="`iz${iz.key}`"
+          :cx="iz.x"
+          :cy="iz.y"
+          :rx="(iz.kind === 'ball' ? 3.6 : 5.5) * iz.s"
+          :ry="(iz.kind === 'ball' ? 1.4 : 2.1) * iz.s"
+          :fill="FILL[iz.kind]"
+          :fill-opacity="iz.op"
+        />
 
         <!-- Aktörler: gölge, bacak/kol, gövde, baş. Numara formada. -->
         <g v-for="actor in actors" :key="`f${actor.id}`">

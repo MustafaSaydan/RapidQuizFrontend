@@ -78,7 +78,15 @@ const verdict = computed(() => {
       <!-- hideNotes: saha üstündeki yazılar cevabı ele veriyor (bkz.
            PitchPlayer). Karar verilince açılır; sahneyi bu sefer
            açıklamalarıyla bir daha izleyebilirsin. -->
-      <PitchPlayer :key="scene.id" :scene="scene" autoplay :hide-notes="picked === null" />
+      <!-- Bayrak yalnızca SEN bayrak dedikten sonra kalkar: kendi kararını
+           sahada görürsün. Karar öncesinde kalkık olsaydı cevabı söylerdi. -->
+      <PitchPlayer
+        :key="scene.id"
+        :scene="scene"
+        autoplay
+        :hide-notes="picked === null"
+        :flag-up="picked === 'flag'"
+      />
 
       <!-- Karar düğmeleri. Cevaptan sonra seçilen ve doğru olan işaretlenir;
            yanlış seçim gri kalmaz, kırmızı görünür ki ne dediğin belli olsun. -->

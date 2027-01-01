@@ -29,6 +29,11 @@ const props = defineProps<{
    * yazılarıyla bir daha izleyebilsin.
    */
   hideNotes?: boolean
+  /**
+   * Yardımcı hakem bayrağı kaldırsın mı. Yalnızca KARAR VERİLDİKTEN sonra
+   * true olur: karar öncesinde kalkan bayrak cevabı söylerdi.
+   */
+  flagUp?: boolean
 }>()
 
 const t = ref(0)
@@ -207,6 +212,9 @@ interface Figure {
   formaUzuv: string
   /** Şort: gövdenin altında, formadan koyu. */
   sort: string
+  /** Sağ elin ucu. Bayrak buraya takılıyor, sabit bir kaydırmaya değil. */
+  elX: number
+  elY: number
   bashX: number
   bashY: number
   bashR: number
@@ -220,7 +228,16 @@ interface Figure {
   halkaR: number
 }
 
-function figureFor(actor: Position['actors'][number], time: number): Figure {
+/**
+ * @param kolYukari Sağ kolu yukarı kaldırır — yalnızca yardımcı hakemin
+ *   bayrak kaldırması için. Kol geometrisi tek yerde kalsın diye burada
+ *   duruyor; çağıran taraf elin nereye geldiğini `elX`/`elY`'den okur.
+ */
+function figureFor(
+  actor: Position['actors'][number],
+  time: number,
+  kolYukari = false,
+): Figure {
   const at = positionAt(actor, time)
   const pr = proj(at.x, at.y)
   const s = pr.s
@@ -260,6 +277,8 @@ function figureFor(actor: Position['actors'][number], time: number): Figure {
   const kolY = kalca + 1.2 * s
   const kolSol = merkez - omuzYari - (1.4 + 1.6 * hiz) * s + one * 1.6 * s
   const kolSag = merkez + omuzYari + (1.4 + 1.6 * hiz) * s + one * 1.6 * s
+  const kolSagX = kolYukari ? merkez + omuzYari + 9 * s : kolSag
+  const kolSagY = kolYukari ? omuz - 11 * s : kolY
 
   /** Bir doğru parçasının [k0, k1] aralığındaki kesiti. */
   const kesit = (
@@ -285,7 +304,7 @@ function figureFor(actor: Position['actors'][number], time: number): Figure {
     kesit(merkez, kalca, bacakOn, yer, 0, 0.62),
     kesit(merkez, kalca, bacakArka, yer, 0, 0.62),
     kesit(kolSolBas.x, kolSolBas.y, kolSol, kolY, 0.34, 1),
-    kesit(kolSagBas.x, kolSagBas.y, kolSag, kolY, 0.34, 1),
+    kesit(kolSagBas.x, kolSagBas.y, kolSagX, kolSagY, 0.34, 1),
   ].join(' ')
 
   // Forma rengi: baldırdaki çorap ve omuzdaki kısa kol.
@@ -293,7 +312,7 @@ function figureFor(actor: Position['actors'][number], time: number): Figure {
     kesit(merkez, kalca, bacakOn, yer, 0.62, 1),
     kesit(merkez, kalca, bacakArka, yer, 0.62, 1),
     kesit(kolSolBas.x, kolSolBas.y, kolSol, kolY, 0, 0.34),
-    kesit(kolSagBas.x, kolSagBas.y, kolSag, kolY, 0, 0.34),
+    kesit(kolSagBas.x, kolSagBas.y, kolSagX, kolSagY, 0, 0.34),
   ].join(' ')
 
   // Şort: kalçanın iki yanından aşağı doğru hafif genişleyen kısa parça.
@@ -312,6 +331,8 @@ function figureFor(actor: Position['actors'][number], time: number): Figure {
     uzuvlar,
     formaUzuv,
     sort,
+    elX: kolSagX,
+    elY: kolSagY,
     // Baş bakış yönüne doğru hafif kayar: profilden bakan oyuncu belli olsun.
     bashX: merkez + one * 1.7 * s,
     bashY: bas,
@@ -380,6 +401,9 @@ const trails = computed<Trail[]>(() => {
  * ikiden azsa hakem çizilmiyor — hangi hizada duracağı belirsiz olurdu.
  *
  * Uzak kenar çizgisinde: yakın kenarda olsaydı kameranın arkasında kalırdı.
+ *
+ * Bayrak karar VERİLDİKTEN sonra kalkar (`flagUp`). Karar öncesinde asla:
+ * kalkan bayrak cevabı söylerdi — `hideNotes` ile aynı gerekçe.
  */
 const AR_Y = -5
 
@@ -398,26 +422,45 @@ const assistant = computed(() => {
     kind: 'defence' as const,
     path: [{ t: 0, x, y: AR_Y }],
   }
-  const fig = figureFor(sahte, t.value)
+  const yukari = props.flagUp === true
+  const fig = figureFor(sahte, t.value, yukari)
   const pr = proj(x, AR_Y)
   const s = pr.s
 
-  // Bayrak elde, aşağı doğru. Karar anlatılmadığı için ASLA kalkmıyor:
-  // kalkan bayrak cevabı söylerdi.
-  const elX = pr.x + 5 * s
-  const elY = pr.y - 15 * s
+  // Sap elden çıkar: aşağı indirik, ya da karar verildiyse yukarı.
+  const uc = yukari
+    ? { x: fig.elX + 7 * s, y: fig.elY - 15 * s }
+    : { x: fig.elX + 3.5 * s, y: fig.elY + 13 * s }
+  const dx = uc.x - fig.elX
+  const dy = uc.y - fig.elY
+  const boy = Math.hypot(dx, dy) || 1
+  // Kumaşın yönü: sapa dik olan iki yönden SAĞA bakanı — soldakini
+  // seçseydi bayrak, kol kalkınca hakemin başının üstüne düşerdi.
+  let px = dy / boy
+  let py = -dx / boy
+  if (px < 0) {
+    px = -px
+    py = -py
+  }
+  const boyuna = 10 * s
+  const enine = 6.5 * s
+  const k = (a: number, b: number) => `${a.toFixed(1)} ${b.toFixed(1)}`
+
   return {
     fig,
     s,
-    sapX1: elX,
-    sapY1: elY,
-    sapX2: pr.x + 8.5 * s,
-    sapY2: pr.y - 2 * s,
+    sapX1: fig.elX,
+    sapY1: fig.elY,
+    sapX2: uc.x,
+    sapY2: uc.y,
     kumas: [
-      `M ${elX.toFixed(1)} ${elY.toFixed(1)}`,
-      `L ${(elX + 9 * s).toFixed(1)} ${(elY - 2.5 * s).toFixed(1)}`,
-      `L ${(elX + 9 * s).toFixed(1)} ${(elY + 3.5 * s).toFixed(1)}`,
-      `L ${elX.toFixed(1)} ${(elY + 6 * s).toFixed(1)}`,
+      `M ${k(fig.elX, fig.elY)}`,
+      `L ${k(fig.elX + (dx / boy) * boyuna, fig.elY + (dy / boy) * boyuna)}`,
+      `L ${k(
+        fig.elX + (dx / boy) * boyuna + px * enine,
+        fig.elY + (dy / boy) * boyuna + py * enine,
+      )}`,
+      `L ${k(fig.elX + px * enine, fig.elY + py * enine)}`,
       'Z',
     ].join(' '),
   }

@@ -15,6 +15,7 @@ const TITLES: Record<string, string> = {
   positions: 'Animasyonlu pozisyonlar: karar çalışması',
   position: 'Pozisyon',
   assistant: 'Yan hakem sensin: ofsayt kararı ver',
+  parallax: 'Hizayı neden tutarsın: paralaks hatası',
   leaderboard: 'Skor Tablosu',
   challenge: 'Meydan okuma',
   about: 'Hakkında',

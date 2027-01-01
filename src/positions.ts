@@ -230,6 +230,37 @@ export function project(x: number, y: number): Projected {
   return projectWith(x, y, 0)
 }
 
+/**
+ * Verilen ofsayt çizgisini (sabit `x`) ekranda DİK gösteren kamera açısı.
+ *
+ * Yardımcı hakemin "hizayı tut" kuralının karşılığı budur: hizadayken
+ * çizgi üzerindeki bütün oyuncular ekranda aynı yatay noktaya düşer, yani
+ * kim önde kim arkada tek bakışta bellidir. Hizadan çıkınca çizgi yatıyor
+ * ve hizada duran oyuncu önde ya da arkada görünüyor — paralaks hatası.
+ *
+ * Çözüm kapalı biçimde yazılamıyor (ölçek derinliğe, derinlik açıya
+ * bağlı), o yüzden ikiye bölerek aranıyor. Aralıkta işaret değişmiyorsa
+ * o çizgi bu kamera sınırları içinde hizaya getirilemiyor demektir; 0
+ * dönüyor.
+ */
+export function alignedYaw(x: number): number {
+  const fark = (yaw: number) =>
+    projectWith(x, 0, yaw).x - projectWith(x, 200, yaw).x
+
+  let alt = -CAMERA_MAX_YAW
+  let ust = CAMERA_MAX_YAW
+  const fAlt = fark(alt)
+  if (fAlt === 0) return alt
+  if (fAlt * fark(ust) > 0) return 0
+
+  for (let i = 0; i < 60; i++) {
+    const orta = (alt + ust) / 2
+    if (fark(alt) * fark(orta) <= 0) ust = orta
+    else alt = orta
+  }
+  return (alt + ust) / 2
+}
+
 /** Eksenlere paralel bir dikdörtgenin perspektifteki dört köşesi. */
 export function projectRect(
   x0: number,

@@ -99,6 +99,15 @@ onMounted(() => {
       </span>
     </RouterLink>
 
+    <RouterLink class="card flex flex-col gap-1 p-5" :to="{ name: 'parallax' }">
+      <span class="accent-text font-display text-lg font-semibold">
+        Hizayı neden tutarsın →
+      </span>
+      <span class="text-sm text-secondary">
+        Aynı an, iki açı: hizadan çıkınca ofsayt olmayan pozisyon ofsayt görünür.
+      </span>
+    </RouterLink>
+
     <RouterLink class="card flex flex-col gap-1 p-5" :to="{ name: 'positions' }">
       <span class="accent-text font-display text-lg font-semibold">Animasyonlu Pozisyonlar →</span>
       <span class="text-sm text-secondary">

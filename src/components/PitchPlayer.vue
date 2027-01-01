@@ -40,6 +40,16 @@ const props = defineProps<{
    * true olur: karar öncesinde kalkan bayrak cevabı söylerdi.
    */
   flagUp?: boolean
+  /**
+   * Kamerayı bu açıya sabitler ve çevirmeyi kapatır. Paralaks sayfası
+   * aynı anı iki farklı açıdan gösterirken kullanıyor.
+   */
+  lockYaw?: number
+  /**
+   * Sahneyi bu ana dondurur ve oynatıcı denetimlerini gizler. Donmuş kare
+   * bir karşılaştırma görseli; oynatılacak bir şey yok.
+   */
+  freezeAt?: number
 }>()
 
 const t = ref(0)
@@ -103,6 +113,10 @@ watch(
   () => props.scene.id,
   () => {
     pause()
+    if (props.freezeAt !== undefined) {
+      t.value = props.freezeAt
+      return
+    }
     t.value = 0
     // autoplay'de ilk sahne de kendiliğinden oynamalı (immediate), yoksa
     // kullanıcı ilk pozisyonu elle başlatır, sonrakiler kendi oynar.
@@ -499,7 +513,9 @@ function poly(corners: { x: number; y: number }[]): string {
  * figürler tek bir değişkenle birlikte dönüyor. Geometri `computed`;
  * modül yüklenirken bir kere hesaplansaydı kamera dönmezdi.
  */
-const yaw = ref(0)
+const yawUser = ref(0)
+/** Sabitlenmişse kameranın açısı kilitli; değilse kullanıcının çevirdiği. */
+const yaw = computed(() => props.lockYaw ?? yawUser.value)
 
 function project(x: number, y: number) {
   return projectWith(x, y, yaw.value)
@@ -704,11 +720,11 @@ let dragStartYaw = 0
 let dragWidth = 1
 
 function yawBasla(e: PointerEvent) {
-  if (view.value !== 'field') return
+  if (view.value !== 'field' || props.lockYaw !== undefined) return
   const el = e.currentTarget as SVGSVGElement
   dragWidth = el.getBoundingClientRect().width || 1
   dragStartX = e.clientX
-  dragStartYaw = yaw.value
+  dragStartYaw = yawUser.value
   dragging.value = true
   el.setPointerCapture(e.pointerId)
 }
@@ -716,7 +732,7 @@ function yawBasla(e: PointerEvent) {
 function yawSurukle(e: PointerEvent) {
   if (!dragging.value) return
   const oran = (e.clientX - dragStartX) / dragWidth
-  yaw.value = Math.max(
+  yawUser.value = Math.max(
     -CAMERA_MAX_YAW,
     Math.min(CAMERA_MAX_YAW, dragStartYaw + oran * 2 * CAMERA_MAX_YAW),
   )
@@ -730,13 +746,20 @@ function yawBitir(e: PointerEvent) {
 
 /** Klavyeyle çevirme: sürükleyemeyen de kamerayı oynatabilsin. */
 function yawTus(e: KeyboardEvent) {
-  if (view.value !== 'field') return
+  if (view.value !== 'field' || props.lockYaw !== undefined) return
   const adim = CAMERA_MAX_YAW / 7
-  if (e.key === 'ArrowLeft') yaw.value = Math.max(-CAMERA_MAX_YAW, yaw.value - adim)
-  else if (e.key === 'ArrowRight') yaw.value = Math.min(CAMERA_MAX_YAW, yaw.value + adim)
+  if (e.key === 'ArrowLeft')
+    yawUser.value = Math.max(-CAMERA_MAX_YAW, yawUser.value - adim)
+  else if (e.key === 'ArrowRight')
+    yawUser.value = Math.min(CAMERA_MAX_YAW, yawUser.value + adim)
   else return
   e.preventDefault()
 }
+
+/** Çevirme yalnızca saha içi görünümde ve kamera sabitlenmemişken. */
+const cevrilebilir = computed(
+  () => view.value === 'field' && props.lockYaw === undefined,
+)
 
 const yawDerece = computed(() => Math.round((yaw.value * 180) / Math.PI))
 
@@ -751,8 +774,8 @@ const total = computed(() => (props.scene.durationMs / 1000).toFixed(1))
       width="100%"
       role="img"
       :aria-label="scene.title"
-      :class="{ cevriliyor: dragging, cevrilebilir: view === 'field' }"
-      :tabindex="view === 'field' ? 0 : -1"
+      :class="{ cevriliyor: dragging, cevrilebilir: cevrilebilir }"
+      :tabindex="cevrilebilir ? 0 : -1"
       @pointerdown="yawBasla"
       @pointermove="yawSurukle"
       @pointerup="yawBitir"
@@ -1199,11 +1222,11 @@ const total = computed(() => (props.scene.durationMs / 1000).toFixed(1))
     <!-- Çevirme keşfedilmeden kalmasın: kimse sahayı sürüklemeyi kendi
          başına denemez. Çevrildikten sonra gizlenir, çünkü artık biliniyor
          ve yerine "Hizaya dön" düğmesi çıkıyor. -->
-    <p v-if="view === 'field' && yaw === 0" class="hint">
+    <p v-if="cevrilebilir && yaw === 0" class="hint">
       Sahayı sürükleyerek açıyı değiştirebilirsin.
     </p>
 
-    <div class="controls">
+    <div v-if="freezeAt === undefined" class="controls">
       <button type="button" class="main" @click="playing ? pause() : play()">
         {{ playing ? '❚❚ Duraklat' : '▶ Oynat' }}
       </button>
@@ -1214,13 +1237,14 @@ const total = computed(() => (props.scene.durationMs / 1000).toFixed(1))
       </button>
       <!-- Yalnızca kamera çevrildiğinde görünür: çevirmeyen kullanıcının
            anlamadığı bir düğme durmasın. -->
-      <button v-if="view === 'field' && yaw !== 0" type="button" @click="yaw = 0">
+      <button v-if="cevrilebilir && yaw !== 0" type="button" @click="yawUser = 0">
         ⟲ Hizaya dön{{ yawDerece !== 0 ? ` (${yawDerece > 0 ? '+' : ''}${yawDerece}°)` : '' }}
       </button>
       <span class="time">{{ seconds }} / {{ total }} sn</span>
     </div>
 
     <input
+      v-if="freezeAt === undefined"
       class="scrub"
       type="range"
       min="0"

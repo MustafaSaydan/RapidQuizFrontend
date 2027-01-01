@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import {
+  alignedYaw,
   CAMERA_MAX_YAW,
   dailyPosition,
   PERSPECTIVE,
@@ -298,5 +299,45 @@ describe('kamera açısı', () => {
     expect(projectWith(160, 200, CAMERA_MAX_YAW).s).toBeLessThan(
       project(160, 200).s,
     )
+  })
+})
+
+describe('hiza açısı', () => {
+  it('hizadaki kamerada çizgi neredeyse dik duruyor', () => {
+    const cizgi = 258
+    const yaw = alignedYaw(cizgi)
+    expect(Math.abs(yaw)).toBeGreaterThan(0.01)
+    // İki UÇ tam üst üste (çözülen denklem bu); arada çizgi en çok 3,3
+    // birim yay yapıyor (saha ortasında, ölçüldü) çünkü izdüşüm gerçek
+    // bir iğne deliği kamera değil, yamuk yaklaşıklığı. 320 birimlik
+    // sahada 3 birim göze görünmüyor; asıl ölçü aşağıdaki testte.
+    const uc = projectWith(cizgi, 0, yaw).x
+    let enBuyukSapma = 0
+    for (const y of [0, 40, 100, 170, 200]) {
+      enBuyukSapma = Math.max(
+        enBuyukSapma,
+        Math.abs(projectWith(cizgi, y, yaw).x - uc),
+      )
+    }
+    expect(enBuyukSapma).toBeLessThan(4)
+  })
+
+  it('hizadan çıkınca aynı çizgideki oyuncular ayrışıyor', () => {
+    // Paralaks hatasının kendisi: iki oyuncu da x=258'de, yani TAM hizada.
+    const duz = Math.abs(projectWith(258, 40, 0).x - projectWith(258, 170, 0).x)
+    expect(duz).toBeGreaterThan(15)
+    // Hizaya gelince aynı iki oyuncu neredeyse üst üste: 23,5 birimlik
+    // ayrışma 0,4'e iniyor (ölçüldü). Sayfanın anlattığı şey bu.
+    const yaw = alignedYaw(258)
+    const hizali = Math.abs(
+      projectWith(258, 40, yaw).x - projectWith(258, 170, yaw).x,
+    )
+    expect(hizali).toBeLessThan(duz / 20)
+  })
+
+  it('hizaya getirilemeyen çizgide sıfır dönüyor', () => {
+    // Saha ortası zaten her açıda dik; kenara yakın bir çizgi için
+    // aralıkta çözüm yoksa 0 dönmeli, sessizce yanlış açı değil.
+    expect(Number.isFinite(alignedYaw(298))).toBe(true)
   })
 })

@@ -102,6 +102,17 @@ watch(
 
 onBeforeUnmount(pause)
 
+/**
+ * Forma takımı, şort formadan koyu, çorap forma renginde, ten nötr.
+ *
+ * Tek renk bir siluet yerine kıyafet parçalarını ayırmak figürü küçük
+ * ölçekte bile "oyuncu" yapıyor. Renkler forma renginden türetilmiyor,
+ * sabit: `color-mix` SVG niteliğinde çalışmıyor ve her takım için ayrı
+ * koyu ton tutmak tabloyu büyütürdü.
+ */
+const SKIN = '#E7B08A'
+const SHORTS = '#11101F'
+
 const FILL: Record<string, string> = {
   attack: '#FF7A45',
   defence: '#38BDF8',
@@ -187,7 +198,12 @@ function speedAt(actor: Position['actors'][number], time: number): number {
 
 interface Figure {
   govde: string
+  /** Kolun formadan çıkan kısmı ve bacağın çorapsız kısmı — ten rengi. */
   uzuvlar: string
+  /** Omuzdaki kısa kol ve baldırdaki çorap — forma rengi. */
+  formaUzuv: string
+  /** Şort: gövdenin altında, formadan koyu. */
+  sort: string
   bashX: number
   bashY: number
   bashR: number
@@ -242,16 +258,57 @@ function figureFor(actor: Position['actors'][number], time: number): Figure {
   const kolSol = merkez - omuzYari - (1.4 + 1.6 * hiz) * s + one * 1.6 * s
   const kolSag = merkez + omuzYari + (1.4 + 1.6 * hiz) * s + one * 1.6 * s
 
+  /** Bir doğru parçasının [k0, k1] aralığındaki kesiti. */
+  const kesit = (
+    x0: number,
+    y0: number,
+    x1: number,
+    y1: number,
+    k0: number,
+    k1: number,
+  ) => {
+    const ax = x0 + (x1 - x0) * k0
+    const ay = y0 + (y1 - y0) * k0
+    const bx = x0 + (x1 - x0) * k1
+    const by = y0 + (y1 - y0) * k1
+    return `M ${ax.toFixed(1)} ${ay.toFixed(1)} L ${bx.toFixed(1)} ${by.toFixed(1)}`
+  }
+
+  const kolSolBas = { x: merkez - omuzYari * 0.8, y: omuz + 0.6 * s }
+  const kolSagBas = { x: merkez + omuzYari * 0.8, y: omuz + 0.6 * s }
+
+  // Ten: bacağın üst üçte ikisi, kolun alt üçte ikisi.
   const uzuvlar = [
-    `M ${merkez.toFixed(1)} ${kalca.toFixed(1)} L ${bacakOn.toFixed(1)} ${yer.toFixed(1)}`,
-    `M ${merkez.toFixed(1)} ${kalca.toFixed(1)} L ${bacakArka.toFixed(1)} ${yer.toFixed(1)}`,
-    `M ${(merkez - omuzYari * 0.8).toFixed(1)} ${(omuz + 0.6 * s).toFixed(1)} L ${kolSol.toFixed(1)} ${kolY.toFixed(1)}`,
-    `M ${(merkez + omuzYari * 0.8).toFixed(1)} ${(omuz + 0.6 * s).toFixed(1)} L ${kolSag.toFixed(1)} ${kolY.toFixed(1)}`,
+    kesit(merkez, kalca, bacakOn, yer, 0, 0.62),
+    kesit(merkez, kalca, bacakArka, yer, 0, 0.62),
+    kesit(kolSolBas.x, kolSolBas.y, kolSol, kolY, 0.34, 1),
+    kesit(kolSagBas.x, kolSagBas.y, kolSag, kolY, 0.34, 1),
+  ].join(' ')
+
+  // Forma rengi: baldırdaki çorap ve omuzdaki kısa kol.
+  const formaUzuv = [
+    kesit(merkez, kalca, bacakOn, yer, 0.62, 1),
+    kesit(merkez, kalca, bacakArka, yer, 0.62, 1),
+    kesit(kolSolBas.x, kolSolBas.y, kolSol, kolY, 0, 0.34),
+    kesit(kolSagBas.x, kolSagBas.y, kolSag, kolY, 0, 0.34),
+  ].join(' ')
+
+  // Şort: kalçanın iki yanından aşağı doğru hafif genişleyen kısa parça.
+  const sortAlt = kalca + 0.14 * H
+  const sortYari = kalcaYari * 1.12
+  const sort = [
+    `M ${(merkez - kalcaYari).toFixed(1)} ${(kalca - 0.02 * H).toFixed(1)}`,
+    `L ${(merkez + kalcaYari).toFixed(1)} ${(kalca - 0.02 * H).toFixed(1)}`,
+    `L ${(merkez + sortYari).toFixed(1)} ${sortAlt.toFixed(1)}`,
+    `L ${(merkez - sortYari).toFixed(1)} ${sortAlt.toFixed(1)}`,
+    'Z',
   ].join(' ')
 
   return {
     govde,
     uzuvlar,
+    formaUzuv,
+    sort,
     // Baş bakış yönüne doğru hafif kayar: profilden bakan oyuncu belli olsun.
     bashX: merkez + one * 1.7 * s,
     bashY: bas,
@@ -629,12 +686,28 @@ const total = computed(() => (props.scene.durationMs / 1000).toFixed(1))
             fill-opacity="0.5"
           />
           <template v-if="actor.kind !== 'ball'">
+            <!-- Sıra önemli: ten → çorap/kol (forma rengi) → şort → gövde.
+                 Şort gövdeden sonra çizilseydi formanın eteğini örterdi. -->
             <path
               :d="actor.fig.uzuvlar"
-              :stroke="FILL[actor.kind]"
-              :stroke-width="2.1 * proj(actor.at.x, actor.at.y).s"
+              :stroke="SKIN"
+              :stroke-width="1.9 * proj(actor.at.x, actor.at.y).s"
               stroke-linecap="round"
               fill="none"
+            />
+            <path
+              :d="actor.fig.formaUzuv"
+              :stroke="FILL[actor.kind]"
+              :stroke-width="2.3 * proj(actor.at.x, actor.at.y).s"
+              stroke-linecap="round"
+              fill="none"
+            />
+            <path
+              :d="actor.fig.sort"
+              :fill="SHORTS"
+              stroke="#0B0A1F"
+              :stroke-width="0.6 * proj(actor.at.x, actor.at.y).s"
+              stroke-linejoin="round"
             />
             <path
               :d="actor.fig.govde"
@@ -643,11 +716,14 @@ const total = computed(() => (props.scene.durationMs / 1000).toFixed(1))
               :stroke-width="0.8 * proj(actor.at.x, actor.at.y).s"
               stroke-linejoin="round"
             />
+            <!-- Baş ten renginde: takımı forma ve rozet zaten söylüyor,
+                 başın da forma renginde olması figürü tek renk bir leke
+                 yapıyordu. -->
             <circle
               :cx="actor.fig.bashX"
               :cy="actor.fig.bashY"
               :r="actor.fig.bashR"
-              :fill="FILL[actor.kind]"
+              :fill="SKIN"
               stroke="#0B0A1F"
               :stroke-width="0.7 * proj(actor.at.x, actor.at.y).s"
             />

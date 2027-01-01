@@ -163,16 +163,71 @@ export interface Projected {
 }
 
 /** Plan koordinatını (0–320, 0–200) perspektif ekran koordinatına çevirir. */
-export function project(x: number, y: number): Projected {
+/** Kameranın sahayı çevirebileceği en büyük açı (radyan). */
+export const CAMERA_MAX_YAW = (35 * Math.PI) / 180
+/** Sahanın döndüğü eksen: saha alanının ortası. */
+const PIVOT_X = 160
+const PIVOT_Y = 100
+/** Ekranda sahanın dikey ortası; uzaklaşma bu noktaya göre yapılır. */
+const MID_Y = (PERSPECTIVE.groundNear + PERSPECTIVE.groundFar) / 2
+
+/** Çerçevenin alt sınırı; saha bunun altına taşmamalı. */
+const FRAME_BOTTOM = 208
+
+/**
+ * Saha dönünce köşeleri çerçeveyi taşıyor; bu oran onları içeride tutuyor.
+ *
+ * Açıyla orantılı düz bir oran YETMİYOR: taşma açıyla doğrusal artmıyor.
+ * Onun yerine o açıda en aşağı düşen köşe hesaplanıp tam sığacak oran
+ * bulunuyor — her açıda kendiliğinden doğru, elle ayar gerekmiyor.
+ *
+ * Üst kenarı ayrıca hesaplamaya gerek yok: alt ve üst taşma simetrik ve
+ * üstte daha çok yer var (122 > 208-122).
+ */
+function fitFactor(yaw: number): number {
+  const enAlt =
+    PERSPECTIVE.groundFar +
+    ((PERSPECTIVE.groundNear - PERSPECTIVE.groundFar) / 200) *
+      (PIVOT_Y + 160 * Math.abs(Math.sin(yaw)) + 100 * Math.cos(yaw))
+  return Math.min(1, (FRAME_BOTTOM - MID_Y) / (enAlt - MID_Y))
+}
+
+/**
+ * Plan koordinatını ekrana taşır. `yaw` sahayı dikey eksen etrafında
+ * çevirir: 0 iken sonuç eski `project` ile birebir aynıdır.
+ *
+ * Çevirme izdüşümden ÖNCE, plan düzleminde yapılıyor. Böylece derinlik
+ * sıralaması, ölçek ve gölgeler kendiliğinden doğru kalıyor; izdüşüm
+ * formülüne dokunmak gerekmedi.
+ */
+export function projectWith(x: number, y: number, yaw = 0): Projected {
   const p = PERSPECTIVE
-  // y=200 kameraya en yakın yan çizgi, y=0 en uzak.
-  const d = 1 - y / 200
-  const s = 1 - p.taper * d
-  return {
-    x: p.centerX + (x - 160) * s * p.spread,
-    y: p.groundNear - (p.groundNear - p.groundFar) * d,
-    s,
+  let px = x
+  let py = y
+  if (yaw !== 0) {
+    const dx = x - PIVOT_X
+    const dy = y - PIVOT_Y
+    const c = Math.cos(yaw)
+    const sn = Math.sin(yaw)
+    px = PIVOT_X + dx * c - dy * sn
+    py = PIVOT_Y + dx * sn + dy * c
   }
+  // y=200 kameraya en yakın yan çizgi, y=0 en uzak.
+  const d = 1 - py / 200
+  let s = 1 - p.taper * d
+  let sx = p.centerX + (px - 160) * s * p.spread
+  let sy = p.groundNear - (p.groundNear - p.groundFar) * d
+  if (yaw !== 0) {
+    const k = fitFactor(yaw)
+    sx = p.centerX + (sx - p.centerX) * k
+    sy = MID_Y + (sy - MID_Y) * k
+    s *= k
+  }
+  return { x: sx, y: sy, s }
+}
+
+export function project(x: number, y: number): Projected {
+  return projectWith(x, y, 0)
 }
 
 /** Eksenlere paralel bir dikdörtgenin perspektifteki dört köşesi. */

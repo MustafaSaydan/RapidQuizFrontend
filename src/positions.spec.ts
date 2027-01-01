@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest'
 
 import {
+  CAMERA_MAX_YAW,
   dailyPosition,
   PERSPECTIVE,
   POSITIONS,
   positionAt,
   project,
+  projectWith,
   type Actor,
 } from '@/positions'
 
@@ -256,5 +258,45 @@ describe('günün animasyonlu pozisyonu', () => {
   it('bozuk tarihte çökmez', () => {
     expect(dailyPosition('')).toBeUndefined()
     expect(dailyPosition('bugün')).toBeUndefined()
+  })
+})
+
+describe('kamera açısı', () => {
+  it('açı sıfırken eski izdüşümle birebir aynı', () => {
+    for (const [x, y] of [
+      [0, 0],
+      [320, 200],
+      [160, 100],
+      [298, 40],
+    ]) {
+      expect(projectWith(x, y, 0)).toEqual(project(x, y))
+    }
+  })
+
+  it('her açıda sahanın dört köşesi çerçevenin içinde kalıyor', () => {
+    // Taşma açıyla doğrusal artmadığı için tek bir uç açıya bakmak yetmez;
+    // aralık taranıyor.
+    const koseler = [
+      [0, 0],
+      [320, 0],
+      [0, 200],
+      [320, 200],
+    ]
+    for (let i = -20; i <= 20; i++) {
+      const yaw = (CAMERA_MAX_YAW * i) / 20
+      for (const [x, y] of koseler) {
+        const p = projectWith(x, y, yaw)
+        expect(p.y).toBeGreaterThanOrEqual(0)
+        expect(p.y).toBeLessThanOrEqual(212)
+        expect(p.x).toBeGreaterThanOrEqual(0)
+        expect(p.x).toBeLessThanOrEqual(320)
+      }
+    }
+  })
+
+  it('cevirmek olcegi buyutmuyor: uzaklasma hep iceri dogru', () => {
+    expect(projectWith(160, 200, CAMERA_MAX_YAW).s).toBeLessThan(
+      project(160, 200).s,
+    )
   })
 })

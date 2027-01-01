@@ -13,7 +13,13 @@
  * karşılığı olmadığı için iki platform ayrışırdı.
  */
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
-import { PERSPECTIVE, positionAt, project, projectRect, type Position } from '@/positions'
+import {
+  CAMERA_MAX_YAW,
+  PERSPECTIVE,
+  positionAt,
+  projectWith,
+  type Position,
+} from '@/positions'
 
 const props = defineProps<{
   scene: Position
@@ -485,13 +491,30 @@ function poly(corners: { x: number; y: number }[]): string {
   return corners.map((c) => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' ')
 }
 
-const fieldPitch = poly(projectRect(0, 0, 320, 200))
+/**
+ * Kameranın yatay açısı. Kullanıcı sahayı sürükleyerek çeviriyor.
+ *
+ * Aşağıdaki BÜTÜN geometri bunun üzerinden hesaplanıyor: yerel `project`
+ * sarmalayıcısı `yaw`'ı okuduğu için saha, kale, ağ, panolar, çizgiler ve
+ * figürler tek bir değişkenle birlikte dönüyor. Geometri `computed`;
+ * modül yüklenirken bir kere hesaplansaydı kamera dönmezdi.
+ */
+const yaw = ref(0)
+
+function project(x: number, y: number) {
+  return projectWith(x, y, yaw.value)
+}
+function projectRect(x0: number, y0: number, x1: number, y1: number) {
+  return [project(x0, y0), project(x1, y0), project(x1, y1), project(x0, y1)]
+}
+
+const fieldPitch = computed(() => poly(projectRect(0, 0, 320, 200)))
 /**
  * Kenar çizgisinin dışındaki çim şeridi. Gerçek stadyumda da var; burada
  * ayrıca yardımcı hakemin üzerinde DURDUĞU zemin — onsuz hakem sahanın
  * üstündeki boşlukta asılı duruyordu (ölçüldü).
  */
-const fieldRunoff = poly(projectRect(0, -11, 320, 0))
+const fieldRunoff = computed(() => poly(projectRect(0, -11, 320, 0)))
 
 /**
  * Çimin dışındaki reklam panoları. İşlevi süs değil: yardımcı hakemin
@@ -502,7 +525,7 @@ const fieldRunoff = poly(projectRect(0, -11, 320, 0))
  * hakemin başı ve omzu panonun üstünde kalıyor.
  */
 const BOARD_H = 17
-const boards = (() => {
+const boards = computed(() => {
   const sol = project(0, -11)
   const sag = project(320, -11)
   const kose = [
@@ -525,9 +548,9 @@ const boards = (() => {
     ustSagX: kose[2].x,
     ustSagY: kose[2].y,
   }
-})()
-const fieldPenalty = poly(projectRect(238, 40, 298, 160))
-const fieldGoalArea = poly(projectRect(276, 72, 298, 128))
+})
+const fieldPenalty = computed(() => poly(projectRect(238, 40, 298, 160)))
+const fieldGoalArea = computed(() => poly(projectRect(276, 72, 298, 128)))
 /**
  * Plan koordinatındaki bir yayı izdüşümden geçirip polyline noktası yapar.
  *
@@ -551,23 +574,23 @@ function planArc(cx: number, cy: number, r: number, from: number, to: number, st
  * yay yarıçapı 9,15 m (≈33 birim).
  */
 const PENALTY_SPOT = { x: 258, y: 100 }
-const penaltySpot = project(PENALTY_SPOT.x, PENALTY_SPOT.y)
+const penaltySpot = computed(() => project(PENALTY_SPOT.x, PENALTY_SPOT.y))
 /** Yayın yalnızca ceza sahası DIŞINDA kalan parçası çizilir (x < 238). */
-const penaltyArc = (() => {
+const penaltyArc = computed(() => {
   const r = 33
   const kesim = Math.acos((238 - PENALTY_SPOT.x) / r)
   return planArc(PENALTY_SPOT.x, PENALTY_SPOT.y, r, kesim, 2 * Math.PI - kesim)
-})()
+})
 
-const goalLineFar = project(298, 0)
-const goalLineNear = project(298, 200)
+const goalLineFar = computed(() => project(298, 0))
+const goalLineNear = computed(() => project(298, 200))
 
 /**
  * Kale bir kutu olarak çizilir: ön çerçeve, arka çerçeve ve ikisini
  * birleştiren kenarlar. Yandan bakan kamerada kale neredeyse profilden
  * görünür; tek bir dikdörtgen çizilseydi ince bir çubuk gibi okunurdu.
  */
-const goal = (() => {
+const goal = computed(() => {
   const h = PERSPECTIVE.goalHeight
   const post = (x: number, y: number) => {
     const foot = project(x, y)
@@ -581,7 +604,7 @@ const goal = (() => {
   const net = [frontA.foot, frontA.top, frontB.top, frontB.foot]
   const roof = [frontA.top, backA.top, backB.top, frontB.top]
   return { frontA, frontB, backA, backB, net, roof }
-})()
+})
 
 /**
  * Çim bantları — gerçek sahalardaki biçme izi.
@@ -591,22 +614,22 @@ const goal = (() => {
  * çizilseydi saha düz bir halı gibi görünür, derinlik kaybolurdu.
  */
 const GRASS_BANDS = 10
-const grassBands = (() => {
+const grassBands = computed(() => {
   const width = 320 / GRASS_BANDS
   const out: string[] = []
   for (let i = 0; i < GRASS_BANDS; i += 2) {
     out.push(poly(projectRect(i * width, 0, (i + 1) * width, 200)))
   }
   return out
-})()
+})
 
 /**
  * Kale ağının telleri. Ön çerçevenin dört köşesi arasında doğrusal
  * bölünüyor — ağ düz bir yüzey olduğu için bu yeterli, ayrıca izdüşümde
  * doğrular doğru kaldığı için eğri hesabı gerekmiyor.
  */
-const netMesh = (() => {
-  const { frontA, frontB } = goal
+const netMesh = computed(() => {
+  const { frontA, frontB } = goal.value
   const lines: { x1: number; y1: number; x2: number; y2: number }[] = []
   const karisim = (
     a: { x: number; y: number },
@@ -627,7 +650,7 @@ const netMesh = (() => {
     lines.push({ x1: sol.x, y1: sol.y, x2: sag.x, y2: sag.y })
   }
   return lines
-})()
+})
 
 /** Perspektifte ofsayt çizgisi: x sabit, saha boyunca düz. */
 function offsideLine(x: number) {
@@ -665,13 +688,77 @@ function proj(x: number, y: number) {
   return project(x, y)
 }
 
+/* ---------- Kamerayı çevirme ---------- */
+
+/**
+ * Sahayı sürükleyerek çevirme. Ekran genişliğinin tamamı iki uç açı
+ * arasını geziyor; parmağı az oynatmak açıyı az değiştiriyor.
+ *
+ * Açı sınırlı (±35°) çünkü saha döndükçe köşeleri çerçeveyi taşıyor.
+ * Sınır ayrıca işe yarıyor: ofsayt kararı hizadan verilir, kalenin
+ * arkasından bakmanın hakemlik açısından bir anlamı yok.
+ */
+const dragging = ref(false)
+let dragStartX = 0
+let dragStartYaw = 0
+let dragWidth = 1
+
+function yawBasla(e: PointerEvent) {
+  if (view.value !== 'field') return
+  const el = e.currentTarget as SVGSVGElement
+  dragWidth = el.getBoundingClientRect().width || 1
+  dragStartX = e.clientX
+  dragStartYaw = yaw.value
+  dragging.value = true
+  el.setPointerCapture(e.pointerId)
+}
+
+function yawSurukle(e: PointerEvent) {
+  if (!dragging.value) return
+  const oran = (e.clientX - dragStartX) / dragWidth
+  yaw.value = Math.max(
+    -CAMERA_MAX_YAW,
+    Math.min(CAMERA_MAX_YAW, dragStartYaw + oran * 2 * CAMERA_MAX_YAW),
+  )
+}
+
+function yawBitir(e: PointerEvent) {
+  if (!dragging.value) return
+  dragging.value = false
+  ;(e.currentTarget as SVGSVGElement).releasePointerCapture?.(e.pointerId)
+}
+
+/** Klavyeyle çevirme: sürükleyemeyen de kamerayı oynatabilsin. */
+function yawTus(e: KeyboardEvent) {
+  if (view.value !== 'field') return
+  const adim = CAMERA_MAX_YAW / 7
+  if (e.key === 'ArrowLeft') yaw.value = Math.max(-CAMERA_MAX_YAW, yaw.value - adim)
+  else if (e.key === 'ArrowRight') yaw.value = Math.min(CAMERA_MAX_YAW, yaw.value + adim)
+  else return
+  e.preventDefault()
+}
+
+const yawDerece = computed(() => Math.round((yaw.value * 180) / Math.PI))
+
 const seconds = computed(() => (t.value / 1000).toFixed(1))
 const total = computed(() => (props.scene.durationMs / 1000).toFixed(1))
 </script>
 
 <template>
   <div class="player">
-    <svg viewBox="0 0 320 232" width="100%" role="img" :aria-label="scene.title">
+    <svg
+      viewBox="0 0 320 212"
+      width="100%"
+      role="img"
+      :aria-label="scene.title"
+      :class="{ cevriliyor: dragging, cevrilebilir: view === 'field' }"
+      :tabindex="view === 'field' ? 0 : -1"
+      @pointerdown="yawBasla"
+      @pointermove="yawSurukle"
+      @pointerup="yawBitir"
+      @pointercancel="yawBitir"
+      @keydown="yawTus"
+    >
       <title>{{ scene.title }}</title>
 
       <!-- ============== SAHA İÇİ (perspektif) ============== -->
@@ -1096,24 +1183,25 @@ const total = computed(() => (props.scene.durationMs / 1000).toFixed(1))
         </text>
       </template>
 
-      <!-- Açıklama şeridi -->
-      <circle cx="16" cy="218" r="6" fill="#38BDF8" />
-      <text x="27" y="222" fill="#B9B4D6" font-size="12" font-family="system-ui,sans-serif">
-        savunma
-      </text>
-      <circle cx="102" cy="218" r="6" fill="#FF7A45" />
-      <text x="113" y="222" fill="#B9B4D6" font-size="12" font-family="system-ui,sans-serif">
-        hücum
-      </text>
-      <circle cx="172" cy="218" r="6" fill="#FACC15" />
-      <text x="183" y="222" fill="#B9B4D6" font-size="12" font-family="system-ui,sans-serif">
-        kaleci
-      </text>
-      <circle cx="244" cy="218" r="5" fill="#F8FAFC" />
-      <text x="255" y="222" fill="#B9B4D6" font-size="12" font-family="system-ui,sans-serif">
-        top
-      </text>
     </svg>
+
+    <!-- Açıklama şeridi SVG'nin DIŞINDA: içindeyken sahanın alt sınırıydı,
+         kamera çevrilince saha köşesi üzerine biniyordu (ölçüldü). Dışarı
+         alınca saha çerçevenin tamamını kullanabiliyor; yazılar da gerçek
+         metin oldu, ekran okuyucu ve yakınlaştırma için daha iyi. -->
+    <ul class="legend">
+      <li><i style="background: #38bdf8"></i>savunma</li>
+      <li><i style="background: #ff7a45"></i>hücum</li>
+      <li><i style="background: #facc15"></i>kaleci</li>
+      <li><i style="background: #f8fafc"></i>top</li>
+    </ul>
+
+    <!-- Çevirme keşfedilmeden kalmasın: kimse sahayı sürüklemeyi kendi
+         başına denemez. Çevrildikten sonra gizlenir, çünkü artık biliniyor
+         ve yerine "Hizaya dön" düğmesi çıkıyor. -->
+    <p v-if="view === 'field' && yaw === 0" class="hint">
+      Sahayı sürükleyerek açıyı değiştirebilirsin.
+    </p>
 
     <div class="controls">
       <button type="button" class="main" @click="playing ? pause() : play()">
@@ -1123,6 +1211,11 @@ const total = computed(() => (props.scene.durationMs / 1000).toFixed(1))
       <button type="button" @click="toggleSpeed">{{ speed === 1 ? '1×' : '0.5×' }}</button>
       <button type="button" @click="toggleView">
         {{ view === 'field' ? '⬓ Kuşbakışı' : '⬔ Saha içi' }}
+      </button>
+      <!-- Yalnızca kamera çevrildiğinde görünür: çevirmeyen kullanıcının
+           anlamadığı bir düğme durmasın. -->
+      <button v-if="view === 'field' && yaw !== 0" type="button" @click="yaw = 0">
+        ⟲ Hizaya dön{{ yawDerece !== 0 ? ` (${yawDerece > 0 ? '+' : ''}${yawDerece}°)` : '' }}
       </button>
       <span class="time">{{ seconds }} / {{ total }} sn</span>
     </div>
@@ -1141,6 +1234,48 @@ const total = computed(() => (props.scene.durationMs / 1000).toFixed(1))
 </template>
 
 <style scoped>
+/* Çevirme yalnızca saha içi görünümde. `pan-y`: dikey kaydırma sayfanın
+   kalsın, yatay sürükleme kameraya gelsin — yoksa telefonda sahayı
+   çevirmeye çalışırken sayfa kayıyor. */
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.1rem;
+  margin: 0.4rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.82rem;
+  color: #b9b4d6;
+}
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.legend i {
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+}
+
+.hint {
+  margin: 0.35rem 0 0;
+  font-size: 0.78rem;
+  color: #8d88ab;
+}
+
+svg.cevrilebilir {
+  cursor: grab;
+  touch-action: pan-y;
+}
+svg.cevriliyor {
+  cursor: grabbing;
+}
+svg.cevrilebilir:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
 .player {
   display: flex;
   flex-direction: column;

@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import {
   CAMERA_MAX_YAW,
   dailyPosition,
+  marksAt,
   PERSPECTIVE,
   POSITIONS,
   positionAt,
@@ -298,5 +299,74 @@ describe('kamera açısı', () => {
     expect(projectWith(160, 200, CAMERA_MAX_YAW).s).toBeLessThan(
       project(160, 200).s,
     )
+  })
+})
+
+describe('işaretlerin görünürlüğü', () => {
+  const sahne = (id: string) => POSITIONS.find((p) => p.id === id)!
+
+  it('pencere dışındaki işaret görünmez', () => {
+    const s = sahne('poz-11-5')
+    expect(marksAt(s, 0).length).toBeGreaterThan(0)
+    expect(marksAt(s, s.durationMs).every((m) => m.to >= s.durationMs)).toBe(true)
+  })
+
+  it('ipuçları kapalıyken ofsayt çizgisi, vurgu ve yazı düşer', () => {
+    const kinds = marksAt(sahne('poz-11-5'), 1000, true).map((m) => m.kind)
+    expect(kinds).not.toContain('offside-line')
+    expect(kinds).not.toContain('highlight')
+    expect(kinds).not.toContain('note')
+  })
+
+  it('taçtan başlayan sahnelerde rozet ipuçsuz da durur', () => {
+    // Yardımcı hakem alıştırmasında başlık, brief ve ipuçları gizli; atışın
+    // taçtan geldiğini söyleyen tek şey bu rozet. Düşerse soru cevaplanamaz
+    // hale gelir: sahnede yükseklik yok, taç atışı yerde yuvarlanan pas gibi
+    // çiziliyor (ölçülmüş hata, 02.01.2027).
+    for (const id of ['poz-11-4', 'poz-15-1']) {
+      const marks = marksAt(sahne(id), 0, true)
+      expect(marks.map((m) => m.kind), id).toEqual(['restart'])
+      expect(marks[0].text, id).toBe('Taç atışı')
+    }
+  })
+
+  it('taç atışı taç çizgisinin üstünden başlar', () => {
+    // Çizginin içinden başlayan top serbest vuruştan ayırt edilemiyordu.
+    // Yakın çizgi (200) seçildi; kuşbakışında uzak çizgide (0) figürün
+    // yarısı kesiliyor.
+    for (const id of ['poz-11-4', 'poz-15-1']) {
+      const top = sahne(id).actors.find((a) => a.kind === 'ball')!
+      const atici = sahne(id).actors.find((a) => a.id === 'a1')!
+      expect(top.path[0].y, id).toBe(200)
+      expect(atici.path[0].y, id).toBe(200)
+    }
+  })
+})
+
+describe('görüş açısı sahnesi', () => {
+  const sahne = POSITIONS.find((p) => p.id === 'poz-11-5')!
+  const konum = (id: string, t: number) =>
+    positionAt(sahne.actors.find((a) => a.id === id)!, t)
+
+  it('9 numara şutçu ile kalecinin arasındaki doğrunun üstünde durur', () => {
+    // Eskiden doğrunun 22 birim dışındaydı: hiçbir şeyi kapatmıyordu ve
+    // kullanıcı "açıyı kapattığı belli olmuyor" dedi (02.01.2027).
+    const sut = konum('a1', 600)
+    const gk = konum('gk', 600)
+    const dokuz = konum('a2', 600)
+    const dx = gk.x - sut.x
+    const dy = gk.y - sut.y
+    const dik =
+      Math.abs(dx * (sut.y - dokuz.y) - (sut.x - dokuz.x) * dy) / Math.hypot(dx, dy)
+    expect(dik).toBeLessThan(4)
+    // Uzaktan durmak görüşü kapatmaz: kaleciye yakın olmalı. Alt sınır 19,
+    // oyuncuların üst üste binmemesi için (yukarıdaki ölçüt).
+    expect(Math.hypot(gk.x - dokuz.x, gk.y - dokuz.y)).toBeLessThan(26)
+  })
+
+  it('kaleci top kendisine yaklaşana kadar kıpırdamaz', () => {
+    // Göremediğini anlatan şey bu: baştan sona süzülen kaleci topu izliyor
+    // gibi görünüyordu.
+    expect(konum('gk', 0)).toEqual(konum('gk', 1200))
   })
 })

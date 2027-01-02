@@ -32,8 +32,8 @@ export interface Actor {
 }
 
 export interface Mark {
-  kind: 'offside-line' | 'highlight' | 'note'
-  /** offside-line için x; note için metnin konumu. */
+  kind: 'offside-line' | 'highlight' | 'note' | 'restart'
+  /** offside-line için x; note ve restart için metnin konumu. */
   x?: number
   y?: number
   /** highlight bu aktörü takip eder. */
@@ -41,6 +41,28 @@ export interface Mark {
   text?: string
   from: number
   to: number
+}
+
+/**
+ * O anda saha üstünde görünecek işaretler.
+ *
+ * `hideHints` yardımcı hakem alıştırmasında açıktır ve İPUÇLARINI gizler:
+ * ofsayt çizgisi, vurgu ve "Kalecinin görüş açısı kapalı" gibi yazılar
+ * hakemin KARARINI söyler; kararı izleyenin kendisi vermeli.
+ *
+ * `restart` bunun DIŞINDADIR, alıştırmada da görünür. Oyunun nasıl yeniden
+ * başladığı hakemin kararı değil, OYUNUN OLGUSUDUR — sahadaki yardımcı hakem
+ * taç atışını kendi gözüyle görür. Gizlenince soru cevaplanamaz hale geliyor:
+ * sahnede YÜKSEKLİK YOK, yani havadan gelen taç atışı yerde yuvarlanan pas
+ * gibi çiziliyor. Ölçülmüş bir hatadır (02.01.2027, kullanıcının bildirimi:
+ * "taçtan gelen topun, taç atışından geldiği belli olmuyor; faulde
+ * kullanılıyor olarak değerlendirilebilir"). "Taçtan ofsayt olmaz" kuralını
+ * bilen biri bile sahneye bakıp atışın taçtan geldiğini anlayamıyordu.
+ */
+export function marksAt(scene: Position, t: number, hideHints = false): Mark[] {
+  return scene.marks.filter(
+    (m) => t >= m.from && t <= m.to && (!hideHints || m.kind === 'restart'),
+  )
 }
 
 export interface Position {
@@ -514,12 +536,26 @@ export const POSITIONS: Position[] = [
     durationMs: 3000,
     actors: [
       {
+        // Atışı kullanan: TAÇ ÇİZGİSİNİN ÜSTÜNDE ve atış anına kadar
+        // kıpırdamıyor; atıştan sonra sahaya giriyor. Eskiden çizginin 6
+        // birim içindeydi ve ayağının dibindeki topla duran bir oyuncu gibi
+        // görünüyordu — serbest vuruştan ayırt edilemiyordu.
+        //
+        // YAKIN çizgi (y=200) seçildi, uzak çizgi (y=0) değil: kuşbakışında
+        // figür merkezine çizilir, y=0'da gövdenin yarısı çerçevenin dışında
+        // kalıp kesiliyordu (ölçüldü). Aşağıda 12 birimlik pay var, üstte
+        // yok. Üstelik yakın kenar perspektifte en büyük ölçekte çizilir,
+        // yani atış en okunaklı yerde geçiyor. Kutu sınırı y <= 200 olduğu
+        // için çizginin dışına çıkılamıyor (positions.spec.ts); olguyu asıl
+        // söyleyen şey `restart` rozetidir.
         id: 'a1',
         kind: 'attack',
         label: '7',
         path: [
-          { t: 0, x: 214, y: 6 },
-          { t: 3000, x: 216, y: 14 },
+          { t: 0, x: 212, y: 200 },
+          { t: 500, x: 212, y: 200 },
+          { t: 1200, x: 213, y: 192 },
+          { t: 3000, x: 218, y: 182 },
         ],
       },
       {
@@ -543,12 +579,15 @@ export const POSITIONS: Position[] = [
         ],
       },
       {
+        // Atış koridorunun DIŞINA alındı: eski yerinde (238,140) top tam
+        // yanından geçiyordu ve dokunmuş gibi duruyordu. Ofsayt çizgisini
+        // hâlâ 4 numara belirliyor (x=244 > 236).
         id: 'd2',
         kind: 'defence',
         label: '5',
         path: [
-          { t: 0, x: 238, y: 140 },
-          { t: 3000, x: 250, y: 134 },
+          { t: 0, x: 236, y: 62 },
+          { t: 3000, x: 246, y: 68 },
         ],
       },
       {
@@ -561,10 +600,15 @@ export const POSITIONS: Position[] = [
         ],
       },
       {
+        // Top atış anına kadar çizginin üstünde, atıcının yanında durur;
+        // sahaya DIŞARIDAN girer. Çizgi üstünden başlayan top, sahnede
+        // yükseklik olmasa bile "bu bir taç atışı" demenin tek hareketli
+        // yoludur.
         id: 'ball',
         kind: 'ball',
         path: [
-          { t: 0, x: 214, y: 10 },
+          { t: 0, x: 216, y: 200 },
+          { t: 500, x: 216, y: 200 },
           { t: 1200, x: 264, y: 106 },
           { t: 2100, x: 272, y: 116 },
           { t: 3000, x: 304, y: 100 },
@@ -572,8 +616,10 @@ export const POSITIONS: Position[] = [
       },
     ],
     marks: [
+      // Rozet ipucu DEĞİL, olgu: alıştırmada da görünür (marksAt).
+      { kind: 'restart', x: 10, y: 17, text: 'Taç atışı', from: 0, to: 1400 },
       { kind: 'offside-line', x: 244, from: 0, to: 800 },
-      { kind: 'note', x: 140, y: 20, text: 'Taç atışı — 9 numara ofsayt konumunda', from: 0, to: 1200 },
+      { kind: 'note', x: 140, y: 36, text: '9 numara ofsayt konumunda', from: 0, to: 1200 },
     ],
     question: 'Hakemin kararı ne olmalı?',
     choices: [
@@ -594,15 +640,29 @@ export const POSITIONS: Position[] = [
     title: 'Topa dokunmadan ofsayt',
     brief: 'Şut uzaktan geliyor, 9 numara topa hiç dokunmuyor. Kalecinin görüş açısına bak.',
     durationMs: 3000,
+    /**
+     * Geometri 02.01.2027'de yeniden kuruldu: 9 numara kalecinin görüş
+     * doğrusunun 22 birim DIŞINDA duruyordu, yani hiçbir şeyi kapatmıyordu
+     * (kullanıcının bildirimi: "net şekilde açıyı kapattığı belli olmuyor").
+     * Alıştırmada yazılar gizlendiği için bunu söyleyen tek şey sahnenin
+     * kendisi; şimdi üç şey birlikte söylüyor:
+     *   1. 9 numara şutçu ile kaleci arasındaki DOĞRUNUN ÜSTÜNDE duruyor
+     *      (204,126 → 291,104 doğrusu x=271'de y≈109; 9 numara 271,108'de).
+     *   2. Kaleciye 20 birim kadar yakın — kutu sınırı olan 19'un hemen
+     *      üstü (positions.spec.ts oyuncuların üst üste binmesini yasaklar).
+     *   3. Kaleci top 9 numarayı GEÇENE KADAR hiç kıpırdamıyor, sonra geç
+     *      kalmış bir hamle yapıyor. Eskiden baştan sona topu izliyormuş
+     *      gibi süzülüyordu; göremediği anlaşılmıyordu.
+     */
     actors: [
       {
         id: 'a1',
         kind: 'attack',
         label: '7',
         path: [
-          { t: 0, x: 200, y: 104 },
-          { t: 600, x: 210, y: 106 },
-          { t: 3000, x: 218, y: 108 },
+          { t: 0, x: 204, y: 126 },
+          { t: 600, x: 212, y: 125 },
+          { t: 3000, x: 216, y: 124 },
         ],
       },
       {
@@ -610,9 +670,9 @@ export const POSITIONS: Position[] = [
         kind: 'attack',
         label: '9',
         path: [
-          { t: 0, x: 268, y: 92 },
-          { t: 1500, x: 268, y: 92 },
-          { t: 3000, x: 266, y: 88 },
+          { t: 0, x: 271, y: 108 },
+          { t: 1600, x: 271, y: 108 },
+          { t: 3000, x: 270, y: 102 },
         ],
       },
       {
@@ -620,8 +680,8 @@ export const POSITIONS: Position[] = [
         kind: 'defence',
         label: '4',
         path: [
-          { t: 0, x: 244, y: 130 },
-          { t: 3000, x: 252, y: 124 },
+          { t: 0, x: 244, y: 134 },
+          { t: 3000, x: 252, y: 130 },
         ],
       },
       {
@@ -629,8 +689,8 @@ export const POSITIONS: Position[] = [
         kind: 'defence',
         label: '5',
         path: [
-          { t: 0, x: 240, y: 60 },
-          { t: 3000, x: 250, y: 68 },
+          { t: 0, x: 240, y: 86 },
+          { t: 3000, x: 250, y: 92 },
         ],
       },
       {
@@ -638,28 +698,29 @@ export const POSITIONS: Position[] = [
         kind: 'keeper',
         label: 'K',
         path: [
-          { t: 0, x: 290, y: 100 },
-          { t: 1200, x: 291, y: 103 },
-          { t: 1500, x: 292, y: 106 },
-          { t: 3000, x: 293, y: 110 },
+          { t: 0, x: 291, y: 104 },
+          { t: 1300, x: 291, y: 104 },
+          { t: 1700, x: 296, y: 112 },
+          { t: 3000, x: 298, y: 114 },
         ],
       },
       {
         id: 'ball',
         kind: 'ball',
         path: [
-          { t: 0, x: 208, y: 102 },
-          { t: 1200, x: 272, y: 104 },
-          { t: 1500, x: 303, y: 106 },
-          { t: 3000, x: 306, y: 108 },
+          { t: 0, x: 211, y: 125 },
+          { t: 1200, x: 262, y: 120 },
+          { t: 1500, x: 302, y: 112 },
+          { t: 3000, x: 306, y: 110 },
         ],
       },
     ],
     marks: [
       { kind: 'offside-line', x: 244, from: 0, to: 900 },
       { kind: 'note', x: 120, y: 20, text: '9 numara ofsayt konumunda', from: 0, to: 900 },
-      { kind: 'highlight', actor: 'a2', from: 900, to: 1600 },
+      { kind: 'highlight', actor: 'a2', from: 900, to: 1800 },
       { kind: 'note', x: 76, y: 20, text: 'Kalecinin görüş açısı kapalı', from: 900, to: 1800 },
+      { kind: 'note', x: 104, y: 20, text: 'Kaleci topu geç gördü', from: 1800, to: 3000 },
     ],
     question: 'Hakemin kararı ne olmalı?',
     choices: [
@@ -1667,8 +1728,10 @@ export const POSITIONS: Position[] = [
         kind: 'attack',
         label: '7',
         path: [
-          { t: 0, x: 236, y: 4 },
-          { t: 2600, x: 238, y: 12 },
+          // Atıcı YAKIN taç çizgisinin üstünde; poz-11-4 ile aynı düzeltme.
+          { t: 0, x: 236, y: 200 },
+          { t: 400, x: 236, y: 200 },
+          { t: 2600, x: 239, y: 188 },
         ],
       },
       {
@@ -1703,24 +1766,28 @@ export const POSITIONS: Position[] = [
         kind: 'keeper',
         label: 'K',
         path: [
+          // Top aşağıdan geldiği için kaleci yukarı açılıyor: "kimse
+          // dokunmuyor" sahnesinde topun yanından geçmemeli.
           { t: 0, x: 290, y: 100 },
-          { t: 1400, x: 288, y: 110 },
-          { t: 2600, x: 286, y: 112 },
+          { t: 1400, x: 288, y: 90 },
+          { t: 2600, x: 286, y: 88 },
         ],
       },
       {
         id: 'ball',
         kind: 'ball',
         path: [
-          { t: 0, x: 236, y: 10 },
-          { t: 700, x: 276, y: 36 },
-          { t: 1400, x: 302, y: 96 },
+          { t: 0, x: 240, y: 200 },
+          { t: 400, x: 240, y: 200 },
+          { t: 700, x: 276, y: 164 },
+          { t: 1400, x: 302, y: 104 },
           { t: 2600, x: 306, y: 100 },
         ],
       },
     ],
     marks: [
-      { kind: 'note', x: 96, y: 20, text: 'Taç atışı — kimse dokunmuyor', from: 0, to: 1300 },
+      { kind: 'restart', x: 10, y: 17, text: 'Taç atışı', from: 0, to: 1300 },
+      { kind: 'note', x: 96, y: 36, text: 'Kimse topa dokunmuyor', from: 0, to: 1300 },
       { kind: 'note', x: 126, y: 20, text: 'Top kaleye girdi', from: 1400, to: 2600 },
     ],
     question: 'Hakemin kararı ne olmalı?',

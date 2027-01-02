@@ -15,6 +15,7 @@
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import {
   CAMERA_MAX_YAW,
+  marksAt,
   PERSPECTIVE,
   positionAt,
   projectWith,
@@ -35,10 +36,13 @@ const props = defineProps<{
    * yazılarıyla bir daha izleyebilsin.
    */
   /**
-   * Saha üstündeki BÜTÜN ipuçlarını gizler: yazılar, ofsayt çizgisi ve
-   * vurgular. Yardımcı hakem alıştırmasında kararı tamamen izleyen
-   * vermeli — çizilmiş çizgi de yazı kadar ele veriyor: "şuraya bak"
-   * diyor. Gerçek yardımcı hakemin de çizilmiş çizgisi yok.
+   * Saha üstündeki ipuçlarını gizler: yazılar, ofsayt çizgisi ve vurgular.
+   * Yardımcı hakem alıştırmasında kararı tamamen izleyen vermeli — çizilmiş
+   * çizgi de yazı kadar ele veriyor: "şuraya bak" diyor. Gerçek yardımcı
+   * hakemin de çizilmiş çizgisi yok.
+   *
+   * `restart` rozeti bunun DIŞINDADIR ve burada da görünür; sebebi
+   * `positions.ts`'teki `marksAt` açıklamasında.
    */
   hideHints?: boolean
   /**
@@ -479,11 +483,9 @@ const assistant = computed(() => {
   }
 })
 
-const visibleMarks = computed(() =>
-  props.scene.marks.filter(
-    (mark) => t.value >= mark.from && t.value <= mark.to && !props.hideHints,
-  ),
-)
+// Süzme mantığı bileşende DEĞİL `positions.ts`'te: kuralı ("restart
+// alıştırmada da görünür") test edebilmek için saf bir fonksiyon gerekiyordu.
+const visibleMarks = computed(() => marksAt(props.scene, t.value, props.hideHints))
 
 function highlightAt(actorId: string) {
   const actor = props.scene.actors.find((a) => a.id === actorId)
@@ -748,6 +750,18 @@ const cevrilebilir = computed(() => view.value === 'field')
 
 const yawDerece = computed(() => Math.round((yaw.value * 180) / Math.PI))
 
+/**
+ * Ekran okuyucuya ve fare balonuna verilen ad.
+ *
+ * Alıştırmada sahnenin BAŞLIĞI kullanılamaz: "Taç atışından gelen top"
+ * kararı tek başına söyler. Ekranda gizlendiği hâlde SVG `<title>` ve
+ * `aria-label` içinde duruyordu — ekran okuyucu okuyor, fare üstüne gelince
+ * balonda çıkıyordu (02.01.2027'de fark edildi).
+ */
+const erisimAdi = computed(() =>
+  props.hideHints ? 'Ofsayt pozisyonu — kararı sen vereceksin' : props.scene.title,
+)
+
 const seconds = computed(() => (t.value / 1000).toFixed(1))
 const total = computed(() => (props.scene.durationMs / 1000).toFixed(1))
 </script>
@@ -758,7 +772,7 @@ const total = computed(() => (props.scene.durationMs / 1000).toFixed(1))
       viewBox="0 0 320 212"
       width="100%"
       role="img"
-      :aria-label="scene.title"
+      :aria-label="erisimAdi"
       :class="{ cevriliyor: dragging, cevrilebilir: cevrilebilir }"
       :tabindex="cevrilebilir ? 0 : -1"
       @pointerdown="yawBasla"
@@ -767,7 +781,7 @@ const total = computed(() => (props.scene.durationMs / 1000).toFixed(1))
       @pointercancel="yawBitir"
       @keydown="yawTus"
     >
-      <title>{{ scene.title }}</title>
+      <title>{{ erisimAdi }}</title>
 
       <!-- ============== SAHA İÇİ (perspektif) ============== -->
       <template v-if="view === 'field'">
@@ -1189,6 +1203,42 @@ const total = computed(() => (props.scene.durationMs / 1000).toFixed(1))
         >
           {{ mark.text }}
         </text>
+      </template>
+
+      <!-- Yeniden başlatma rozeti. Nottan AYRI çizilir çünkü rolü başka:
+           ipucu değil, oyunun olgusu — ve alıştırmada da görünür. Genişlik
+           harf sayısından kestiriliyor; SVG'de metin ölçmek için DOM'a
+           dokunmak gerekirdi, oysa yazı kısa ve tek satır. -->
+      <template v-for="(mark, i) in visibleMarks" :key="`rs${i}`">
+        <g v-if="mark.kind === 'restart'">
+          <rect
+            :x="mark.x"
+            :y="(mark.y ?? 17) - 11"
+            :width="(mark.text?.length ?? 0) * 5.4 + 21"
+            height="15"
+            rx="7.5"
+            fill="#0B0A1F"
+            fill-opacity="0.78"
+            stroke="#FDE68A"
+            stroke-opacity="0.9"
+          />
+          <circle
+            :cx="(mark.x ?? 10) + 8.5"
+            :cy="(mark.y ?? 17) - 3.5"
+            r="2.7"
+            fill="#FDE68A"
+          />
+          <text
+            :x="(mark.x ?? 10) + 15"
+            :y="mark.y"
+            fill="#FDE68A"
+            font-size="10"
+            font-weight="700"
+            font-family="system-ui,sans-serif"
+          >
+            {{ mark.text }}
+          </text>
+        </g>
       </template>
 
     </svg>

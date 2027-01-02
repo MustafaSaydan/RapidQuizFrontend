@@ -77,21 +77,6 @@ onMounted(() => {
 
     <section class="grup">
       <p class="label">Yarış</p>
-      <!-- Meydan okuma sonuç ekranında duruyordu, yani ancak oyun bitince
-           keşfediliyordu. Burada önceden söylenir: paylaşılacak bir şey
-           olduğunu bilen oyuncu oyuna başka türlü başlar.
-
-           "Yarışma bitince" diyor, "her oyun bitince" demiyor: meydan okumayı
-           YALNIZCA yarışma oturumları üretebiliyor — sınav ve senaryo
-           üretemiyor (API §2.15). Bu satır sınavı da kapsasaydı olmayan bir
-           şey vadederdi. -->
-      <p class="not">
-        <AppIcon name="share" :size="18" class="not-ikon" />
-        <span>
-          <strong>Yarışma bitince arkadaşına bir meydan okuma bağlantısı çıkar.</strong>
-          Aynı soruları o da çözer, puanlarınız yan yana görünür.
-        </span>
-      </p>
       <nav class="card">
         <RouterLink class="satir" :to="{ name: 'compete' }">
           <AppIcon name="target" :size="20" class="satir-ikon" />
@@ -206,43 +191,6 @@ onMounted(() => {
   display: flex;
   flex-direction: column;
   gap: 8px;
-}
-
-/* Başlık altı bilgi notu. 02.01.2027: sönük bir satırdı, kullanıcı daha
-   belirgin istedi. Artık vurgu renginde ince çerçeveli, hafif boyalı bir
-   kutu — ama DEGRADE DEĞİL ve buton gibi değil: degrade sayfanın tek
-   birincil butonunun işidir, buton görünümü de tıklanır sanılmasına yol
-   açardı. Renk yerine KONTRAST ile öne çıkıyor; çevresindeki her şey düz. */
-.not {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 14px 16px;
-  /* Düz karşılıklar önce: color-mix desteklenmezse kutu boyasız kalır ama
-     yine de çerçeveli ve görünür olur — sessizce kaybolmaz. */
-  border: 2px solid var(--accent);
-  border-color: color-mix(in srgb, var(--accent) 75%, transparent);
-  border-radius: var(--radius-lg);
-  background: var(--bg-elevated);
-  background: color-mix(in srgb, var(--accent) 12%, transparent);
-  /* Çerçevenin DIŞINDA yumuşak bir hale: kutuyu zeminden ayırır. Sayfadaki
-     tek parlayan şey ana butondur ve o yalnızca üzerine gelince parlar;
-     burada hale sabit ama daha sönük, yarışa girmesin diye. */
-  box-shadow: 0 0 20px color-mix(in srgb, var(--accent) 22%, transparent);
-  font-size: 13.5px;
-  line-height: 1.5;
-  color: var(--text-secondary);
-}
-
-.not strong {
-  color: var(--text-primary);
-  font-weight: 600;
-}
-
-.not-ikon {
-  flex-shrink: 0;
-  margin-top: 2px;
-  color: var(--accent);
 }
 
 .satir {

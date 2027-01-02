@@ -2,11 +2,24 @@
 /**
  * S18 — "Yan hakem sensin": üç ofsayt sahnesi, iki düğme, üç karar.
  *
- * Karar verilmeden ÜÇ ŞEY GİZLENİR: sahnenin başlığı, brief'i ve saha
- * üstündeki `note` yazıları. Üçü de cevabı tek başına ele verir — "Taç
- * atışından gelen top" başlığı, "topun nereden geldiğine bak" brief'i,
- * "Kaleci kurtarıyor" yazısı. Hepsi karardan sonra açılır; orada öğretici,
- * orada zararsız. Gizlenmezse mod ölçmek istediği şeyi ölçmez.
+ * **İki faz.** Önce üç karar verilir, SONRA üçü birden VAR gibi tek tek
+ * incelenir. Kullanıcının isteği (02.01.2027): "Cevap işaretlensin, tüm
+ * sorular bitince VAR sistemi gibi cevaplar görüntülü şekilde tek tek
+ * açıklansın."
+ *
+ * Geri bildirimin faz sonuna ertelenmesi iki şey kazandırıyor:
+ *   - ÖLÇÜM: ilk iki sahnede doğru/yanlış görmek üçüncü kararı etkiler.
+ *     "İki bayrak kaldırdım, bu da bayrak olamaz" örüntü kovalamaktır,
+ *     kural okumak değil.
+ *   - GERÇEĞE YAKINLIK: sahadaki yardımcı hakem de kararından hemen sonra
+ *     "doğruydu" diye bir ses duymaz.
+ *
+ * Karar fazında ÜÇ ŞEY GİZLENİR: sahnenin başlığı, brief'i ve saha üstündeki
+ * işaretler (yazılar, ofsayt çizgisi, vurgular). Üçü de cevabı tek başına ele
+ * verir — "Taç atışından gelen top" başlığı, "topun nereden geldiğine bak"
+ * brief'i, çizginin kendisi. Hepsi incelemede açılır; orada öğretici, orada
+ * zararsız. Tek istisna `restart` rozeti: o hakemin kararı değil, oyunun
+ * olgusu (bkz. `positions.ts: marksAt`).
  */
 import { computed, ref } from 'vue'
 
@@ -15,32 +28,59 @@ import PitchPlayer from '@/components/PitchPlayer.vue'
 import SiteFooter from '@/components/SiteFooter.vue'
 import { ROUND_SIZE, callFor, pickRound, type Call } from '@/assistantCall'
 
+type Phase = 'decide' | 'review' | 'done'
+
 const round = ref(pickRound())
+const phase = ref<Phase>('decide')
 const index = ref(0)
-const picked = ref<Call | null>(null)
-const correct = ref(0)
+/** Tur sırasına göre verilen kararlar; eksik dizin = henüz karar verilmedi. */
+const decisions = ref<(Call | null)[]>([])
 
 const scene = computed(() => round.value[index.value])
 const truth = computed(() => callFor(scene.value))
+const picked = computed(() => decisions.value[index.value] ?? null)
 const isRight = computed(() => picked.value !== null && picked.value === truth.value)
-const finished = computed(() => index.value >= round.value.length)
+
+/**
+ * Doğru sayısı kararlardan TÜRETİLİR, ayrı bir sayaçta tutulmaz.
+ * Sayaç tutulsaydı iki yerde aynı gerçek yazılmış olurdu ve "yeni tur"
+ * sıfırlamayı birinde unutmak sessizce yanlış skor verirdi.
+ */
+const correct = computed(
+  () => round.value.filter((s, i) => decisions.value[i] === callFor(s)).length,
+)
+
+const last = computed(() => index.value === round.value.length - 1)
 
 function decide(call: Call) {
-  if (picked.value !== null) return
-  picked.value = call
-  if (call === truth.value) correct.value++
+  if (phase.value !== 'decide' || picked.value !== null) return
+  // Diziyi yerinde değiştirmek yerine yenisi: ref içindeki dizinin eleman
+  // ataması Vue 3'te izleniyor ama kopya okunması daha açık ve ucuz.
+  const next = [...decisions.value]
+  next[index.value] = call
+  decisions.value = next
 }
 
-function next() {
-  picked.value = null
-  index.value++
+function advance() {
+  if (!last.value) {
+    index.value++
+    return
+  }
+  index.value = 0
+  phase.value = phase.value === 'decide' ? 'review' : 'done'
 }
 
 function again() {
   round.value = pickRound()
+  phase.value = 'decide'
   index.value = 0
-  picked.value = null
-  correct.value = 0
+  decisions.value = []
+}
+
+function labelFor(call: Call | null): string {
+  if (call === 'flag') return 'Bayrak'
+  if (call === 'play') return 'Devam'
+  return '—'
 }
 
 /** Açıklamadaki **kalın** işaretleri — v-html açmadan (bkz. PositionView). */
@@ -66,44 +106,38 @@ const verdict = computed(() => {
       <RouterLink class="btn btn-text" :to="{ name: 'positions' }">Pozisyonlar</RouterLink>
     </header>
 
-    <template v-if="!finished">
+    <!-- ============== FAZ 1 — KARAR ============== -->
+    <template v-if="phase === 'decide'">
       <div class="flex items-baseline justify-between">
         <h1 class="font-display text-2xl font-bold">Yan hakem sensin</h1>
         <span class="tabular text-sm text-muted">{{ index + 1 }} / {{ round.length }}</span>
       </div>
       <p class="text-sm text-secondary">
-        Pozisyonu izle ve karar ver: bayrağı kaldırır mısın?
+        Pozisyonu izle ve karar ver: bayrağı kaldırır mısın? Üçü bittikten sonra
+        kararların tek tek incelenecek.
       </p>
 
-      <!-- hideHints: saha üstündeki YAZI, OFSAYT ÇİZGİSİ ve VURGULARIN
-           hepsi karar verilene kadar kapalı. Üçü de ele veriyor: yazı
-           doğrudan söylüyor, çizgi "şuraya bak" diyor, vurgu belirleyici
-           oyuncuyu gösteriyor. Kararı tamamen izleyen vermeli. Karardan
-           sonra hepsi açılıyor; orada öğretici, orada zararsız. -->
-      <!-- Bayrak yalnızca SEN bayrak dedikten sonra kalkar: kendi kararını
-           sahada görürsün. Karar öncesinde kalkık olsaydı cevabı söylerdi. -->
+      <!-- hide-hints KARAR BOYUNCA AÇIK: yazı, ofsayt çizgisi ve vurguların
+           hepsi kapalı. Eskiden karardan hemen sonra açılıyordu; iki sahne
+           arasında görünen ofsayt çizgisi sonraki kararı etkiliyordu.
+           Bayrak ise SEN bayrak dedikten sonra kalkar: cevabı söylemez,
+           kendi kararını sahada gösterir. -->
       <PitchPlayer
-        :key="scene.id"
+        :key="`d-${scene.id}`"
         :scene="scene"
         autoplay
-        :hide-hints="picked === null"
+        hide-hints
         :flag-up="picked === 'flag'"
       />
 
-      <!-- Karar düğmeleri. Cevaptan sonra seçilen ve doğru olan işaretlenir;
-           yanlış seçim gri kalmaz, kırmızı görünür ki ne dediğin belli olsun. -->
+      <!-- Karar düğmeleri. Seçimden sonra YALNIZCA seçilen işaretlenir;
+           doğru/yanlış söylenmez, o incelemenin işi. -->
       <div class="grid grid-cols-2 gap-3">
         <button
           type="button"
           class="btn btn-secondary"
           :class="
-            picked === null
-              ? ''
-              : truth === 'flag'
-                ? 'ring-2 ring-[var(--success)]'
-                : picked === 'flag'
-                  ? 'ring-2 ring-[var(--danger)]'
-                  : 'opacity-60'
+            picked === null ? '' : picked === 'flag' ? 'ring-2 ring-[var(--accent)]' : 'opacity-50'
           "
           :disabled="picked !== null"
           @click="decide('flag')"
@@ -114,13 +148,7 @@ const verdict = computed(() => {
           type="button"
           class="btn btn-secondary"
           :class="
-            picked === null
-              ? ''
-              : truth === 'play'
-                ? 'ring-2 ring-[var(--success)]'
-                : picked === 'play'
-                  ? 'ring-2 ring-[var(--danger)]'
-                  : 'opacity-60'
+            picked === null ? '' : picked === 'play' ? 'ring-2 ring-[var(--accent)]' : 'opacity-50'
           "
           :disabled="picked !== null"
           @click="decide('play')"
@@ -129,7 +157,40 @@ const verdict = computed(() => {
         </button>
       </div>
 
-      <div v-if="picked !== null" class="card flex flex-col gap-2 p-4">
+      <p v-if="picked !== null" class="text-sm text-secondary">
+        Kararın alındı: <strong class="text-primary">{{ labelFor(picked) }}</strong
+        >. Doğru mu, incelemede göreceksin.
+      </p>
+
+      <button v-if="picked !== null" type="button" class="btn btn-primary" @click="advance">
+        {{ last ? 'VAR incelemesine geç →' : 'Sıradaki pozisyon →' }}
+      </button>
+    </template>
+
+    <!-- ============== FAZ 2 — VAR İNCELEMESİ ============== -->
+    <template v-else-if="phase === 'review'">
+      <div class="flex items-baseline justify-between">
+        <h1 class="font-display flex items-center gap-2 text-2xl font-bold">
+          <AppIcon name="search" :size="22" />
+          VAR incelemesi
+        </h1>
+        <span class="tabular text-sm text-muted">{{ index + 1 }} / {{ round.length }}</span>
+      </div>
+      <p class="text-sm text-secondary">
+        Aynı pozisyon, bu sefer bütün işaretler açık: ofsayt çizgisi, vurgular ve
+        saha üstü notlar.
+      </p>
+
+      <!-- İncelemede bayrak DOĞRU karara göre kalkar, senin kararına göre
+           değil: inceleme resmî kararın ne olması gerektiğini gösterir. -->
+      <PitchPlayer
+        :key="`r-${scene.id}`"
+        :scene="scene"
+        autoplay
+        :flag-up="truth === 'flag'"
+      />
+
+      <div class="card flex flex-col gap-3 p-4">
         <span
           class="font-display flex items-center gap-2 font-semibold"
           :style="{ color: isRight ? 'var(--success)' : 'var(--danger)' }"
@@ -137,21 +198,43 @@ const verdict = computed(() => {
           <AppIcon :name="isRight ? 'check' : 'x'" :size="20" />
           {{ isRight ? 'Doğru karar' : 'Yanlış karar' }}
         </span>
-        <span class="text-xs text-muted">Kural {{ scene.law }}</span>
-        <strong class="font-display">{{ scene.title }}</strong>
-        <p class="text-sm text-secondary">
-          <template v-for="(part, i) in explanationParts" :key="i">
-            <strong v-if="part.bold">{{ part.text }}</strong>
-            <template v-else>{{ part.text }}</template>
-          </template>
-        </p>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div class="flex flex-col">
+            <span class="text-xs text-muted">Senin kararın</span>
+            <strong
+              class="font-display"
+              :style="{ color: isRight ? 'var(--success)' : 'var(--danger)' }"
+            >
+              {{ labelFor(picked) }}
+            </strong>
+          </div>
+          <div class="flex flex-col">
+            <span class="text-xs text-muted">Olması gereken</span>
+            <strong class="font-display" style="color: var(--success)">
+              {{ labelFor(truth ?? null) }}
+            </strong>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-1">
+          <span class="text-xs text-muted">Kural {{ scene.law }}</span>
+          <strong class="font-display">{{ scene.title }}</strong>
+          <p class="text-sm text-secondary">
+            <template v-for="(part, i) in explanationParts" :key="i">
+              <strong v-if="part.bold">{{ part.text }}</strong>
+              <template v-else>{{ part.text }}</template>
+            </template>
+          </p>
+        </div>
       </div>
 
-      <button v-if="picked !== null" type="button" class="btn btn-primary" @click="next">
-        {{ index + 1 < round.length ? 'Sıradaki pozisyon →' : 'Sonucu gör →' }}
+      <button type="button" class="btn btn-primary" @click="advance">
+        {{ last ? 'Sonucu gör →' : 'Sıradaki inceleme →' }}
       </button>
     </template>
 
+    <!-- ============== FAZ 3 — SONUÇ ============== -->
     <template v-else>
       <h1 class="font-display text-2xl font-bold">
         <span class="accent-text">{{ correct }} / {{ round.length }}</span>

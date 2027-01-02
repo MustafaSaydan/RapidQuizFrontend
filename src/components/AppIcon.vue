@@ -20,6 +20,18 @@ const paths: Record<string, string> = {
   copy: 'M9 9h10v12H9zM5 15H3V3h12v2',
   volume: 'M11 5L6 9H3v6h3l5 4zM16 9a4 4 0 010 6M19 6a8 8 0 010 12',
   phone: 'M7 2h10a1 1 0 011 1v18a1 1 0 01-1 1H7a1 1 0 01-1-1V3a1 1 0 011-1zM10 18.5h4',
+  // 02.01.2027: ana sayfanın satır ikonları. Futbola özgü olanlar bilerek
+  // çizildi — genel bir "oynat" ikonu neyin içine girildiğini anlatmaz.
+  target: 'M12 3a9 9 0 100 18 9 9 0 000-18zM12 8a4 4 0 100 8 4 4 0 000-8z',
+  clipboard: 'M9 3h6v3H9zM9 4.5H6a1 1 0 00-1 1V20a1 1 0 001 1h12a1 1 0 001-1V5.5a1 1 0 00-1-1h-3M8.5 12h7M8.5 16h4',
+  calendar: 'M4 6h16v15H4zM4 11h16M8 3v5M16 3v5',
+  // Kuşbakışı saha: dış çizgi, orta saha çizgisi, santra dairesi.
+  pitch: 'M3 5h18v14H3zM12 5v14M12 9a3 3 0 100 6 3 3 0 000-6z',
+  // Yardımcı hakem bayrağı: sopa + dört haneye bölünmüş damalı kumaş.
+  flag: 'M6 21V3M6 4h12v8H6M6 8h12M12 4v8',
+  book: 'M4 4h7a2 2 0 012 2v14a2 2 0 00-2-2H4zM20 4h-7a2 2 0 00-2 2v14a2 2 0 012-2h7z',
+  search: 'M11 4a7 7 0 100 14 7 7 0 000-14zM16.5 16.5l4.5 4.5',
+  list: 'M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01',
 }
 
 const props = withDefaults(

@@ -217,14 +217,18 @@ onMounted(() => {
   display: flex;
   align-items: flex-start;
   gap: 10px;
-  padding: 12px 14px;
+  padding: 14px 16px;
   /* Düz karşılıklar önce: color-mix desteklenmezse kutu boyasız kalır ama
      yine de çerçeveli ve görünür olur — sessizce kaybolmaz. */
-  border: 1px solid var(--border-strong);
-  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  border: 2px solid var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 75%, transparent);
   border-radius: var(--radius-lg);
   background: var(--bg-elevated);
-  background: color-mix(in srgb, var(--accent) 9%, transparent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  /* Çerçevenin DIŞINDA yumuşak bir hale: kutuyu zeminden ayırır. Sayfadaki
+     tek parlayan şey ana butondur ve o yalnızca üzerine gelince parlar;
+     burada hale sabit ama daha sönük, yarışa girmesin diye. */
+  box-shadow: 0 0 20px color-mix(in srgb, var(--accent) 22%, transparent);
   font-size: 13.5px;
   line-height: 1.5;
   color: var(--text-secondary);

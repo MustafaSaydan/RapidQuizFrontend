@@ -86,8 +86,11 @@ onMounted(() => {
            üretemiyor (API §2.15). Bu satır sınavı da kapsasaydı olmayan bir
            şey vadederdi. -->
       <p class="not">
-        Yarışma bitince arkadaşına gönderebileceğin bir meydan okuma bağlantısı çıkar;
-        aynı soruları o da çözer, puanlarınız yan yana görünür.
+        <AppIcon name="share" :size="18" class="not-ikon" />
+        <span>
+          <strong>Yarışma bitince arkadaşına bir meydan okuma bağlantısı çıkar.</strong>
+          Aynı soruları o da çözer, puanlarınız yan yana görünür.
+        </span>
       </p>
       <nav class="card">
         <RouterLink class="satir" :to="{ name: 'compete' }">
@@ -205,13 +208,37 @@ onMounted(() => {
   gap: 8px;
 }
 
-/* Başlık altı bilgi notu: başlığın parçası, satırların değil — o yüzden
-   kartın dışında ve sönük. Satır gibi görünseydi tıklanır sanılırdı. */
+/* Başlık altı bilgi notu. 02.01.2027: sönük bir satırdı, kullanıcı daha
+   belirgin istedi. Artık vurgu renginde ince çerçeveli, hafif boyalı bir
+   kutu — ama DEGRADE DEĞİL ve buton gibi değil: degrade sayfanın tek
+   birincil butonunun işidir, buton görünümü de tıklanır sanılmasına yol
+   açardı. Renk yerine KONTRAST ile öne çıkıyor; çevresindeki her şey düz. */
 .not {
-  margin-top: -2px;
-  font-size: 13px;
-  line-height: 1.45;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  /* Düz karşılıklar önce: color-mix desteklenmezse kutu boyasız kalır ama
+     yine de çerçeveli ve görünür olur — sessizce kaybolmaz. */
+  border: 1px solid var(--border-strong);
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  border-radius: var(--radius-lg);
+  background: var(--bg-elevated);
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
+  font-size: 13.5px;
+  line-height: 1.5;
   color: var(--text-secondary);
+}
+
+.not strong {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.not-ikon {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--accent);
 }
 
 .satir {

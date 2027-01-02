@@ -33,6 +33,14 @@ const accuracyPercent = computed(() => {
 const seconds = (ms: number | null) =>
   ms === null ? '—' : `${(ms / 1000).toFixed(ms < 1000 ? 2 : 1)} sn`
 
+/** Meydan okuma kartında "aynı N soruyu" demek için. Sonuç yükünde toplam
+ *  soru alanı yok, üç sayaçtan toplanır — accuracyPercent ile aynı kaynak. */
+const totalQuestions = computed(() => {
+  const r = game.result
+  if (!r) return 0
+  return r.correct_count + r.wrong_count + r.timeout_count
+})
+
 onMounted(async () => {
   if (!game.result || game.sessionId !== sessionId) {
     const resumed = await game.resume(sessionId)
@@ -117,6 +125,32 @@ function replay(): void {
       :save="saveAndGo"
     />
 
+    <!-- Meydan okuma 02.01.2027'ye kadar yalnızca bir ikincil butondu ve
+         dört butonun arasında kayboluyordu: ne olduğunu, bir BAĞLANTI
+         çıkacağını ve arkadaşın aynı soruları çözeceğini hiçbir yer
+         söylemiyordu. Özellik vardı, anlatılmıyordu. Artık kendi kartı var.
+
+         Oyun zaten bir meydan okumadan açıldıysa gösterilmez: o oturumdan
+         yeni meydan okuma üretilemiyor (API §2.15). -->
+    <section v-if="!game.challengeCode" class="card flex flex-col gap-3 p-5">
+      <div class="flex items-center gap-2">
+        <AppIcon name="share" :size="20" :style="{ color: 'var(--accent)' }" />
+        <h2 class="font-display text-lg font-semibold">Arkadaşına meydan oku</h2>
+      </div>
+      <p class="text-sm text-secondary">
+        Sana bir bağlantı veririz; WhatsApp'tan ya da istediğin yerden gönderirsin.
+        Açan kişi <strong class="text-primary">aynı {{ totalQuestions }} soruyu</strong>
+        çözer, puanlarınız aynı tabloda yan yana görünür.
+      </p>
+      <RouterLink
+        class="btn btn-secondary"
+        :to="{ name: 'nickname', params: { sessionId }, query: { meydan: '1' } }"
+      >
+        Bağlantıyı oluştur
+      </RouterLink>
+      <p class="text-xs text-muted">Bağlantı 7 gün geçerlidir.</p>
+    </section>
+
     <div class="flex flex-col gap-3">
       <!-- Kayıttan sonra tek birincil iş kalır: tabloyu görmek. -->
       <RouterLink
@@ -140,16 +174,8 @@ function replay(): void {
         Skor tablosunu gör
       </RouterLink>
 
-      <!-- Meydan okuma: oyun zaten meydan okumadan açıldıysa gösterilmez,
-           o oturumdan yeni meydan okuma üretilemiyor (API §2.15). -->
-      <RouterLink
-        v-if="!game.challengeCode"
-        class="btn btn-secondary"
-        :to="{ name: 'nickname', params: { sessionId }, query: { meydan: '1' } }"
-      >
-        <AppIcon name="users" :size="20" />
-        Arkadaşına meydan oku
-      </RouterLink>
+      <!-- Meydan okuma butonu buradaydı; yukarıdaki kendi kartına taşındı.
+           Aynı iş iki yerde durmasın. -->
       <button type="button" class="btn btn-secondary" @click="replay">
         <AppIcon name="refresh" :size="20" />
         Tekrar oyna

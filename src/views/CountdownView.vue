@@ -41,6 +41,11 @@ const showNote = ref(false)
  *  okumaya yeter. Normalde 4 × 300 = 1200 ms ve hiç uzamaz. */
 const stepMs = computed(() => (showNote.value ? SLOW_STEP_MS : FAST_STEP_MS))
 
+/** Notun ilk kelimesi ekrandaki oyuna uymalı: sınav başlarken "Yarışma
+ *  bitince" demek, kullanıcının az önce tıkladığı şeyden başka bir şeyden
+ *  söz etmektir. Tek kelime ama yanlış olanı güveni aşındırır. */
+const gameWord = computed(() => (route.query.exam ? 'Sınav' : 'Yarışma'))
+
 /** localStorage gizli sekmede ya da kapalıyken patlayabilir; notun
  *  görünmemesi oyunu durdurmamalı. */
 function noteSeen(): number {
@@ -127,7 +132,7 @@ onBeforeUnmount(() => clearInterval(timer))
       <p v-if="showNote" class="note">
         <AppIcon name="share" :size="18" class="note-icon" />
         <span>
-          <strong>Yarışma bitince arkadaşına bir meydan okuma bağlantısı çıkar.</strong>
+          <strong>{{ gameWord }} bitince arkadaşına bir meydan okuma bağlantısı çıkar.</strong>
           Aynı soruları o da çözer, puanlarınız yan yana görünür.
         </span>
       </p>

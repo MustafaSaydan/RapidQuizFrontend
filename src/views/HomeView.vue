@@ -77,6 +77,18 @@ onMounted(() => {
 
     <section class="grup">
       <p class="label">Yarış</p>
+      <!-- Meydan okuma sonuç ekranında duruyordu, yani ancak oyun bitince
+           keşfediliyordu. Burada önceden söylenir: paylaşılacak bir şey
+           olduğunu bilen oyuncu oyuna başka türlü başlar.
+
+           "Yarışma bitince" diyor, "her oyun bitince" demiyor: meydan okumayı
+           YALNIZCA yarışma oturumları üretebiliyor — sınav ve senaryo
+           üretemiyor (API §2.15). Bu satır sınavı da kapsasaydı olmayan bir
+           şey vadederdi. -->
+      <p class="not">
+        Yarışma bitince arkadaşına gönderebileceğin bir meydan okuma bağlantısı çıkar;
+        aynı soruları o da çözer, puanlarınız yan yana görünür.
+      </p>
       <nav class="card">
         <RouterLink class="satir" :to="{ name: 'compete' }">
           <AppIcon name="target" :size="20" class="satir-ikon" />
@@ -191,6 +203,15 @@ onMounted(() => {
   display: flex;
   flex-direction: column;
   gap: 8px;
+}
+
+/* Başlık altı bilgi notu: başlığın parçası, satırların değil — o yüzden
+   kartın dışında ve sönük. Satır gibi görünseydi tıklanır sanılırdı. */
+.not {
+  margin-top: -2px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text-secondary);
 }
 
 .satir {

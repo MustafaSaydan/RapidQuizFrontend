@@ -137,6 +137,16 @@ export interface SessionResult {
   provisional_rank: number | null
   /** Sınav formatı — yalnızca sınav oturumlarında gelir (API §2.11). */
   exam?: string
+  /**
+   * Bu oturumdan meydan okuma üretilebilir mi — KARARI SUNUCU VERİR
+   * (API §2.11, 02.01.2027). Kuralı burada tekrar yazma: yalnızca yarışma
+   * oturumları üretebiliyor, sınav ve senaryo üretemiyor ve sayfa
+   * yenilenince mod istemcide kaybolurdu.
+   *
+   * Eski sunucu bu alanı göndermiyordu; yokken düğme gösterilmez —
+   * olmayan bir şeyi vadetmektense göstermemek yeğdir.
+   */
+  can_challenge?: boolean
   /** Geçme notu (%). Artık her modda gelir (API §2.14). */
   pass_mark: number
   /** null: karar verilemedi — oturum, geçme notu sınavlara özelken açılmış. */

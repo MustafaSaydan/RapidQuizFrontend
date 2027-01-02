@@ -130,9 +130,13 @@ function replay(): void {
          çıkacağını ve arkadaşın aynı soruları çözeceğini hiçbir yer
          söylemiyordu. Özellik vardı, anlatılmıyordu. Artık kendi kartı var.
 
-         Oyun zaten bir meydan okumadan açıldıysa gösterilmez: o oturumdan
-         yeni meydan okuma üretilemiyor (API §2.15). -->
-    <section v-if="!game.challengeCode" class="card flex flex-col gap-3 p-5">
+         GÖRÜNÜRLÜK KARARI SUNUCUNUN: `can_challenge`. Burada "yarışma mı"
+         diye bakılmaz — meydan okumayı yalnızca yarışma oturumları
+         üretebiliyor, sınav ve senaryo üretemiyor, üstelik sayfa yenilenince
+         mod istemcide kayboluyordu. Kural iki yerde yazılsaydı ayrışırdı;
+         ölçülmüş hata: 02.01.2027'ye kadar bu düğme sınav ve senaryo
+         sonuçlarında da çıkıyordu ve basılsa 400 alınacaktı (API §2.11). -->
+    <section v-if="result.can_challenge" class="card flex flex-col gap-3 p-5">
       <div class="flex items-center gap-2">
         <AppIcon name="share" :size="20" :style="{ color: 'var(--accent)' }" />
         <h2 class="font-display text-lg font-semibold">Arkadaşına meydan oku</h2>

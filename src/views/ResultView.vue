@@ -130,12 +130,12 @@ function replay(): void {
          çıkacağını ve arkadaşın aynı soruları çözeceğini hiçbir yer
          söylemiyordu. Özellik vardı, anlatılmıyordu. Artık kendi kartı var.
 
-         GÖRÜNÜRLÜK KARARI SUNUCUNUN: `can_challenge`. Burada "yarışma mı"
-         diye bakılmaz — meydan okumayı yalnızca yarışma oturumları
-         üretebiliyor, sınav ve senaryo üretemiyor, üstelik sayfa yenilenince
-         mod istemcide kayboluyordu. Kural iki yerde yazılsaydı ayrışırdı;
-         ölçülmüş hata: 02.01.2027'ye kadar bu düğme sınav ve senaryo
-         sonuçlarında da çıkıyordu ve basılsa 400 alınacaktı (API §2.11). -->
+         GÖRÜNÜRLÜK KARARI SUNUCUNUN: `can_challenge`. Burada moda BAKILMAZ.
+         Kural iki yerde yazılsaydı ayrışırdı; ölçülmüş hata: 02.01.2027'ye
+         kadar bu düğme sınav ve senaryo sonuçlarında da çıkıyordu ve basılsa
+         400 alınacaktı (API §2.11). Aynı gün sınav meydan okumaya AÇILDI ve
+         bu satıra dokunmak gerekmedi — sunucu "evet" demeye başladı, kart da
+         kendiliğinden göründü. Kuralı istemciye kopyalamamanın karşılığı. -->
     <section v-if="result.can_challenge" class="card flex flex-col gap-3 p-5">
       <div class="flex items-center gap-2">
         <AppIcon name="share" :size="20" :style="{ color: 'var(--accent)' }" />
@@ -145,6 +145,13 @@ function replay(): void {
         Sana bir bağlantı veririz; WhatsApp'tan ya da istediğin yerden gönderirsin.
         Açan kişi <strong class="text-primary">aynı {{ totalQuestions }} soruyu</strong>
         çözer, puanlarınız aynı tabloda yan yana görünür.
+      </p>
+      <!-- Sınavda ölçü sormaya değer: kurucu "arkadaşım daha kolay koşulda
+           mı oynayacak" diye düşünmesin. Süre ve geçme notu meydan okumada
+           donduruluyor (API §2.15), onu açıkça söylüyoruz. -->
+      <p v-if="result.exam" class="text-sm text-secondary">
+        Sınavın süresi ve geçme notu onda da aynı olur; aynı ölçüte göre
+        karşılaştırılırsınız.
       </p>
       <RouterLink
         class="btn btn-secondary"

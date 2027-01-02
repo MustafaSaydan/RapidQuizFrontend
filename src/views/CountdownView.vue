@@ -21,10 +21,11 @@ const game = useGameStore()
  * yarışa girişte bekletilirdi; bir kez gösterilse de kaçıran bir daha
  * göremezdi.
  *
- * SINAV VE SENARYODA ÇIKMAZ: meydan okumayı yalnızca yarışma oturumları
- * üretebiliyor (API §2.15). Sınav bu ekrandan `?exam=` ile geçiyor,
- * meydan okuma ise `code` parametresiyle; ikisi de elenir. Senaryo bu
- * ekrandan hiç geçmez.
+ * YARIŞMADA VE SINAVDA ÇIKAR, MEYDAN OKUMADA ÇIKMAZ. Sınav 02.01.2027'de
+ * açıldı (kullanıcının kararı): sınavdan da meydan okuma üretilebiliyor
+ * artık ve sınavın soru sayısı, 20 sn'si, geçme notu meydan okumaya
+ * taşınıyor (API §2.15). Meydan okuma oyunu `code` parametresiyle geçer ve
+ * elenir — zincir yok. Senaryo ve çalışma bu ekrandan hiç geçmez.
  */
 const NOTE_KEY = 'nq-meydan-notu'
 const NOTE_LIMIT = 2
@@ -66,9 +67,9 @@ async function begin() {
   // seçilmez, kaynak oturumdan kopyalanır (API §2.15).
   const challengeCode = typeof route.params.code === 'string' ? route.params.code : ''
 
-  // Sınav (`?exam=`) ve meydan okuma (`code`) meydan okuma üretemez.
-  const isCompetition = !route.query.exam && !challengeCode
-  showNote.value = isCompetition && noteSeen() < NOTE_LIMIT
+  // Bu ekrandan yalnızca yarışma, sınav ve meydan okuma geçiyor; ilk ikisi
+  // meydan okuma üretebiliyor, üçüncüsü üretemiyor (zincir yok).
+  showNote.value = !challengeCode && noteSeen() < NOTE_LIMIT
   if (showNote.value) markNoteSeen()
 
   failed.value = null
